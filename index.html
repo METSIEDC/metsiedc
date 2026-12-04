@@ -1,56 +1,58 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth dark">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MET'S IEDC | Innovation Hub</title>
+    <title>IEDC OS 1 | MET'S IEDC Innovation Hub</title>
     <link rel="icon" type="image/png" href="assets/images/logos/MSEM-removebg-preview.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#050505">
+    <meta name="theme-color" content="#eef2fb">
     <link rel="apple-touch-icon" href="assets/images/logos/MSEM-removebg-preview.png">
-    
-    <!-- FontAwesome & Fonts -->
+
+    <!-- FontAwesome, Plus Jakarta Sans & Swiper -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
     <script src="https://unpkg.com/lucide@latest"></script>
-    
+
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: { 
+                    fontFamily: {
                         display: ['Plus Jakarta Sans', 'sans-serif'],
                         sans: ['Plus Jakarta Sans', 'sans-serif']
                     },
                     colors: {
-                        theme: {
-                            bg: '#050505',
-                            surface: '#0f0f11',
-                            surfaceLight: '#1a1a1f',
-                            primary: '#ffffff',
-                            accent: '#2f2e41'
-                        },
-                        glow: {
-                            purple: '#9333ea',
-                            orange: '#ea580c',
+                        oneui: {
+                            bg: '#f2f5fc',
+                            darkBg: '#0c0f18',
+                            surface: 'rgba(255, 255, 255, 0.78)',
+                            darkSurface: 'rgba(24, 29, 44, 0.78)',
+                            ink: '#111827',
+                            muted: '#5f6b82',
                             blue: '#2563eb',
-                            green: '#22c55e'
+                            indigo: '#4f46e5',
+                            periwinkle: '#818cf8',
+                            mint: '#10b981',
+                            violet: '#7c3aed',
+                            coral: '#f97316',
+                            pink: '#ec4899'
                         }
                     },
                     animation: {
-                        'float': 'float 6s ease-in-out infinite',
-                        'ticker': 'ticker 30s linear infinite',
-                        'marquee': 'marquee 25s linear infinite',
-                        'pulse-glow': 'pulseGlow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                        'border-spin': 'borderSpin 4s linear infinite',
+                        'float': 'float 7s ease-in-out infinite',
+                        'float-delayed': 'float 9s ease-in-out 2s infinite',
+                        'ticker': 'ticker 28s linear infinite',
+                        'marquee': 'marquee 28s linear infinite',
+                        'pulse-soft': 'pulseSoft 4s ease-in-out infinite',
                     },
                     keyframes: {
                         float: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-15px)' },
+                            '0%, 100%': { transform: 'translateY(0px) scale(1)' },
+                            '50%': { transform: 'translateY(-14px) scale(1.02)' },
                         },
                         ticker: {
                             '0%': { transform: 'translateX(100%)' },
@@ -60,12 +62,9 @@
                             '0%': { transform: 'translateX(0)' },
                             '100%': { transform: 'translateX(-50%)' },
                         },
-                        pulseGlow: {
-                            '0%, 100%': { opacity: '0.4' },
-                            '50%': { opacity: '0.8' },
-                        },
-                        borderSpin: {
-                            '100%': { transform: 'translate(-50%, -50%) rotate(360deg)' }
+                        pulseSoft: {
+                            '0%, 100%': { opacity: '0.65' },
+                            '50%': { opacity: '1' },
                         }
                     }
                 }
@@ -74,546 +73,1291 @@
     </script>
 
     <style>
-        body { background-color: #050505; color: #ffffff; overflow-x: hidden; }
-
-        /* Animated Glowing Border Effect */
-        .animated-glow-wrapper { position: relative; border-radius: 2.5rem; overflow: hidden; background: #0f0f11; z-index: 0; }
-        .animated-glow-wrapper::before {
-            content: ''; position: absolute; top: 50%; left: 50%; width: 200%; height: 200%;
-            background: conic-gradient(transparent, transparent, transparent, #ea580c);
-            animation: borderSpin 4s linear infinite; transform-origin: 0 0; z-index: -2;
+        /* =========================================================
+           IEDC OS 1 — ONE UI 9 INSPIRED DESIGN SYSTEM
+        ========================================================= */
+        :root {
+            --os-bg: #f1f4fb;
+            --os-text: #0f172a;
+            --os-glass-bg: rgba(255, 255, 255, 0.72);
+            --os-glass-hover: rgba(255, 255, 255, 0.90);
+            --os-glass-border: rgba(255, 255, 255, 0.88);
+            --os-glass-shadow: 0 18px 45px -15px rgba(59, 89, 172, 0.14), 0 4px 14px -4px rgba(15, 23, 42, 0.04);
+            --os-pill-bg: rgba(255, 255, 255, 0.82);
         }
-        .animated-glow-wrapper.blue-glow::before { background: conic-gradient(transparent, transparent, transparent, #2563eb); }
-        .animated-glow-wrapper::after { content: ''; position: absolute; inset: 2px; background: #0f0f11; border-radius: calc(2.5rem - 2px); z-index: -1; }
 
-        /* Glassmorphism */
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(255, 255, 255, 0.05); box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-            position: relative; overflow: hidden; transition: all 0.3s ease;
+        html.dark {
+            --os-bg: #0b0e17;
+            --os-text: #f8fafc;
+            --os-glass-bg: rgba(22, 27, 43, 0.72);
+            --os-glass-hover: rgba(30, 37, 58, 0.88);
+            --os-glass-border: rgba(255, 255, 255, 0.09);
+            --os-glass-shadow: 0 22px 50px -15px rgba(0, 0, 0, 0.55);
+            --os-pill-bg: rgba(255, 255, 255, 0.08);
         }
-        .glass-panel:hover { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); }
 
-        /* 3D Tilt */
+        body {
+            background-color: var(--os-bg);
+            color: var(--os-text);
+            overflow-x: hidden;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        /* Ethereal Pastel Mesh Wallpaper (One UI 9 Background) */
+        .oneui-wallpaper {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 12% 14%, rgba(165, 180, 252, 0.42) 0%, transparent 45%),
+                radial-gradient(circle at 86% 10%, rgba(186, 230, 253, 0.52) 0%, transparent 45%),
+                radial-gradient(circle at 75% 75%, rgba(221, 214, 254, 0.42) 0%, transparent 48%),
+                radial-gradient(circle at 18% 82%, rgba(191, 219, 254, 0.35) 0%, transparent 45%),
+                linear-gradient(180deg, #f5f7fd 0%, #edf1fa 100%);
+            transition: opacity 0.4s ease;
+        }
+
+        html.dark .oneui-wallpaper {
+            background:
+                radial-gradient(circle at 15% 18%, rgba(59, 130, 246, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 85% 12%, rgba(124, 58, 237, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 70% 80%, rgba(37, 99, 235, 0.16) 0%, transparent 50%),
+                linear-gradient(180deg, #0b0e17 0%, #101524 100%);
+        }
+
+        /* Signature Frosted Acrylic Card */
+        .oneui-card {
+            background: var(--os-glass-bg);
+            backdrop-filter: blur(26px);
+            -webkit-backdrop-filter: blur(26px);
+            border: 1px solid var(--os-glass-border);
+            box-shadow: var(--os-glass-shadow);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .oneui-card:hover {
+            background: var(--os-glass-hover);
+        }
+
+        /* Lock-Screen Pastel Orb Surface */
+        .lockscreen-wallpaper {
+            background:
+                radial-gradient(circle at 75% 25%, rgba(129, 140, 248, 0.45) 0%, transparent 55%),
+                radial-gradient(circle at 25% 75%, rgba(147, 197, 253, 0.55) 0%, transparent 55%),
+                radial-gradient(circle at 60% 60%, rgba(196, 181, 253, 0.5) 0%, transparent 50%),
+                linear-gradient(155deg, #dbeafe 0%, #e0e7ff 48%, #ede9fe 100%);
+        }
+        html.dark .lockscreen-wallpaper {
+            background:
+                radial-gradient(circle at 75% 25%, rgba(79, 70, 229, 0.45) 0%, transparent 55%),
+                radial-gradient(circle at 25% 75%, rgba(37, 99, 235, 0.45) 0%, transparent 55%),
+                linear-gradient(155deg, #171e35 0%, #1b1d3b 52%, #241b3d 100%);
+        }
+
+        /* Quick Panel Frosted Blue Surface */
+        .quickpanel-surface {
+            background: linear-gradient(160deg, rgba(165, 180, 252, 0.38) 0%, rgba(191, 219, 254, 0.45) 50%, rgba(221, 214, 254, 0.42) 100%);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border: 1px solid rgba(255, 255, 255, 0.78);
+            box-shadow: 0 20px 50px -15px rgba(79, 70, 229, 0.16);
+        }
+        html.dark .quickpanel-surface {
+            background: linear-gradient(160deg, rgba(30, 41, 75, 0.78) 0%, rgba(24, 33, 62, 0.84) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Signature One UI Squircle Badge */
+        .squircle {
+            border-radius: 1.25rem;
+            box-shadow: 0 10px 22px -6px rgba(37, 99, 235, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+        }
+
+        /* Brand Gradient Text (like the '9' in One UI 9 -> '1' in IEDC OS 1) */
+        .os-gradient-text {
+            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 3D Tilt Card */
         .tilt-card { transform-style: preserve-3d; transform: perspective(1000px); }
-        .tilt-content { transform: translateZ(30px); }
+        .tilt-content { transform: translateZ(24px); }
 
-        /* Text Gradients */
-        .text-gradient { background: linear-gradient(to right, #2563eb, #9333ea); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        /* One UI 9 Thick Pill Brightness-Style Slider (Reward Calculator) */
+        .oneui-slider-wrapper {
+            position: relative;
+            height: 3.25rem;
+            border-radius: 9999px;
+            background: rgba(148, 163, 184, 0.22);
+            overflow: hidden;
+            box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+        html.dark .oneui-slider-wrapper {
+            background: rgba(255, 255, 255, 0.12);
+        }
+        .oneui-slider-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, #ffffff 0%, #eff6ff 100%);
+            border-radius: 9999px;
+            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.2);
+            pointer-events: none;
+            transition: width 0.08s linear;
+        }
+        html.dark .oneui-slider-fill {
+            background: linear-gradient(90deg, #3b82f6 0%, #6366f1 100%);
+        }
+        input[type=range].oneui-range {
+            -webkit-appearance: none;
+            appearance: none;
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            cursor: pointer;
+            margin: 0;
+        }
+        input[type=range].oneui-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 3rem;
+            height: 3.25rem;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range].oneui-range::-moz-range-thumb {
+            width: 3rem;
+            height: 3.25rem;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+        }
 
-        /* Range Slider */
-        input[type=range] { -webkit-appearance: none; background: rgba(255,255,255,0.1); height: 8px; border-radius: 8px; }
-        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 24px; width: 24px; border-radius: 50%; background: #2563eb; cursor: pointer; box-shadow: 0 0 20px rgba(37,99,235,0.8); transition: transform 0.1s; }
-        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        /* Swiper Coverflow Polish */
+        .swiper-slide {
+            filter: saturate(0.75) brightness(0.92);
+            opacity: 0.72;
+            transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 2rem;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.75);
+        }
+        html.dark .swiper-slide {
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+        .swiper-slide-active {
+            filter: saturate(1.05) brightness(1);
+            opacity: 1;
+            transform: scale(1.03);
+            z-index: 10;
+            box-shadow: 0 24px 48px -12px rgba(37, 99, 235, 0.25);
+        }
+        .swiper-pagination-bullet {
+            background: rgba(99, 102, 241, 0.3);
+            opacity: 1;
+            width: 8px;
+            height: 8px;
+            transition: all 0.3s ease;
+        }
+        .swiper-pagination-bullet-active {
+            background: #2563eb;
+            width: 24px;
+            border-radius: 9999px;
+        }
 
-        /* Swiper */
-        .swiper-slide { filter: grayscale(50%) brightness(0.5); transition: 0.5s; border-radius: 24px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
-        .swiper-slide-active { filter: grayscale(0%) brightness(1); transform: scale(1.05); z-index: 10; box-shadow: 0 20px 40px rgba(0,0,0,0.5); border: 2px solid rgba(255,255,255,0.2);}
-        .swiper-pagination-bullet { background: rgba(255,255,255,0.2); opacity: 1; }
-        .swiper-pagination-bullet-active { background: #2563eb; box-shadow: 0 0 15px rgba(37,99,235,0.8);}
-
-        /* RESTORED: Hacker Mode */
-        .hacker-mode * { font-family: 'Courier New', Courier, monospace !important; color: #0f0 !important; border-color: #0f0 !important; background: #000 !important; box-shadow: none !important; text-shadow: 0 0 2px #0f0; }
-        .hacker-mode img, .hacker-mode svg { filter: sepia(100%) hue-rotate(90deg) saturate(300%) !important; }
-        .hacker-overlay { display: none; pointer-events: none; position: fixed; inset: 0; z-index: 9999; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06)); background-size: 100% 2px, 3px 100%; }
+        /* RESTORED: Hacker Mode Easter Egg (Type "hack") */
+        .hacker-mode,
+        .hacker-mode * {
+            font-family: 'Courier New', Courier, monospace !important;
+            color: #00ff41 !important;
+            border-color: #00ff41 !important;
+            background: #000000 !important;
+            box-shadow: none !important;
+            text-shadow: 0 0 4px rgba(0, 255, 65, 0.65) !important;
+            -webkit-text-fill-color: #00ff41 !important;
+        }
+        .hacker-mode img, .hacker-mode svg {
+            filter: sepia(100%) hue-rotate(85deg) saturate(350%) !important;
+        }
+        .hacker-overlay {
+            display: none;
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background:
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.03), rgba(0, 0, 255, 0.05));
+            background-size: 100% 2px, 3px 100%;
+        }
         .hacker-mode .hacker-overlay { display: block; }
 
-        /* RESTORED: Popup */
-        .popup-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(12px); z-index: 1000; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0.4s ease; }
+        /* RESTORED: Announcement Popup */
+        .popup-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
         .popup-overlay.active { opacity: 1; visibility: visible; }
-        .popup-content { transform: scale(0.95); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        .popup-overlay.active .popup-content { transform: scale(1); }
+        .popup-content {
+            transform: scale(0.92) translateY(10px);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .popup-overlay.active .popup-content { transform: scale(1) translateY(0); }
 
-        /* Scrollbar & Menu */
+        /* Custom Scrollbar & Mobile Drawer */
         ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #050505; }
-        ::-webkit-scrollbar-thumb { background: #1f1f22; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #2f2e41; }
-        .mobile-menu { transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.25); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(37, 99, 235, 0.45); }
+
+        .mobile-menu { transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
         .mobile-menu.open { transform: translateX(0); }
+
+        /* Marquee Hover Pause */
+        .marquee-group:hover .animate-marquee { animation-play-state: paused; }
     </style>
 </head>
 
-<body class="font-sans antialiased selection:bg-glow-orange selection:text-white relative">
-    
-    <!-- RESTORED: Hacker Mode Overlay -->
+<body class="font-sans antialiased selection:bg-blue-600 selection:text-white relative min-h-screen">
+
+    <!-- Ethereal One UI 9 Pastel Background -->
+    <div class="oneui-wallpaper"></div>
+
+    <!-- RESTORED: Hacker Mode CRT Overlay -->
     <div class="hacker-overlay"></div>
 
-    <!-- DESKTOP FIXED SIDEBAR -->
-    <aside class="hidden md:flex fixed top-4 left-4 bottom-4 w-24 flex-col items-center justify-between py-8 px-4 bg-theme-surface border border-white/5 rounded-[2.5rem] shadow-[0_0_40px_rgba(0,0,0,0.5)] z-50">
-        <div class="flex flex-col gap-6 items-center w-full">
-            <a href="index.html" class="w-12 h-12 rounded-full bg-white text-black flex items-center justify-center shadow-[0_0_20px_rgba(255,255,255,0.3)] transition-transform hover:scale-110">
+    <!-- ONE UI 9 SYSTEM TOAST (Replaces native alert() cleanly) -->
+    <div id="os-toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[10000] pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
+        <div class="oneui-card px-5 py-3 rounded-full flex items-center gap-3 shadow-2xl border border-blue-500/20">
+            <span class="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            </span>
+            <div class="text-xs font-semibold text-slate-800 dark:text-slate-100 pr-2" id="os-toast-msg">IEDC OS 1 Ready</div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         DESKTOP FLOATING ONE UI DOCK / SIDEBAR
+    ========================================================= -->
+    <aside class="hidden md:flex fixed top-4 left-4 bottom-4 w-[5.5rem] flex-col items-center justify-between py-6 px-3 oneui-card rounded-[2.5rem] z-50">
+        <div class="flex flex-col gap-4 items-center w-full">
+            <!-- OS Logo Pill -->
+            <a href="index.html" title="IEDC OS 1 Home" class="w-12 h-12 squircle bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center transition-transform hover:scale-110 active:scale-95">
                 <i data-lucide="home" class="w-5 h-5"></i>
             </a>
-            <a href="event.html" class="w-12 h-12 rounded-full text-gray-500 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all" title="Events">
+            <div class="w-8 h-px bg-slate-300/60 dark:bg-white/10 my-1"></div>
+            <a href="event.html" class="w-12 h-12 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-500/10 flex items-center justify-center transition-all hover:scale-105" title="Events">
                 <i data-lucide="calendar" class="w-5 h-5"></i>
             </a>
-            <a href="certificate.html" class="w-12 h-12 rounded-full text-gray-500 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all" title="Certificates">
+            <a href="certificate.html" class="w-12 h-12 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-500/10 flex items-center justify-center transition-all hover:scale-105" title="Certificates">
                 <i data-lucide="award" class="w-5 h-5"></i>
             </a>
-            <a href="initiatives.html" class="w-12 h-12 rounded-full text-gray-500 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all" title="Initiatives">
-                <i data-lucide="grid" class="w-5 h-5"></i>
+            <a href="initiatives.html" class="w-12 h-12 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/10 flex items-center justify-center transition-all hover:scale-105" title="Initiatives">
+                <i data-lucide="layout-grid" class="w-5 h-5"></i>
             </a>
-            <a href="about.html" class="w-12 h-12 rounded-full bg-white/5 hover:bg-white/10 text-white flex items-center justify-center border border-white/10 transition-transform hover:scale-110" title="About">
+            <a href="about.html" class="w-12 h-12 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-500/10 flex items-center justify-center transition-all hover:scale-105" title="About">
                 <i data-lucide="info" class="w-5 h-5"></i>
             </a>
         </div>
 
-        <div class="flex flex-col gap-4 items-center">
-            <button onclick="document.getElementById('zia-toggle-btn').click()" class="w-12 h-12 rounded-full text-glow-purple bg-purple-500/10 hover:bg-purple-500/20 flex items-center justify-center transition-all mt-2 group relative shadow-[0_0_20px_rgba(147,51,234,0.3)] border border-purple-500/30">
-                <i data-lucide="bot" class="w-5 h-5 group-hover:animate-pulse"></i>
+        <div class="flex flex-col gap-3 items-center">
+            <!-- Quick Theme Switcher (One UI Light / Dark) -->
+            <button id="desktop-theme-btn" onclick="toggleTheme()" title="Switch Light / Dark Mode" class="w-11 h-11 rounded-full bg-slate-900/5 dark:bg-white/10 text-slate-700 dark:text-amber-300 hover:bg-blue-500/15 flex items-center justify-center transition-all hover:scale-105">
+                <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+            </button>
+
+            <!-- Zia AI Shortcut -->
+            <button onclick="document.getElementById('zia-toggle-btn').click()" title="Open Zia AI" class="w-12 h-12 squircle bg-gradient-to-br from-indigo-500 via-purple-500 to-blue-500 text-white flex items-center justify-center transition-transform hover:scale-110 active:scale-95 relative group">
+                <i data-lucide="sparkles" class="w-5 h-5 group-hover:rotate-12 transition-transform"></i>
+                <span class="absolute -top-0.5 -right-0.5 w-3 h-3 bg-emerald-400 border-2 border-white dark:border-slate-900 rounded-full"></span>
             </button>
         </div>
     </aside>
 
-    <!-- MOBILE HEADER -->
-    <header class="md:hidden fixed top-0 left-0 right-0 h-16 bg-theme-surface/80 backdrop-blur-xl border-b border-white/5 z-40 flex items-center justify-between px-4">
-        <a href="index.html" class="font-display font-bold text-white tracking-wide flex items-center gap-2">
-            <img src="assets/images/logos/MSEM-removebg-preview.png" class="w-6 h-6 filter invert" alt="Logo"> MET'S IEDC
+    <!-- =========================================================
+         MOBILE HEADER
+    ========================================================= -->
+    <header class="md:hidden fixed top-0 left-0 right-0 h-16 bg-white/75 dark:bg-slate-900/80 backdrop-blur-2xl border-b border-white/60 dark:border-white/10 z-40 flex items-center justify-between px-4">
+        <a href="index.html" class="font-display font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5 text-lg">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center p-1.5 shadow-sm">
+                <img src="assets/images/logos/MSEM-removebg-preview.png" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" class="w-full h-full object-contain filter invert brightness-200" alt="IEDC OS 1 Logo">
+                <i data-lucide="sparkles" class="w-4 h-4 text-white hidden"></i>
+            </div>
+            <span>IEDC OS <span class="os-gradient-text">1</span></span>
         </a>
-        <button id="mobile-menu-button" class="text-white p-2">
-            <i data-lucide="menu" class="w-6 h-6"></i>
-        </button>
+        <div class="flex items-center gap-2">
+            <button onclick="toggleTheme()" class="w-10 h-10 rounded-full bg-slate-900/5 dark:bg-white/10 text-slate-700 dark:text-amber-300 flex items-center justify-center">
+                <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+            </button>
+            <button id="mobile-menu-button" class="w-10 h-10 rounded-full bg-slate-900/5 dark:bg-white/10 text-slate-900 dark:text-white flex items-center justify-center">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+        </div>
     </header>
 
-    <!-- MOBILE MENU -->
-    <div id="mobile-menu" class="mobile-menu fixed inset-0 bg-theme-bg/95 backdrop-blur-2xl z-50 overflow-y-auto flex flex-col border-l border-white/10">
-        <div class="flex justify-between items-center p-6 border-b border-white/10">
-            <span class="text-xl font-display font-bold text-white">MENU</span>
-            <button id="close-mobile-menu" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-white/10">
+    <!-- =========================================================
+         MOBILE MENU DRAWER
+    ========================================================= -->
+    <div id="mobile-menu" class="mobile-menu fixed inset-0 bg-[#f2f5fc]/95 dark:bg-[#0c0f18]/95 backdrop-blur-3xl z-50 overflow-y-auto flex flex-col">
+        <div class="flex justify-between items-center p-6 border-b border-slate-200/70 dark:border-white/10">
+            <span class="text-xl font-display font-extrabold text-slate-900 dark:text-white">IEDC OS <span class="os-gradient-text">1</span></span>
+            <button id="close-mobile-menu" class="w-10 h-10 rounded-full bg-white dark:bg-white/10 shadow-sm flex items-center justify-center text-slate-800 dark:text-white">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
         </div>
-        <nav class="flex flex-col space-y-6 px-8 py-10">
-            <a href="index.html" class="text-2xl font-bold text-white flex items-center gap-4"><i data-lucide="home" class="w-6 h-6 text-glow-blue"></i> Home</a>
-            <a href="event.html" class="text-2xl font-bold text-gray-400 hover:text-white flex items-center gap-4"><i data-lucide="calendar" class="w-6 h-6 text-glow-orange"></i> Events</a>
-            <a href="certificate.html" class="text-2xl font-bold text-gray-400 hover:text-white flex items-center gap-4"><i data-lucide="award" class="w-6 h-6 text-yellow-500"></i> Certificates</a>
-            <a href="initiatives.html" class="text-2xl font-bold text-gray-400 hover:text-white flex items-center gap-4"><i data-lucide="rocket" class="w-6 h-6 text-glow-purple"></i> Initiatives</a>
-            <a href="about.html" class="text-2xl font-bold text-white flex items-center gap-4"><i data-lucide="info" class="w-6 h-6 text-gray-300"></i> About</a>
-            <a href="team.html" class="text-2xl font-bold text-gray-400 hover:text-white flex items-center gap-4"><i data-lucide="users" class="w-6 h-6 text-glow-green"></i> Ex-Com</a>
-            
-            <div class="pt-8 mt-8 border-t border-white/10">
-                <a href="login.html" class="w-full bg-white text-black text-center py-4 rounded-xl font-bold uppercase tracking-widest block hover:shadow-[0_0_20px_rgba(255,255,255,0.4)] transition-shadow">Portal Login</a>
+        <nav class="flex flex-col space-y-3 px-6 py-8">
+            <a href="index.html" class="oneui-card p-4 rounded-2xl text-lg font-bold text-slate-900 dark:text-white flex items-center gap-4">
+                <span class="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center"><i data-lucide="home" class="w-5 h-5"></i></span> Home
+            </a>
+            <a href="event.html" class="p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/5 text-lg font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-4 transition-colors">
+                <span class="w-10 h-10 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center"><i data-lucide="calendar" class="w-5 h-5"></i></span> Events
+            </a>
+            <a href="certificate.html" class="p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/5 text-lg font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-4 transition-colors">
+                <span class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center"><i data-lucide="award" class="w-5 h-5"></i></span> Certificates
+            </a>
+            <a href="initiatives.html" class="p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/5 text-lg font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-4 transition-colors">
+                <span class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center"><i data-lucide="rocket" class="w-5 h-5"></i></span> Initiatives
+            </a>
+            <a href="about.html" class="p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/5 text-lg font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-4 transition-colors">
+                <span class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i data-lucide="info" class="w-5 h-5"></i></span> About
+            </a>
+            <a href="team.html" class="p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/5 text-lg font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-4 transition-colors">
+                <span class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></span> Ex-Com
+            </a>
+
+            <div class="pt-6 mt-4 border-t border-slate-200/70 dark:border-white/10">
+                <a href="login.html" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-center py-4 rounded-2xl font-bold tracking-wide block shadow-lg shadow-blue-600/25">Portal Login</a>
             </div>
         </nav>
     </div>
 
-    <!-- MAIN SCROLLABLE CONTENT -->
-    <main class="md:ml-32 pt-16 md:pt-4 p-4 min-h-screen flex flex-col gap-6">
+    <!-- =========================================================
+         MAIN SCROLLABLE CONTENT
+    ========================================================= -->
+    <main class="md:ml-[7.5rem] pt-20 md:pt-5 px-4 md:pr-6 pb-10 max-w-[1440px] mx-auto flex flex-col gap-6">
 
-        <!-- LIVE TICKER -->
-        <div class="w-full bg-theme-surface border border-white/5 rounded-2xl shadow-lg py-2 overflow-hidden relative z-30">
-            <div class="whitespace-nowrap animate-ticker inline-block text-[10px] md:text-xs font-mono text-glow-orange font-bold tracking-widest uppercase shadow-[0_0_10px_rgba(234,88,12,0.5)]">
-                Join MET'S IEDC now! &nbsp; &nbsp; // &nbsp; &nbsp; Are you excited!!! &nbsp; &nbsp; // &nbsp; &nbsp; Something is cooking ! &nbsp; &nbsp; // &nbsp; &nbsp; Can you crack! &nbsp; &nbsp; // &nbsp; &nbsp; AI mentor Zia is available.
+        <!-- ONE UI 9 "NOW BRIEF" LIVE TICKER BAR -->
+        <div class="w-full oneui-card rounded-full py-2.5 px-4 flex items-center gap-3 overflow-hidden relative z-30">
+            <div class="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full shrink-0 shadow-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> Now Brief
+            </div>
+            <div class="overflow-hidden flex-1 relative">
+                <div class="whitespace-nowrap animate-ticker inline-block text-xs font-semibold text-slate-700 dark:text-slate-200 tracking-wide">
+                    Join MET'S IEDC now! &nbsp; &nbsp; • &nbsp; &nbsp; Are you excited!!! &nbsp; &nbsp; • &nbsp; &nbsp; Something is cooking ! &nbsp; &nbsp; • &nbsp; &nbsp; Can you crack! &nbsp; &nbsp; • &nbsp; &nbsp; AI mentor Zia is available.
+                </div>
+            </div>
+            <div class="hidden sm:flex items-center gap-2 text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0 pl-2 border-l border-slate-300/60 dark:border-white/10">
+                <span id="os-live-clock">10:45</span>
+                <i data-lucide="wifi" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i>
             </div>
         </div>
 
-        <!-- HERO SECTION -->
-        <section class="animated-glow-wrapper blue-glow h-[80vh] md:h-[90vh] shadow-[0_0_50px_rgba(37,99,235,0.15)] shrink-0">
-            <div class="absolute inset-[2px] rounded-[calc(2.5rem-2px)] overflow-hidden z-10 bg-theme-bg">
-                <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2000" alt="Cyber Hub Background" class="absolute inset-0 w-full h-full object-cover opacity-40 mix-blend-luminosity">
-                <div class="absolute inset-0 bg-gradient-to-b from-[#050505]/80 via-transparent to-[#050505] pointer-events-none"></div>
+        <!-- =========================================================
+             HERO SECTION — ONE UI 9 SHOWCASE BENTO STAGE
+        ========================================================= -->
+        <section class="oneui-card rounded-[2.75rem] p-5 sm:p-7 lg:p-10 relative overflow-hidden">
+            <!-- Subtle decorative ambient orbs inside hero -->
+            <div class="absolute -top-24 -right-20 w-80 h-80 bg-blue-400/20 dark:bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 left-1/3 w-96 h-96 bg-indigo-300/25 dark:bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
 
-                <!-- Top Header in Hero -->
-                <div class="absolute top-0 left-0 right-0 p-6 flex flex-wrap justify-between items-start z-20 gap-4 pointer-events-none">
-                    <a href="event.html" class="pointer-events-auto bg-white/10 backdrop-blur-md border border-white/10 px-6 py-3 rounded-full text-sm font-bold tracking-wide shadow-lg hover:bg-white/20 transition-colors flex items-center gap-2 text-white">
-                        <i data-lucide="arrow-up-left" class="w-4 h-4 text-glow-orange"></i> Events
-                    </a>
+            <!-- Top Action Bar inside Hero -->
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-8 relative z-20">
+                <a href="event.html" class="bg-white/85 dark:bg-white/10 backdrop-blur-md border border-white dark:border-white/10 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-slate-800 dark:text-white shadow-sm hover:shadow-md hover:scale-[1.02] transition-all flex items-center gap-2">
+                    <i data-lucide="arrow-up-left" class="w-4 h-4 text-orange-500"></i> Events
+                </a>
 
-                    <div class="hidden lg:flex pointer-events-auto items-center gap-2 bg-white/5 backdrop-blur-md border border-white/10 p-2 rounded-full shadow-lg">
-                        <button class="px-6 py-2 rounded-full hover:bg-white/10 text-sm font-semibold flex items-center gap-2 transition-colors text-white">
-                            <i data-lucide="map-pin" class="w-4 h-4 text-gray-400"></i> Hub <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 ml-1"></i>
-                        </button>
-                        <div class="w-px h-6 bg-white/20"></div>
-                        <button class="px-6 py-2 rounded-full hover:bg-white/10 text-sm font-semibold flex items-center gap-2 transition-colors text-white">
-                            <i data-lucide="box" class="w-4 h-4 text-gray-400"></i> Dept <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 ml-1"></i>
-                        </button>
+                <!-- Center Hub & Dept Pill Switcher -->
+                <div class="hidden lg:flex items-center gap-1 bg-white/75 dark:bg-white/10 backdrop-blur-md border border-white dark:border-white/10 p-1.5 rounded-full shadow-sm relative">
+                    <button onclick="showToast('MET\'S School of Engineering Innovation Hub — Mala, Thrissur')" class="px-5 py-2 rounded-full hover:bg-blue-600/10 text-xs font-bold flex items-center gap-2 transition-colors text-slate-700 dark:text-slate-100">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i> Hub <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-50"></i>
+                    </button>
+                    <div class="w-px h-5 bg-slate-300/70 dark:bg-white/15"></div>
+                    <button onclick="showToast('All Engineering Departments Connected to IEDC OS 1')" class="px-5 py-2 rounded-full hover:bg-blue-600/10 text-xs font-bold flex items-center gap-2 transition-colors text-slate-700 dark:text-slate-100">
+                        <i data-lucide="box" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400"></i> Dept <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-50"></i>
+                    </button>
+                </div>
+
+                <a href="login.html" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-md hover:shadow-lg hover:scale-[1.03] transition-all flex items-center gap-2 ml-auto lg:ml-0">
+                    Portal <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+
+            <!-- ONE UI 9 THREE-COLUMN BENTO SHOWCASE -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch relative z-10">
+
+                <!-- COLUMN 1: IEDC OS 1 BRANDING & 4 PILLARS (Matches left side of One UI 9 visual) -->
+                <div class="lg:col-span-4 flex flex-col justify-between gap-6">
+                    <div>
+                        <h1 class="text-5xl sm:text-6xl font-display font-extrabold tracking-tight text-slate-900 dark:text-white leading-none mb-3">
+                            IEDC OS <span class="os-gradient-text">1</span>
+                        </h1>
+                        <p class="text-base sm:text-lg font-medium text-slate-600 dark:text-slate-300 mb-4">
+                            Empower Ideas. Engineer Future.
+                        </p>
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-sm">
+                            <span class="w-2 h-2 rounded-full bg-blue-600"></span> MET'S IEDC • System Hub
+                        </div>
                     </div>
 
-                    <a href="login.html" class="pointer-events-auto bg-white text-black px-6 py-3 rounded-full text-sm font-bold tracking-wide shadow-[0_0_20px_rgba(255,255,255,0.3)] hover:scale-105 transition-all flex items-center gap-2 ml-auto lg:ml-0">
-                        Portal <i data-lucide="arrow-up-right" class="w-4 h-4 text-black"></i>
-                    </a>
-                </div>
-
-                <!-- Center Text -->
-                <div class="absolute top-[25%] left-0 right-0 flex flex-col items-center justify-center pointer-events-none z-10 px-4">
-                    <h1 class="text-white text-5xl md:text-7xl lg:text-[7.5rem] font-medium leading-[1.05] tracking-tight text-center drop-shadow-2xl">
-                        Empower <span class="text-gradient">Ideas</span><br>
-                        Engineer <span class="text-white/70 font-light">Future</span>
-                    </h1>
-                </div>
-
-                <!-- Bottom Cards -->
-                <div class="absolute bottom-4 md:bottom-8 left-4 md:left-8 right-4 md:right-8 flex flex-col md:flex-row justify-between items-end gap-6 z-20 pointer-events-none">
-                    
-                    <div class="glass-panel rounded-[2rem] p-6 md:p-8 w-full md:max-w-[340px] pointer-events-auto">
-                        <h2 class="text-xl font-bold mb-3 text-white">Find The Perfect Team</h2>
-                        <p class="text-gray-400 text-xs leading-relaxed mb-6">Connect with AI mentorship, direct technical resources, and exclusive funding support through the MET'S IEDC ecosystem.</p>
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="text-2xl font-black text-glow-blue count-up drop-shadow-[0_0_10px_rgba(37,99,235,0.5)]" data-target="15000">0</h3>
-                                <p class="text-[10px] text-gray-500 uppercase tracking-wider font-bold">Innovation Pts</p>
+                    <!-- 4 Signature One UI 9 Feature Rows -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+                        <div onclick="document.getElementById('zia-toggle-btn').click()" class="flex items-center gap-4 group cursor-pointer p-2.5 -mx-2.5 rounded-2xl hover:bg-white/60 dark:hover:bg-white/5 transition-colors">
+                            <div class="w-12 h-12 squircle bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
                             </div>
-                            <div class="flex items-center">
-                                <img src="https://api.dicebear.com/9.x/notionists/svg?seed=A" class="w-10 h-10 rounded-full border-2 border-[#1a1a1f] -mr-3 bg-blue-900 shadow-sm">
-                                <img src="https://api.dicebear.com/9.x/notionists/svg?seed=B" class="w-10 h-10 rounded-full border-2 border-[#1a1a1f] -mr-3 bg-purple-900 shadow-sm">
-                                <div class="w-10 h-10 rounded-full border-2 border-[#1a1a1f] bg-white/10 backdrop-blur-md flex items-center justify-center text-xs font-bold text-white shadow-sm z-10 cursor-pointer hover:bg-white/20 transition-colors">
-                                    <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white">More Intelligent</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 leading-snug">Zia AI mentorship that analyzes your startup pitch instantly.</p>
+                            </div>
+                        </div>
+
+                        <a href="initiatives.html" class="flex items-center gap-4 group p-2.5 -mx-2.5 rounded-2xl hover:bg-white/60 dark:hover:bg-white/5 transition-colors">
+                            <div class="w-12 h-12 squircle bg-gradient-to-br from-emerald-400 to-teal-500 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform" style="box-shadow: 0 10px 22px -6px rgba(16,185,129,0.32);">
+                                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white">More Seamless</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 leading-snug">Fluid experiences across events, labs, and portfolios.</p>
+                            </div>
+                        </a>
+
+                        <a href="certificate.html" class="flex items-center gap-4 group p-2.5 -mx-2.5 rounded-2xl hover:bg-white/60 dark:hover:bg-white/5 transition-colors">
+                            <div class="w-12 h-12 squircle bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                                <i data-lucide="award" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white">More Personal</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 leading-snug">Verified certificates and tailored innovation points.</p>
+                            </div>
+                        </a>
+
+                        <a href="about.html" class="flex items-center gap-4 group p-2.5 -mx-2.5 rounded-2xl hover:bg-white/60 dark:hover:bg-white/5 transition-colors">
+                            <div class="w-12 h-12 squircle bg-gradient-to-br from-violet-500 to-indigo-600 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform" style="box-shadow: 0 10px 22px -6px rgba(124,58,237,0.32);">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white">More Connected</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 leading-snug">Backed by KSUM, KTU & Kerala IEDC ecosystem.</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- COLUMN 2: ONE UI 9 LOCK-SCREEN PHONE FRAME (Protosynth 2026 Countdown & Stats) -->
+                <div class="lg:col-span-4 flex flex-col">
+                    <div class="lockscreen-wallpaper rounded-[2.6rem] p-5 sm:p-6 border-[5px] border-white/90 dark:border-slate-800 shadow-[0_28px_60px_-15px_rgba(37,99,235,0.22)] flex flex-col justify-between h-full min-h-[450px] relative overflow-hidden">
+                        <!-- Floating Soft Pastel Orb -->
+                        <div class="w-52 h-52 rounded-full bg-white/40 dark:bg-indigo-400/20 blur-2xl absolute top-1/3 left-1/2 -translate-x-1/2 pointer-events-none animate-float"></div>
+
+                        <!-- Phone Status Bar -->
+                        <div class="flex items-center justify-between text-[11px] font-bold text-slate-800/80 dark:text-white/80 relative z-10 mb-3">
+                            <span>IEDC OS 1</span>
+                            <div class="w-3.5 h-3.5 rounded-full bg-slate-900/90 dark:bg-black border border-white/20"></div>
+                            <div class="flex items-center gap-1.5">
+                                <i data-lucide="signal" class="w-3 h-3"></i>
+                                <i data-lucide="wifi" class="w-3 h-3"></i>
+                                <span class="text-[10px]">100%</span>
+                            </div>
+                        </div>
+
+                        <!-- Lock Screen Center Title & Stacked Countdown -->
+                        <div class="text-center my-auto relative z-10 py-3">
+                            <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-white/70 dark:bg-white/10 backdrop-blur-md shadow-sm mb-3 group cursor-pointer" onclick="showToast('Protosynth 2026 — MET\'S Engineering College')">
+                                <img src="assets/images/logos/MSEM-removebg-preview.png" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" alt="Logo" class="w-6 h-6 object-contain">
+                                <i data-lucide="zap" class="w-5 h-5 text-blue-600 dark:text-blue-400 hidden"></i>
+                            </div>
+
+                            <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight">Protosynth 2026</h2>
+                            <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-1 mt-1 mb-5">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i> MET'S Engineering College
+                            </p>
+
+                            <!-- Live Countdown Tiles -->
+                            <div id="countdown-container" class="grid grid-cols-4 gap-2 mb-5">
+                                <div class="bg-white/75 dark:bg-slate-900/60 backdrop-blur-md rounded-2xl py-3 border border-white/80 dark:border-white/10 shadow-sm">
+                                    <span id="days" class="block text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-none">00</span>
+                                    <span class="text-[9px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase mt-1 block">Days</span>
+                                </div>
+                                <div class="bg-white/75 dark:bg-slate-900/60 backdrop-blur-md rounded-2xl py-3 border border-white/80 dark:border-white/10 shadow-sm">
+                                    <span id="hours" class="block text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-none">00</span>
+                                    <span class="text-[9px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase mt-1 block">Hrs</span>
+                                </div>
+                                <div class="bg-white/75 dark:bg-slate-900/60 backdrop-blur-md rounded-2xl py-3 border border-white/80 dark:border-white/10 shadow-sm">
+                                    <span id="minutes" class="block text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-none">00</span>
+                                    <span class="text-[9px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase mt-1 block">Min</span>
+                                </div>
+                                <div class="bg-blue-600 text-white rounded-2xl py-3 shadow-md shadow-blue-600/30">
+                                    <span id="seconds" class="block text-xl sm:text-2xl font-extrabold leading-none animate-pulse">00</span>
+                                    <span class="text-[9px] font-bold tracking-wider text-blue-100 uppercase mt-1 block">Sec</span>
+                                </div>
+                            </div>
+
+                            <!-- Active & Incubated Metric Pills -->
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div class="bg-white/70 dark:bg-slate-900/50 backdrop-blur-md rounded-2xl px-3 py-2.5 border border-white/75 dark:border-white/10 flex items-center justify-center gap-2 text-xs font-bold text-slate-800 dark:text-white">
+                                    <i data-lucide="users" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                                    <span><span class="count-up" data-target="181">0</span>+ Active</span>
+                                </div>
+                                <div class="bg-white/70 dark:bg-slate-900/50 backdrop-blur-md rounded-2xl px-3 py-2.5 border border-white/75 dark:border-white/10 flex items-center justify-center gap-2 text-xs font-bold text-slate-800 dark:text-white">
+                                    <i data-lucide="rocket" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                                    <span><span class="count-up" data-target="5">0</span> Incubated</span>
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Bottom Lock Screen "Now Brief" Capsule -->
+                        <a href="event.html" class="relative z-10 mt-3 bg-white/80 dark:bg-slate-900/75 backdrop-blur-xl border border-white dark:border-white/15 rounded-full px-4 py-3 flex items-center justify-between shadow-lg hover:scale-[1.02] transition-transform">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="zap" class="w-4 h-4"></i>
+                                </span>
+                                <div class="text-left">
+                                    <p class="text-xs font-bold text-slate-900 dark:text-white leading-tight">Event Brief</p>
+                                    <p class="text-[10px] text-slate-500 dark:text-slate-400">Explore upcoming sprints</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500 dark:text-slate-300"></i>
+                        </a>
                     </div>
+                </div>
 
-                    <div class="glass-panel rounded-[2.5rem] p-6 md:p-8 w-full md:max-w-[420px] relative pointer-events-auto">
-                        <button class="absolute -top-6 -right-6 md:-right-4 w-16 h-16 bg-theme-bg rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(255,255,255,0.1)] border border-white/20 hover:scale-105 transition-transform z-30 group">
-                            <img src="assets/images/logos/MSEM-removebg-preview.png" alt="Logo" class="w-8 h-8 filter invert group-hover:hidden">
-                            <i data-lucide="zap" class="w-8 h-8 text-glow-orange hidden group-hover:block drop-shadow-[0_0_10px_rgba(234,88,12,0.8)]"></i>
-                        </button>
-
-                        <h2 class="text-2xl font-bold text-white mb-1">Protosynth 2026</h2>
-                        <p class="text-gray-400 text-xs flex items-center gap-1 mb-4"><i data-lucide="map-pin" class="w-3 h-3 text-glow-blue"></i> MET'S Engineering College</p>
-
-                        <div id="countdown-container" class="flex gap-2 md:gap-3 mb-6 border-y border-white/10 py-4">
-                            <div class="flex flex-col items-center flex-1 bg-black/40 rounded-xl py-2 border border-white/5 shadow-inner">
-                                <span id="days" class="text-xl md:text-2xl font-black text-white">00</span>
-                                <span class="text-[9px] font-bold tracking-widest text-gray-500 uppercase">Days</span>
+                <!-- COLUMN 3: ONE UI 9 WIDGET STACK & QUICK PANEL (Team Finder + Quick Controls) -->
+                <div class="lg:col-span-4 flex flex-col gap-5 justify-between">
+                    <!-- Widget 1: Find The Perfect Team (Styled like Now Brief / AI Select card) -->
+                    <div class="bg-white/85 dark:bg-slate-900/65 backdrop-blur-xl border border-white dark:border-white/10 rounded-[2rem] p-6 shadow-md flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-500/10 px-3 py-1 rounded-full">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Smart Match
+                                </span>
+                                <span class="text-[11px] font-semibold text-slate-400">Live Pool</span>
                             </div>
-                            <div class="flex flex-col items-center flex-1 bg-black/40 rounded-xl py-2 border border-white/5 shadow-inner">
-                                <span id="hours" class="text-xl md:text-2xl font-black text-white">00</span>
-                                <span class="text-[9px] font-bold tracking-widest text-gray-500 uppercase">Hours</span>
-                            </div>
-                            <div class="flex flex-col items-center flex-1 bg-black/40 rounded-xl py-2 border border-white/5 shadow-inner">
-                                <span id="minutes" class="text-xl md:text-2xl font-black text-white">00</span>
-                                <span class="text-[9px] font-bold tracking-widest text-gray-500 uppercase">Mins</span>
-                            </div>
-                            <div class="flex flex-col items-center flex-1 bg-black/40 rounded-xl py-2 border border-white/5 shadow-inner">
-                                <span id="seconds" class="text-xl md:text-2xl font-black text-glow-orange drop-shadow-[0_0_8px_rgba(234,88,12,0.6)] animate-pulse">00</span>
-                                <span class="text-[9px] font-bold tracking-widest text-glow-orange uppercase">Secs</span>
-                            </div>
+                            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Find The Perfect Team</h2>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs leading-relaxed mb-5">
+                                Connect with AI mentorship, direct technical resources, and exclusive funding support through the MET'S IEDC ecosystem.
+                            </p>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-4">
-                            <div class="flex items-center gap-2 text-gray-300 text-sm font-semibold">
-                                <i data-lucide="users" class="w-4 h-4 text-glow-purple"></i> <span class="count-up text-white" data-target="181">0</span>+ Active
+                        <div class="flex items-center justify-between pt-4 border-t border-slate-200/70 dark:border-white/10">
+                            <div>
+                                <h3 class="text-2xl sm:text-3xl font-extrabold text-blue-600 dark:text-blue-400 count-up leading-none" data-target="15000">0</h3>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-bold mt-1">Innovation Pts</p>
                             </div>
-                            <div class="flex items-center gap-2 text-gray-300 text-sm font-semibold">
-                                <i data-lucide="rocket" class="w-4 h-4 text-glow-green"></i> <span class="count-up text-white" data-target="5">0</span> Incubated
+                            <div class="flex items-center">
+                                <img src="https://api.dicebear.com/9.x/notionists/svg?seed=A" alt="Member A" class="w-10 h-10 rounded-full border-2 border-white dark:border-slate-800 -mr-3 bg-blue-100 shadow-sm">
+                                <img src="https://api.dicebear.com/9.x/notionists/svg?seed=B" alt="Member B" class="w-10 h-10 rounded-full border-2 border-white dark:border-slate-800 -mr-3 bg-purple-100 shadow-sm">
+                                <a href="team.html" class="w-10 h-10 rounded-full border-2 border-white dark:border-slate-800 bg-blue-600 text-white flex items-center justify-center text-xs font-bold shadow-md z-10 hover:bg-indigo-600 transition-colors" title="View Team">
+                                    <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                                </a>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Widget 2: One UI 9 Quick Control Panel -->
+                    <div class="quickpanel-surface rounded-[2rem] p-5 flex flex-col gap-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i> Quick Panel
+                            </span>
+                            <span class="text-[10px] font-bold text-slate-600 dark:text-slate-400">IEDC OS 1.0</span>
+                        </div>
+
+                        <!-- Top 2 Pill Toggles (Like Wi-Fi & Bluetooth in One UI 9) -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="document.getElementById('zia-toggle-btn').click()" class="bg-blue-600 text-white rounded-full px-3.5 py-2.5 flex items-center gap-2.5 shadow-md shadow-blue-600/25 hover:bg-blue-700 transition-colors text-left">
+                                <span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0"><i data-lucide="bot" class="w-4 h-4"></i></span>
+                                <div class="leading-tight truncate">
+                                    <div class="text-xs font-bold">Zia AI</div>
+                                    <div class="text-[9px] text-blue-100">Active</div>
+                                </div>
+                            </button>
+
+                            <button onclick="toggleTheme()" class="bg-white/80 dark:bg-white/10 text-slate-800 dark:text-white rounded-full px-3.5 py-2.5 flex items-center gap-2.5 shadow-sm hover:bg-white dark:hover:bg-white/15 transition-colors text-left">
+                                <span class="w-7 h-7 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-amber-300 flex items-center justify-center shrink-0">
+                                    <i data-lucide="moon" class="w-3.5 h-3.5 block dark:hidden"></i>
+                                    <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block"></i>
+                                </span>
+                                <div class="leading-tight truncate">
+                                    <div class="text-xs font-bold">Display</div>
+                                    <div class="text-[9px] text-slate-500 dark:text-slate-400" id="theme-mode-label">One UI Light</div>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- Circular Modes Row (Like Sleep, Focus, Driving, Workout) -->
+                        <div class="grid grid-cols-4 gap-2 pt-1">
+                            <a href="event.html" class="flex flex-col items-center gap-1.5 group">
+                                <span class="w-11 h-11 rounded-full bg-white/80 dark:bg-white/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shadow-sm group-hover:bg-blue-600 group-hover:text-white transition-all"><i data-lucide="calendar" class="w-4 h-4"></i></span>
+                                <span class="text-[10px] font-semibold text-slate-700 dark:text-slate-300">Events</span>
+                            </a>
+                            <a href="certificate.html" class="flex flex-col items-center gap-1.5 group">
+                                <span class="w-11 h-11 rounded-full bg-white/80 dark:bg-white/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shadow-sm group-hover:bg-amber-500 group-hover:text-white transition-all"><i data-lucide="award" class="w-4 h-4"></i></span>
+                                <span class="text-[10px] font-semibold text-slate-700 dark:text-slate-300">Certs</span>
+                            </a>
+                            <button onclick="openAnnouncementPopup()" class="flex flex-col items-center gap-1.5 group">
+                                <span class="w-11 h-11 rounded-full bg-white/80 dark:bg-white/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shadow-sm group-hover:bg-purple-600 group-hover:text-white transition-all"><i data-lucide="megaphone" class="w-4 h-4"></i></span>
+                                <span class="text-[10px] font-semibold text-slate-700 dark:text-slate-300">Notice</span>
+                            </button>
+                            <button onclick="document.body.classList.toggle('hacker-mode'); showToast(document.body.classList.contains('hacker-mode') ? 'Terminal Hacker Mode Activated' : 'Restored IEDC OS 1 UI');" class="flex flex-col items-center gap-1.5 group" title="Toggle Hacker Mode (or type 'hack')">
+                                <span class="w-11 h-11 rounded-full bg-white/80 dark:bg-white/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-sm group-hover:bg-emerald-600 group-hover:text-white transition-all"><i data-lucide="terminal" class="w-4 h-4"></i></span>
+                                <span class="text-[10px] font-semibold text-slate-700 dark:text-slate-300">Hack</span>
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- PARTNER LOGOS -->
-        <section class="py-6 bg-theme-surface border border-white/5 rounded-[2rem] shadow-lg flex flex-wrap justify-center gap-8 md:gap-16 items-center px-4">
-            <img class="h-8 md:h-10 w-auto filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition-all duration-300 invert" src="assets/images/logos/APJ_Abdul_Kalam_Technological_University_logo.png" alt="KTU">
-            <img class="h-8 md:h-10 w-auto filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition-all duration-300" src="assets/images/logos/METS IEDC LOGO.jpg" alt="METS IEDC">
-            <img class="h-8 md:h-10 w-auto filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition-all duration-300" src="assets/images/logos/KERALA IEDC.png" alt="Kerala IEDC">
-            <img class="h-8 md:h-10 w-auto filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition-all duration-300 invert" src="assets/images/logos/ksum.png" alt="KSUM">
+        <!-- =========================================================
+             PARTNER LOGOS — "CONNECTED ECOSYSTEM" WIDGET
+        ========================================================= -->
+        <section class="oneui-card rounded-[2rem] py-5 px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3 shrink-0">
+                <span class="w-9 h-9 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                    <i data-lucide="link-2" class="w-4 h-4"></i>
+                </span>
+                <div>
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-white">Connected Ecosystem</h3>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Supported Partners & Councils</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center md:justify-end gap-6 sm:gap-10 items-center">
+                <div class="flex items-center gap-2 opacity-75 hover:opacity-100 transition-opacity">
+                    <img class="h-8 md:h-10 w-auto object-contain dark:invert" src="assets/images/logos/APJ_Abdul_Kalam_Technological_University_logo.png" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" alt="KTU">
+                    <span class="hidden px-3 py-1.5 rounded-xl bg-slate-900/5 dark:bg-white/10 text-xs font-extrabold text-slate-700 dark:text-slate-200">KTU</span>
+                </div>
+                <div class="flex items-center gap-2 opacity-80 hover:opacity-100 transition-opacity">
+                    <img class="h-8 md:h-10 w-auto object-contain rounded-lg" src="assets/images/logos/METS IEDC LOGO.jpg" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" alt="METS IEDC">
+                    <span class="hidden px-3 py-1.5 rounded-xl bg-blue-600/10 text-xs font-extrabold text-blue-700 dark:text-blue-300">MET'S IEDC</span>
+                </div>
+                <div class="flex items-center gap-2 opacity-80 hover:opacity-100 transition-opacity">
+                    <img class="h-8 md:h-10 w-auto object-contain" src="assets/images/logos/KERALA IEDC.png" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" alt="Kerala IEDC">
+                    <span class="hidden px-3 py-1.5 rounded-xl bg-emerald-600/10 text-xs font-extrabold text-emerald-700 dark:text-emerald-300">KERALA IEDC</span>
+                </div>
+                <div class="flex items-center gap-2 opacity-75 hover:opacity-100 transition-opacity">
+                    <img class="h-8 md:h-10 w-auto object-contain dark:invert" src="assets/images/logos/ksum.png" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" alt="KSUM">
+                    <span class="hidden px-3 py-1.5 rounded-xl bg-indigo-600/10 text-xs font-extrabold text-indigo-700 dark:text-indigo-300">KSUM</span>
+                </div>
+            </div>
         </section>
 
-        <!-- THE INNOVATION TOOLKIT -->
-        <section class="py-12 relative z-10">
-            <div class="text-center mb-12">
-                <h2 class="text-3xl md:text-4xl font-display font-bold text-white mb-4 tracking-tight">The Innovation <span class="text-glow-orange drop-shadow-[0_0_15px_rgba(234,88,12,0.4)]">Toolkit</span></h2>
-                <p class="text-gray-400 font-medium text-sm max-w-2xl mx-auto">Everything you need to launch your next big idea.</p>
+        <!-- =========================================================
+             THE INNOVATION TOOLKIT (One UI 9 "IEDC AI" Modules)
+        ========================================================= -->
+        <section class="py-6 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 px-2">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600/10 text-blue-600 dark:text-blue-400 text-[11px] font-bold uppercase tracking-wider mb-3">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> IEDC AI Suite
+                    </span>
+                    <h2 class="text-3xl md:text-4xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight">
+                        The Innovation <span class="os-gradient-text">Toolkit</span>
+                    </h2>
+                </div>
+                <p class="text-slate-500 dark:text-slate-400 font-medium text-sm max-w-md">
+                    Everything you need to launch your next big idea—engineered with seamless One UI fluidity.
+                </p>
             </div>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="glass-panel p-6 rounded-[2rem] tilt-card cursor-pointer hover:border-glow-blue hover:shadow-[0_0_30px_rgba(37,99,235,0.2)]">
-                    <div class="tilt-content flex flex-col items-center text-center">
-                        <div class="w-14 h-14 rounded-2xl bg-blue-900/30 flex items-center justify-center text-glow-blue mb-4 border border-blue-500/30 shadow-[0_0_15px_rgba(37,99,235,0.2)]"><i data-lucide="bot" class="w-6 h-6"></i></div>
-                        <h3 class="text-lg font-bold text-white mb-2">AI Mentor</h3>
-                        <p class="text-xs text-gray-400 leading-relaxed">Pitch ideas directly to Zia AI and get instant analysis on your ideas.</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Card 1: AI Mentor -->
+                <div onclick="document.getElementById('zia-toggle-btn').click()" class="oneui-card p-7 rounded-[2.25rem] tilt-card cursor-pointer group hover:border-blue-400/60">
+                    <div class="tilt-content flex flex-col items-start text-left h-full">
+                        <div class="w-14 h-14 squircle bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white mb-5 group-hover:scale-110 transition-transform">
+                            <i data-lucide="bot" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mb-2">AI Mentor</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">Pitch ideas directly to Zia AI and get instant analysis on your ideas.</p>
+                        <span class="mt-auto text-xs font-bold text-blue-600 dark:text-blue-400 inline-flex items-center gap-1 group-hover:gap-2 transition-all">Launch Zia <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
                     </div>
                 </div>
 
-                <a href="certificate.html" class="glass-panel p-6 rounded-[2rem] tilt-card cursor-pointer hover:border-yellow-500 hover:shadow-[0_0_30px_rgba(234,179,8,0.2)] block">
-                    <div class="tilt-content flex flex-col items-center text-center">
-                        <div class="w-14 h-14 rounded-2xl bg-yellow-900/30 flex items-center justify-center text-yellow-500 mb-4 border border-yellow-500/30 shadow-[0_0_15px_rgba(234,179,8,0.2)]"><i data-lucide="award" class="w-6 h-6"></i></div>
-                        <h3 class="text-lg font-bold text-white mb-2">Verify & Download</h3>
-                        <p class="text-xs text-gray-400 leading-relaxed">Directly download your verified participation certificates from our portal.</p>
+                <!-- Card 2: Verify & Download -->
+                <a href="certificate.html" class="oneui-card p-7 rounded-[2.25rem] tilt-card cursor-pointer group hover:border-amber-400/60 block">
+                    <div class="tilt-content flex flex-col items-start text-left h-full">
+                        <div class="w-14 h-14 squircle bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white mb-5 group-hover:scale-110 transition-transform" style="box-shadow: 0 10px 22px -6px rgba(245,158,11,0.35);">
+                            <i data-lucide="award" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mb-2">Verify & Download</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">Directly download your verified participation certificates from our portal.</p>
+                        <span class="mt-auto text-xs font-bold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1 group-hover:gap-2 transition-all">Open Vault <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
                     </div>
                 </a>
 
-                <div class="glass-panel p-6 rounded-[2rem] tilt-card cursor-pointer hover:border-glow-purple hover:shadow-[0_0_30px_rgba(147,51,234,0.2)]">
-                    <div class="tilt-content flex flex-col items-center text-center">
-                        <div class="w-14 h-14 rounded-2xl bg-purple-900/30 flex items-center justify-center text-glow-purple mb-4 border border-purple-500/30 shadow-[0_0_15px_rgba(147,51,234,0.2)]"><i data-lucide="network" class="w-6 h-6"></i></div>
-                        <h3 class="text-lg font-bold text-white mb-2">Matchmaker</h3>
-                        <p class="text-xs text-gray-400 leading-relaxed">Browse verified student profiles and connect to build your dream team.</p>
+                <!-- Card 3: Matchmaker -->
+                <a href="team.html" class="oneui-card p-7 rounded-[2.25rem] tilt-card cursor-pointer group hover:border-purple-400/60 block">
+                    <div class="tilt-content flex flex-col items-start text-left h-full">
+                        <div class="w-14 h-14 squircle bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white mb-5 group-hover:scale-110 transition-transform" style="box-shadow: 0 10px 22px -6px rgba(168,85,247,0.35);">
+                            <i data-lucide="network" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mb-2">Matchmaker</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">Browse verified student profiles and connect to build your dream team.</p>
+                        <span class="mt-auto text-xs font-bold text-purple-600 dark:text-purple-400 inline-flex items-center gap-1 group-hover:gap-2 transition-all">Find Peers <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
                     </div>
-                </div>
+                </a>
 
-                <div class="glass-panel p-6 rounded-[2rem] tilt-card cursor-pointer hover:border-glow-orange hover:shadow-[0_0_30px_rgba(234,88,12,0.2)]">
-                    <div class="tilt-content flex flex-col items-center text-center">
-                        <div class="w-14 h-14 rounded-2xl bg-orange-900/30 flex items-center justify-center text-glow-orange mb-4 border border-orange-500/30 shadow-[0_0_15px_rgba(234,88,12,0.2)]"><i data-lucide="briefcase" class="w-6 h-6"></i></div>
-                        <h3 class="text-lg font-bold text-white mb-2">Portfolios</h3>
-                        <p class="text-xs text-gray-400 leading-relaxed">Every hackathon won and point earned syncs into a PDF resume.</p>
+                <!-- Card 4: Portfolios -->
+                <a href="login.html" class="oneui-card p-7 rounded-[2.25rem] tilt-card cursor-pointer group hover:border-emerald-400/60 block">
+                    <div class="tilt-content flex flex-col items-start text-left h-full">
+                        <div class="w-14 h-14 squircle bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-white mb-5 group-hover:scale-110 transition-transform" style="box-shadow: 0 10px 22px -6px rgba(16,185,129,0.35);">
+                            <i data-lucide="briefcase" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mb-2">Portfolios</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">Every hackathon won and point earned syncs into a PDF resume.</p>
+                        <span class="mt-auto text-xs font-bold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1 group-hover:gap-2 transition-all">Sync Resume <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
                     </div>
-                </div>
+                </a>
             </div>
         </section>
 
-        <!-- POINTS & DYNAMIC EVENT -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <section class="bg-theme-surface border border-white/5 rounded-[2.5rem] p-8 md:p-12 shadow-xl relative overflow-hidden flex flex-col justify-center">
-                <div class="absolute right-0 top-0 w-64 h-64 bg-blue-600/10 rounded-full blur-[80px] pointer-events-none"></div>
-                <div class="relative z-10 text-center">
-                    <h2 class="text-2xl font-display font-bold text-white mb-2">Reward <span class="text-glow-blue drop-shadow-[0_0_10px_rgba(37,99,235,0.5)]">Calculator</span></h2>
-                    <p class="text-gray-400 text-xs mb-8">Slide to see what exclusive perks you can unlock.</p>
-                    <h3 class="text-5xl font-black text-white mb-8"><span id="slider-value">500</span> <span class="text-glow-blue text-lg uppercase tracking-widest drop-shadow-[0_0_5px_rgba(37,99,235,0.5)]">Pts</span></h3>
-                    <input type="range" min="100" max="3000" step="100" value="500" id="point-slider" class="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer mb-8">
-                    <div class="bg-black/40 border border-white/10 rounded-2xl p-6 transition-all duration-300 shadow-inner" id="reward-display">
-                        <div class="w-12 h-12 mx-auto rounded-full bg-blue-900/40 border border-blue-500/30 flex items-center justify-center text-glow-blue mb-3 shadow-[0_0_15px_rgba(37,99,235,0.2)]"><i data-lucide="ticket" class="w-6 h-6"></i></div>
-                        <h4 class="text-white font-bold text-lg mb-1">Standard Pass</h4>
-                        <p class="text-gray-400 text-[11px]">Unlock free entry to any standard 1-day technical workshop.</p>
+        <!-- =========================================================
+             REWARD CALCULATOR (One UI Slider) & DYNAMIC LIVE EVENT
+        ========================================================= -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <!-- REWARD CALCULATOR -->
+            <section class="oneui-card rounded-[2.5rem] p-7 md:p-10 relative overflow-hidden flex flex-col justify-between">
+                <div class="absolute -right-12 -top-12 w-56 h-56 bg-blue-400/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h2 class="text-2xl font-display font-extrabold text-slate-900 dark:text-white">Reward <span class="os-gradient-text">Calculator</span></h2>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-1">Slide the One UI control to preview unlockable perks.</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white leading-none">
+                                <span id="slider-value">500</span>
+                            </div>
+                            <span class="text-[10px] font-extrabold text-blue-600 dark:text-blue-400 uppercase tracking-widest">Points</span>
+                        </div>
+                    </div>
+
+                    <!-- Signature One UI 9 Thick Pill Control Slider -->
+                    <div class="oneui-slider-wrapper mb-7">
+                        <div id="slider-fill" class="oneui-slider-fill" style="width: 20%;"></div>
+                        <div class="absolute left-4 top-1/2 -translate-y-1/2 z-20 pointer-events-none text-blue-600 dark:text-white flex items-center gap-2">
+                            <i data-lucide="sun" class="w-5 h-5"></i>
+                        </div>
+                        <input type="range" min="100" max="3000" step="100" value="500" id="point-slider" class="oneui-range" aria-label="Innovation Points Slider">
+                        <div class="absolute right-4 top-1/2 -translate-y-1/2 z-0 pointer-events-none text-slate-500/70 dark:text-slate-400 text-[10px] font-bold uppercase tracking-wider">
+                            3000 Max
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Reward Preview Card -->
+                    <div id="reward-display" class="bg-white/80 dark:bg-slate-900/60 border border-blue-500/20 rounded-[1.75rem] p-5 flex items-center gap-5 transition-all duration-300 shadow-sm">
+                        <div class="w-14 h-14 squircle bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shrink-0">
+                            <i data-lucide="ticket" class="w-6 h-6"></i>
+                        </div>
+                        <div class="text-left">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Tier Unlocked</span>
+                            <h4 class="text-slate-900 dark:text-white font-extrabold text-lg leading-tight">Standard Pass</h4>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Unlock free entry to any standard 1-day technical workshop.</p>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <section id="dynamic-event-section" class="animated-glow-wrapper shadow-[0_0_40px_rgba(234,88,12,0.15)] min-h-[350px]">
-                <div class="absolute inset-[2px] rounded-[calc(2.5rem-2px)] overflow-hidden z-10 bg-[#0f0f11] p-6 md:p-10 flex flex-col justify-center">
-                    <div class="absolute right-[-10%] bottom-[-10%] w-64 h-64 bg-glow-orange/10 rounded-full blur-[80px] pointer-events-none"></div>
-                    <div id="event-loading" class="animate-pulse flex flex-col gap-4 w-full z-10">
-                        <div class="h-4 bg-white/10 rounded w-1/4 mb-4"></div>
-                        <div class="h-8 bg-white/10 rounded w-3/4 mb-2"></div>
-                        <div class="h-4 bg-white/10 rounded w-full mb-6"></div>
-                        <div class="h-48 bg-white/10 rounded-2xl w-full"></div>
-                    </div>
-                    <div id="event-content" class="hidden z-10 flex-col h-full w-full justify-center">
-                        <div class="flex justify-between items-start mb-6">
-                            <div class="inline-flex items-center px-3 py-1.5 rounded-md bg-orange-500/10 text-glow-orange text-[10px] font-bold tracking-widest uppercase border border-orange-500/20 shadow-[0_0_10px_rgba(234,88,12,0.2)]">
-                                <span class="w-1.5 h-1.5 rounded-full bg-glow-orange mr-2 animate-pulse shadow-[0_0_5px_rgba(234,88,12,0.8)]"></span> <span id="event-tag">Announcement</span>
-                            </div>
+            <!-- DYNAMIC FIREBASE EVENT CARD -->
+            <section id="dynamic-event-section" class="quickpanel-surface rounded-[2.5rem] p-7 md:p-10 min-h-[340px] flex flex-col justify-center relative overflow-hidden">
+                <!-- Loading Skeleton -->
+                <div id="event-loading" class="animate-pulse flex flex-col gap-4 w-full z-10">
+                    <div class="h-5 bg-white/60 dark:bg-white/10 rounded-full w-1/4"></div>
+                    <div class="h-8 bg-white/60 dark:bg-white/10 rounded-2xl w-3/4"></div>
+                    <div class="h-4 bg-white/50 dark:bg-white/10 rounded-full w-full"></div>
+                    <div class="h-40 bg-white/50 dark:bg-white/10 rounded-3xl w-full mt-2"></div>
+                </div>
+
+                <!-- Live Event Content -->
+                <div id="event-content" class="hidden z-10 flex-col h-full w-full justify-center">
+                    <div class="flex justify-between items-center mb-5">
+                        <div class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white/85 dark:bg-white/10 text-blue-600 dark:text-blue-300 text-[10px] font-extrabold tracking-widest uppercase shadow-sm">
+                            <span class="w-2 h-2 rounded-full bg-orange-500 mr-2 animate-pulse"></span>
+                            <span id="event-tag">Announcement</span>
                         </div>
-                        <div class="flex flex-col md:flex-row gap-6 items-center">
-                            <div class="flex-1 order-2 md:order-1 text-center md:text-left">
-                                <h3 id="event-title" class="text-2xl md:text-3xl font-display font-bold mb-3 tracking-tight leading-tight text-white drop-shadow-md">Loading Event...</h3>
-                                <p id="event-desc" class="text-gray-400 font-light mb-6 text-xs md:text-sm leading-relaxed line-clamp-3">Please wait while we fetch the latest updates from our database.</p>
-                                <a id="event-link" href="#" target="_blank" class="inline-flex bg-white text-black px-6 py-3 rounded-full text-xs font-bold uppercase tracking-widest shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:scale-105 transition-all items-center justify-center gap-2">
-                                    Register Now <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                                </a>
-                            </div>
-                            <div class="w-full md:w-2/5 aspect-video md:aspect-[4/3] rounded-2xl overflow-hidden border border-white/10 shrink-0 order-1 md:order-2 bg-black shadow-2xl relative">
-                                <img id="event-poster" src="" alt="Event Poster" class="w-full h-full object-cover opacity-80 hover:opacity-100 transition-opacity">
-                                <div class="absolute inset-0 ring-1 ring-inset ring-white/10 rounded-2xl pointer-events-none"></div>
-                            </div>
+                        <span class="text-[10px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Live Feed</span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-6 items-center">
+                        <div class="flex-1 order-2 sm:order-1 text-center sm:text-left">
+                            <h3 id="event-title" class="text-2xl md:text-3xl font-display font-extrabold mb-3 tracking-tight leading-tight text-slate-900 dark:text-white">Loading Event...</h3>
+                            <p id="event-desc" class="text-slate-600 dark:text-slate-300 font-medium mb-6 text-xs md:text-sm leading-relaxed line-clamp-3">Please wait while we fetch the latest updates from our database.</p>
+                            <a id="event-link" href="#" target="_blank" class="inline-flex bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider shadow-lg hover:scale-105 transition-all items-center justify-center gap-2">
+                                Register Now <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                        <div class="w-full sm:w-2/5 aspect-video sm:aspect-[4/3] rounded-[1.75rem] overflow-hidden border-2 border-white/80 dark:border-white/15 shrink-0 order-1 sm:order-2 bg-slate-900/10 shadow-xl relative">
+                            <img id="event-poster" src="" alt="Event Poster" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
                         </div>
                     </div>
                 </div>
             </section>
         </div>
 
-        <!-- NEW: EX-COM / CORE TEAM SECTION -->
-        <section class="py-12 relative z-10 mt-6">
+        <!-- =========================================================
+             EX-COM / CORE TEAM SECTION (Live Firebase Firestore)
+        ========================================================= -->
+        <section class="py-8 relative z-10">
             <div class="text-center mb-10 px-4">
-                <div class="inline-block px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-[10px] font-bold uppercase tracking-widest text-glow-green mb-4 shadow-[0_0_10px_rgba(34,197,94,0.2)]">Leadership</div>
-                <h2 class="text-3xl md:text-4xl font-display font-bold text-white mb-4 tracking-tight">Core <span class="text-glow-green drop-shadow-[0_0_15px_rgba(34,197,94,0.4)]">Team</span></h2>
-                <p class="text-gray-400 font-medium text-sm max-w-2xl mx-auto">The minds behind MET'S IEDC Hub. Connect with our Ex-Com members.</p>
-            </div>
-            
-            <div id="team-loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-4">
-                <div class="glass-panel p-6 rounded-[2rem] flex flex-col items-center animate-pulse"><div class="w-24 h-24 rounded-full bg-white/10 mb-4"></div><div class="h-4 bg-white/10 w-24 mb-2 rounded"></div><div class="h-3 bg-white/10 w-16 mb-4 rounded"></div></div>
-                <div class="glass-panel p-6 rounded-[2rem] flex flex-col items-center animate-pulse hidden sm:flex"><div class="w-24 h-24 rounded-full bg-white/10 mb-4"></div><div class="h-4 bg-white/10 w-24 mb-2 rounded"></div><div class="h-3 bg-white/10 w-16 mb-4 rounded"></div></div>
+                <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-extrabold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mb-3">
+                    <i data-lucide="users" class="w-3.5 h-3.5"></i> Leadership
+                </div>
+                <h2 class="text-3xl md:text-4xl font-display font-extrabold text-slate-900 dark:text-white mb-3 tracking-tight">
+                    Core <span class="text-emerald-600 dark:text-emerald-400">Team</span>
+                </h2>
+                <p class="text-slate-500 dark:text-slate-400 font-medium text-sm max-w-xl mx-auto">
+                    The minds behind MET'S IEDC Hub & IEDC OS 1. Connect with our Ex-Com members.
+                </p>
             </div>
 
-            <div id="team-container" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-4">
-                <!-- Team cards dynamically injected -->
+            <!-- Skeleton Loader -->
+            <div id="team-loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="oneui-card p-6 rounded-[2rem] flex flex-col items-center animate-pulse">
+                    <div class="w-24 h-24 rounded-full bg-slate-300/60 dark:bg-white/10 mb-4"></div>
+                    <div class="h-4 bg-slate-300/60 dark:bg-white/10 w-28 mb-2 rounded-full"></div>
+                    <div class="h-3 bg-slate-200/70 dark:bg-white/10 w-20 rounded-full"></div>
+                </div>
+                <div class="oneui-card p-6 rounded-[2rem] flex flex-col items-center animate-pulse hidden sm:flex">
+                    <div class="w-24 h-24 rounded-full bg-slate-300/60 dark:bg-white/10 mb-4"></div>
+                    <div class="h-4 bg-slate-300/60 dark:bg-white/10 w-28 mb-2 rounded-full"></div>
+                    <div class="h-3 bg-slate-200/70 dark:bg-white/10 w-20 rounded-full"></div>
+                </div>
+                <div class="oneui-card p-6 rounded-[2rem] flex flex-col items-center animate-pulse hidden lg:flex">
+                    <div class="w-24 h-24 rounded-full bg-slate-300/60 dark:bg-white/10 mb-4"></div>
+                    <div class="h-4 bg-slate-300/60 dark:bg-white/10 w-28 mb-2 rounded-full"></div>
+                    <div class="h-3 bg-slate-200/70 dark:bg-white/10 w-20 rounded-full"></div>
+                </div>
+                <div class="oneui-card p-6 rounded-[2rem] flex flex-col items-center animate-pulse hidden lg:flex">
+                    <div class="w-24 h-24 rounded-full bg-slate-300/60 dark:bg-white/10 mb-4"></div>
+                    <div class="h-4 bg-slate-300/60 dark:bg-white/10 w-28 mb-2 rounded-full"></div>
+                    <div class="h-3 bg-slate-200/70 dark:bg-white/10 w-20 rounded-full"></div>
+                </div>
+            </div>
+
+            <!-- Dynamically Injected Ex-Com Cards -->
+            <div id="team-container" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Team cards dynamically injected by Firestore -->
             </div>
         </section>
 
-        <!-- GALLERY SECTION -->
-        <section class="py-12 bg-theme-surface border border-white/5 rounded-[2.5rem] shadow-xl overflow-hidden mt-6">
-            <div class="text-center mb-10 px-4">
-                <div class="inline-block px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-[10px] font-bold uppercase tracking-widest text-glow-purple mb-4 shadow-[0_0_10px_rgba(147,51,234,0.2)]">Gallery</div>
-                <h2 class="text-3xl font-display font-bold text-white mb-2">Our Journey</h2>
-                <p class="text-gray-400 text-sm">Glimpses of events, workshops, and milestones.</p>
+        <!-- =========================================================
+             GALLERY SECTION — ONE UI MEDIA CAROUSEL
+        ========================================================= -->
+        <section class="py-10 oneui-card rounded-[2.5rem] overflow-hidden">
+            <div class="text-center mb-8 px-4">
+                <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-[10px] font-extrabold uppercase tracking-widest text-purple-600 dark:text-purple-400 mb-3">
+                    <i data-lucide="image" class="w-3.5 h-3.5"></i> Gallery
+                </div>
+                <h2 class="text-3xl font-display font-extrabold text-slate-900 dark:text-white mb-2">Our Journey</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-sm">Glimpses of events, workshops, and milestones.</p>
             </div>
             <div class="swiper mySwiper w-full px-4 pb-12">
                 <div class="swiper-wrapper">
-                    <div class="swiper-slide w-full md:w-[600px] h-[300px] md:h-[400px]"><img src="assets/images/events/IMG-20251112-WA0014.jpg" onerror="this.src='https://images.unsplash.com/photo-1531482615713-2afd69097998?q=80&w=800'" class="w-full h-full object-cover"></div>
-                    <div class="swiper-slide w-full md:w-[600px] h-[300px] md:h-[400px]"><img src="assets/images/events/IMG-20251112-WA0013.jpg" onerror="this.src='https://images.unsplash.com/photo-1542744173-8e7e53415bb0?q=80&w=800'" class="w-full h-full object-cover"></div>
-                    <div class="swiper-slide w-full md:w-[600px] h-[300px] md:h-[400px]"><img src="assets/images/events/1.1.jpg" onerror="this.src='https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800'" class="w-full h-full object-cover"></div>
+                    <div class="swiper-slide w-full md:w-[600px] h-[280px] md:h-[380px]">
+                        <img src="assets/images/events/IMG-20251112-WA0014.jpg" onerror="this.src='https://images.unsplash.com/photo-1531482615713-2afd69097998?q=80&w=900'" alt="Workshop Moment 1" class="w-full h-full object-cover">
+                    </div>
+                    <div class="swiper-slide w-full md:w-[600px] h-[280px] md:h-[380px]">
+                        <img src="assets/images/events/IMG-20251112-WA0013.jpg" onerror="this.src='https://images.unsplash.com/photo-1542744173-8e7e53415bb0?q=80&w=900'" alt="Workshop Moment 2" class="w-full h-full object-cover">
+                    </div>
+                    <div class="swiper-slide w-full md:w-[600px] h-[280px] md:h-[380px]">
+                        <img src="assets/images/events/1.1.jpg" onerror="this.src='https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=900'" alt="Workshop Moment 3" class="w-full h-full object-cover">
+                    </div>
                 </div>
                 <div class="swiper-pagination mt-4"></div>
             </div>
         </section>
 
-        <!-- ALUMNI TESTIMONIALS -->
-        <section class="py-12 rounded-[2.5rem] bg-[#0a0a0a] border border-white/5 overflow-hidden relative shadow-inner">
-            <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-purple-900/10 via-[#0a0a0a] to-[#0a0a0a] pointer-events-none"></div>
-            <div class="px-8 mb-8 text-center md:text-left relative z-10">
-                <h2 class="text-2xl font-bold text-white mb-2">Wall of <span class="text-glow-purple drop-shadow-[0_0_15px_rgba(147,51,234,0.5)]">Success</span></h2>
-                <p class="text-gray-400 text-xs">Hear from the founders who started here.</p>
+        <!-- =========================================================
+             ALUMNI TESTIMONIALS — WALL OF SUCCESS (One UI Message Cards)
+        ========================================================= -->
+        <section class="py-10 rounded-[2.5rem] oneui-card overflow-hidden relative">
+            <div class="px-8 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-2 relative z-10">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white mb-1">
+                        Wall of <span class="os-gradient-text">Success</span>
+                    </h2>
+                    <p class="text-slate-500 dark:text-slate-400 text-xs font-medium">Hear from the founders who started right here.</p>
+                </div>
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 bg-white/70 dark:bg-white/10 px-3.5 py-1.5 rounded-full w-fit">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i> Alumni Stories
+                </span>
             </div>
-            <div class="relative flex overflow-x-hidden group z-10">
-                <div class="animate-marquee whitespace-nowrap flex gap-6 px-4">
-                    <div class="glass-panel p-6 rounded-3xl w-[300px] md:w-[400px] inline-flex flex-col whitespace-normal shrink-0">
-                        <i data-lucide="quote" class="text-glow-purple/50 w-8 h-8 mb-4"></i><p class="text-gray-300 text-sm leading-relaxed mb-6 italic">"The mentorship and cloud credits helped me deploy my first SaaS product."</p>
-                        <div class="flex items-center gap-4 mt-auto border-t border-white/10 pt-4"><div class="w-10 h-10 rounded-full bg-purple-600/20 border border-purple-500/50 flex items-center justify-center font-bold text-glow-purple shadow-[0_0_10px_rgba(147,51,234,0.3)]">R</div><div><h4 class="text-white font-bold text-sm">Rahul K.</h4><p class="text-gray-500 text-[10px] uppercase tracking-widest">Founder, EcoGrid</p></div></div>
+
+            <div class="relative flex overflow-x-hidden marquee-group z-10">
+                <div class="animate-marquee whitespace-nowrap flex gap-5 px-4">
+                    <div class="bg-white/90 dark:bg-slate-900/70 border border-white dark:border-white/10 shadow-md p-6 rounded-[2rem] w-[300px] md:w-[390px] inline-flex flex-col whitespace-normal shrink-0">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-9 h-9 rounded-2xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center"><i data-lucide="quote" class="w-4 h-4"></i></span>
+                            <span class="text-[10px] font-bold text-slate-400">Verified Founder</span>
+                        </div>
+                        <p class="text-slate-700 dark:text-slate-200 text-sm leading-relaxed mb-6 font-medium">"The mentorship and cloud credits helped me deploy my first SaaS product."</p>
+                        <div class="flex items-center gap-3.5 mt-auto border-t border-slate-200/70 dark:border-white/10 pt-4">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center font-bold shadow-sm">R</div>
+                            <div>
+                                <h4 class="text-slate-900 dark:text-white font-bold text-sm">Rahul K.</h4>
+                                <p class="text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider">Founder, EcoGrid</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="glass-panel p-6 rounded-3xl w-[300px] md:w-[400px] inline-flex flex-col whitespace-normal shrink-0">
-                        <i data-lucide="quote" class="text-glow-orange/50 w-8 h-8 mb-4"></i><p class="text-gray-300 text-sm leading-relaxed mb-6 italic">"Using the 3D printers in the lab, we built a drone frame that won best pitch."</p>
-                        <div class="flex items-center gap-4 mt-auto border-t border-white/10 pt-4"><div class="w-10 h-10 rounded-full bg-orange-600/20 border border-orange-500/50 flex items-center justify-center font-bold text-glow-orange shadow-[0_0_10px_rgba(234,88,12,0.3)]">A</div><div><h4 class="text-white font-bold text-sm">Anjali M.</h4><p class="text-gray-500 text-[10px] uppercase tracking-widest">Lead Dev, AeroDrone</p></div></div>
+
+                    <div class="bg-white/90 dark:bg-slate-900/70 border border-white dark:border-white/10 shadow-md p-6 rounded-[2rem] w-[300px] md:w-[390px] inline-flex flex-col whitespace-normal shrink-0">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-9 h-9 rounded-2xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center"><i data-lucide="quote" class="w-4 h-4"></i></span>
+                            <span class="text-[10px] font-bold text-slate-400">Best Pitch Winner</span>
+                        </div>
+                        <p class="text-slate-700 dark:text-slate-200 text-sm leading-relaxed mb-6 font-medium">"Using the 3D printers in the lab, we built a drone frame that won best pitch."</p>
+                        <div class="flex items-center gap-3.5 mt-auto border-t border-slate-200/70 dark:border-white/10 pt-4">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-400 to-pink-500 text-white flex items-center justify-center font-bold shadow-sm">A</div>
+                            <div>
+                                <h4 class="text-slate-900 dark:text-white font-bold text-sm">Anjali M.</h4>
+                                <p class="text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider">Lead Dev, AeroDrone</p>
+                            </div>
+                        </div>
                     </div>
-                     <div class="glass-panel p-6 rounded-3xl w-[300px] md:w-[400px] inline-flex flex-col whitespace-normal shrink-0">
-                        <i data-lucide="quote" class="text-glow-blue/50 w-8 h-8 mb-4"></i><p class="text-gray-300 text-sm leading-relaxed mb-6 italic">"The automated resume builder is magic. By placements, my portfolio was packed."</p>
-                        <div class="flex items-center gap-4 mt-auto border-t border-white/10 pt-4"><div class="w-10 h-10 rounded-full bg-blue-600/20 border border-blue-500/50 flex items-center justify-center font-bold text-glow-blue shadow-[0_0_10px_rgba(37,99,235,0.3)]">S</div><div><h4 class="text-white font-bold text-sm">Sidarth P.</h4><p class="text-gray-500 text-[10px] uppercase tracking-widest">Software Engineer</p></div></div>
+
+                    <div class="bg-white/90 dark:bg-slate-900/70 border border-white dark:border-white/10 shadow-md p-6 rounded-[2rem] w-[300px] md:w-[390px] inline-flex flex-col whitespace-normal shrink-0">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-9 h-9 rounded-2xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center"><i data-lucide="quote" class="w-4 h-4"></i></span>
+                            <span class="text-[10px] font-bold text-slate-400">Alumni</span>
+                        </div>
+                        <p class="text-slate-700 dark:text-slate-200 text-sm leading-relaxed mb-6 font-medium">"The automated resume builder is magic. By placements, my portfolio was packed."</p>
+                        <div class="flex items-center gap-3.5 mt-auto border-t border-slate-200/70 dark:border-white/10 pt-4">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 text-white flex items-center justify-center font-bold shadow-sm">S</div>
+                            <div>
+                                <h4 class="text-slate-900 dark:text-white font-bold text-sm">Sidarth P.</h4>
+                                <p class="text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider">Software Engineer</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="animate-marquee whitespace-nowrap flex gap-6 px-4 absolute top-0 left-full">
-                    <div class="glass-panel p-6 rounded-3xl w-[300px] md:w-[400px] inline-flex flex-col whitespace-normal shrink-0">
-                        <i data-lucide="quote" class="text-glow-purple/50 w-8 h-8 mb-4"></i><p class="text-gray-300 text-sm leading-relaxed mb-6 italic">"The mentorship and cloud credits helped me deploy my first SaaS product."</p>
-                        <div class="flex items-center gap-4 mt-auto border-t border-white/10 pt-4"><div class="w-10 h-10 rounded-full bg-purple-600/20 border border-purple-500/50 flex items-center justify-center font-bold text-glow-purple shadow-[0_0_10px_rgba(147,51,234,0.3)]">R</div><div><h4 class="text-white font-bold text-sm">Rahul K.</h4><p class="text-gray-500 text-[10px] uppercase tracking-widest">Founder, EcoGrid</p></div></div>
+
+                <!-- Seamless Duplicate Track for Infinite Marquee -->
+                <div class="animate-marquee whitespace-nowrap flex gap-5 px-4 absolute top-0 left-full" aria-hidden="true">
+                    <div class="bg-white/90 dark:bg-slate-900/70 border border-white dark:border-white/10 shadow-md p-6 rounded-[2rem] w-[300px] md:w-[390px] inline-flex flex-col whitespace-normal shrink-0">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-9 h-9 rounded-2xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center"><i data-lucide="quote" class="w-4 h-4"></i></span>
+                            <span class="text-[10px] font-bold text-slate-400">Verified Founder</span>
+                        </div>
+                        <p class="text-slate-700 dark:text-slate-200 text-sm leading-relaxed mb-6 font-medium">"The mentorship and cloud credits helped me deploy my first SaaS product."</p>
+                        <div class="flex items-center gap-3.5 mt-auto border-t border-slate-200/70 dark:border-white/10 pt-4">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center font-bold shadow-sm">R</div>
+                            <div>
+                                <h4 class="text-slate-900 dark:text-white font-bold text-sm">Rahul K.</h4>
+                                <p class="text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider">Founder, EcoGrid</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="glass-panel p-6 rounded-3xl w-[300px] md:w-[400px] inline-flex flex-col whitespace-normal shrink-0">
-                        <i data-lucide="quote" class="text-glow-orange/50 w-8 h-8 mb-4"></i><p class="text-gray-300 text-sm leading-relaxed mb-6 italic">"Using the 3D printers in the lab, we built a drone frame that won best pitch."</p>
-                        <div class="flex items-center gap-4 mt-auto border-t border-white/10 pt-4"><div class="w-10 h-10 rounded-full bg-orange-600/20 border border-orange-500/50 flex items-center justify-center font-bold text-glow-orange shadow-[0_0_10px_rgba(234,88,12,0.3)]">A</div><div><h4 class="text-white font-bold text-sm">Anjali M.</h4><p class="text-gray-500 text-[10px] uppercase tracking-widest">Lead Dev, AeroDrone</p></div></div>
+
+                    <div class="bg-white/90 dark:bg-slate-900/70 border border-white dark:border-white/10 shadow-md p-6 rounded-[2rem] w-[300px] md:w-[390px] inline-flex flex-col whitespace-normal shrink-0">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-9 h-9 rounded-2xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center"><i data-lucide="quote" class="w-4 h-4"></i></span>
+                            <span class="text-[10px] font-bold text-slate-400">Best Pitch Winner</span>
+                        </div>
+                        <p class="text-slate-700 dark:text-slate-200 text-sm leading-relaxed mb-6 font-medium">"Using the 3D printers in the lab, we built a drone frame that won best pitch."</p>
+                        <div class="flex items-center gap-3.5 mt-auto border-t border-slate-200/70 dark:border-white/10 pt-4">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-400 to-pink-500 text-white flex items-center justify-center font-bold shadow-sm">A</div>
+                            <div>
+                                <h4 class="text-slate-900 dark:text-white font-bold text-sm">Anjali M.</h4>
+                                <p class="text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider">Lead Dev, AeroDrone</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/90 dark:bg-slate-900/70 border border-white dark:border-white/10 shadow-md p-6 rounded-[2rem] w-[300px] md:w-[390px] inline-flex flex-col whitespace-normal shrink-0">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-9 h-9 rounded-2xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center"><i data-lucide="quote" class="w-4 h-4"></i></span>
+                            <span class="text-[10px] font-bold text-slate-400">Alumni</span>
+                        </div>
+                        <p class="text-slate-700 dark:text-slate-200 text-sm leading-relaxed mb-6 font-medium">"The automated resume builder is magic. By placements, my portfolio was packed."</p>
+                        <div class="flex items-center gap-3.5 mt-auto border-t border-slate-200/70 dark:border-white/10 pt-4">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 text-white flex items-center justify-center font-bold shadow-sm">S</div>
+                            <div>
+                                <h4 class="text-slate-900 dark:text-white font-bold text-sm">Sidarth P.</h4>
+                                <p class="text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider">Software Engineer</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- FOOTER -->
-        <footer class="bg-theme-surface border border-white/5 rounded-[2.5rem] p-8 shadow-xl mt-4 mb-20 md:mb-0">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 mb-12">
+        <!-- =========================================================
+             FOOTER
+        ========================================================= -->
+        <footer class="oneui-card rounded-[2.5rem] p-8 md:p-10 mt-2 mb-16 md:mb-0">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 mb-10">
                 <div class="md:col-span-5">
-                    <span class="text-xl font-display font-bold text-white tracking-widest mb-4 block flex items-center gap-2">
-                        <img src="assets/images/logos/MSEM-removebg-preview.png" class="w-6 h-6 filter invert" alt="Logo"> MET'S IEDC.
-                    </span>
-                    <p class="text-gray-400 text-xs leading-relaxed max-w-sm font-medium">Fostering a culture of innovation and entrepreneurship. Supported by Kerala Startup Mission.</p>
+                    <div class="text-2xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight mb-3 flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center p-1.5">
+                            <img src="assets/images/logos/MSEM-removebg-preview.png" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" class="w-full h-full object-contain filter invert brightness-200" alt="Logo">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-white hidden"></i>
+                        </span>
+                        <span>IEDC OS <span class="os-gradient-text">1</span></span>
+                    </div>
+                    <p class="text-slate-500 dark:text-slate-400 text-xs leading-relaxed max-w-sm font-medium">
+                        MET'S IEDC Innovation Hub. Fostering a culture of innovation and entrepreneurship. Supported by Kerala Startup Mission.
+                    </p>
                 </div>
+
                 <div class="md:col-span-3">
-                    <h3 class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-4">Navigation</h3>
-                    <ul class="space-y-3 text-xs font-semibold text-gray-300">
-                        <li><a href="about.html" class="hover:text-white transition-colors">Our Story</a></li>
-                        <li><a href="event.html" class="hover:text-white transition-colors">Events</a></li>
-                        <li><a href="certificate.html" class="hover:text-white transition-colors">Certificates</a></li>
+                    <h3 class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest mb-4">Navigation</h3>
+                    <ul class="space-y-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        <li><a href="about.html" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Our Story</a></li>
+                        <li><a href="event.html" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Events</a></li>
+                        <li><a href="certificate.html" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Certificates</a></li>
+                        <li><a href="initiatives.html" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Initiatives</a></li>
                     </ul>
                 </div>
+
                 <div class="md:col-span-4">
-                    <h3 class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-4">Connect</h3>
-                    <div class="space-y-3 text-xs font-semibold text-gray-300">
+                    <h3 class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest mb-4">Connect</h3>
+                    <div class="space-y-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
                         <p>MET'S School of Engineering<br>Mala, Thrissur</p>
-                        <p class="hover:text-white cursor-pointer">+91 7306226875</p>
-                        <p class="hover:text-white cursor-pointer">metsenggiedc@gmail.com</p>
+                        <p onclick="copyInfo('+91 7306226875')" class="hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer transition-colors">+91 7306226875</p>
+                        <p onclick="copyInfo('metsenggiedc@gmail.com')" class="hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer transition-colors">metsenggiedc@gmail.com</p>
                     </div>
                 </div>
             </div>
-            <div class="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] font-bold tracking-widest uppercase text-gray-500">
-                <p>© <span id="year">2026</span> MET'S IEDC.</p>
+
+            <div class="border-t border-slate-200/70 dark:border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-[11px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">
+                <p>© <span id="year">2026</span> IEDC OS 1 • MET'S IEDC.</p>
                 <div class="flex space-x-6">
-                    <a href="#" class="hover:text-white transition-colors">Privacy</a>
-                    <a href="#" class="hover:text-white transition-colors">Terms</a>
+                    <a href="#" class="hover:text-blue-600 dark:hover:text-white transition-colors">Privacy</a>
+                    <a href="#" class="hover:text-blue-600 dark:hover:text-white transition-colors">Terms</a>
                 </div>
             </div>
         </footer>
     </main>
 
-    <!-- RESTORED: NOTIFICATION & PWA BANNERS -->
-    <div id="pwa-update-banner" class="hidden fixed top-4 left-1/2 transform -translate-x-1/2 z-[9999] bg-[#1a1a1f] border border-white/10 rounded-full px-5 py-3 items-center gap-4 w-[90%] md:w-auto max-w-md shadow-2xl">
-        <div class="w-8 h-8 rounded-full bg-blue-900/40 flex items-center justify-center text-glow-blue border border-blue-500/30"><i data-lucide="download-cloud" class="w-4 h-4"></i></div>
-        <div class="flex flex-col">
-            <span class="text-white text-sm font-bold">Update Available</span>
-            <span class="text-gray-400 text-[10px] uppercase font-semibold">New version ready</span>
+    <!-- =========================================================
+         RESTORED: PWA UPDATE & PUSH NOTIFICATION BANNERS
+    ========================================================= -->
+    <div id="pwa-update-banner" class="hidden fixed top-5 left-1/2 transform -translate-x-1/2 z-[9999] oneui-card rounded-full px-5 py-3 items-center gap-4 w-[92%] md:w-auto max-w-md shadow-2xl">
+        <div class="w-9 h-9 rounded-full bg-blue-600/15 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+            <i data-lucide="download-cloud" class="w-4 h-4"></i>
         </div>
-        <button id="pwa-refresh-btn" class="ml-auto bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded-full hover:bg-blue-700 transition-colors shadow-[0_0_10px_rgba(37,99,235,0.4)]">Refresh</button>
+        <div class="flex flex-col">
+            <span class="text-slate-900 dark:text-white text-sm font-bold leading-tight">IEDC OS Update Available</span>
+            <span class="text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider">New version ready</span>
+        </div>
+        <button id="pwa-refresh-btn" class="ml-auto bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded-full hover:bg-blue-700 transition-colors shadow-md">Refresh</button>
     </div>
 
-    <div id="push-permission-banner" class="hidden fixed bottom-24 md:bottom-4 left-4 right-4 md:left-auto md:right-8 md:w-96 bg-[#0f0f11] rounded-2xl p-5 z-[90] transform transition-transform translate-y-full shadow-[0_0_40px_rgba(0,0,0,0.8)] border border-white/10">
+    <div id="push-permission-banner" class="hidden fixed bottom-24 md:bottom-6 left-4 right-4 md:left-auto md:right-8 md:w-96 oneui-card rounded-[2rem] p-5 z-[90] transform transition-transform duration-300 translate-y-full shadow-2xl">
         <div class="flex items-start gap-4">
-            <div class="w-10 h-10 rounded-full bg-blue-900/30 flex items-center justify-center text-glow-blue shrink-0 border border-blue-500/30"><i data-lucide="bell" class="w-5 h-5"></i></div>
+            <div class="w-11 h-11 squircle bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shrink-0">
+                <i data-lucide="bell" class="w-5 h-5"></i>
+            </div>
             <div class="flex-grow">
-                <h4 class="text-white text-sm font-bold mb-1">Stay Updated!</h4>
-                <p class="text-gray-400 text-[11px] leading-relaxed mb-4">Enable push notifications to never miss an important event.</p>
+                <h4 class="text-slate-900 dark:text-white text-sm font-extrabold mb-1">Stay Updated!</h4>
+                <p class="text-slate-500 dark:text-slate-400 text-xs leading-relaxed mb-4">Enable push notifications to never miss an important IEDC OS 1 event.</p>
                 <div class="flex gap-2">
-                    <button id="dismiss-push-btn" class="flex-1 px-4 py-2 rounded-xl border border-white/10 text-gray-400 text-[10px] font-bold uppercase hover:bg-white/5 transition-colors">Not Now</button>
-                    <button id="enable-push-btn" class="flex-1 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold uppercase transition-colors shadow-[0_0_15px_rgba(37,99,235,0.3)]">Enable</button>
+                    <button id="dismiss-push-btn" class="flex-1 px-4 py-2.5 rounded-full bg-slate-900/5 dark:bg-white/10 text-slate-600 dark:text-slate-300 text-xs font-bold hover:bg-slate-900/10 transition-colors">Not Now</button>
+                    <button id="enable-push-btn" class="flex-1 px-4 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors shadow-md shadow-blue-600/25">Enable</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- RESTORED: ANNOUNCEMENT POPUP -->
+    <!-- =========================================================
+         RESTORED: ANNOUNCEMENT POPUP
+    ========================================================= -->
     <div id="imagePopup" class="popup-overlay" onclick="closePopup(event)">
-        <div class="popup-content relative max-w-md mx-auto bg-theme-surface p-2 rounded-3xl shadow-[0_0_50px_rgba(0,0,0,0.8)] border border-white/10">
-            <button onclick="closePopup(event)" class="absolute -top-4 -right-4 w-10 h-10 bg-theme-surfaceLight border border-white/20 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-white/10 transition-colors z-20">
+        <div class="popup-content relative max-w-md w-[90%] mx-auto oneui-card p-3 rounded-[2.25rem] shadow-2xl">
+            <button onclick="closePopup(event, true)" class="absolute -top-3 -right-3 w-10 h-10 bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/15 text-slate-800 dark:text-white rounded-full flex items-center justify-center shadow-lg hover:scale-105 transition-transform z-20">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
-            <div class="rounded-2xl overflow-hidden bg-black">
-                <img src="assets/images/events/1000299421.png" alt="Announcement" class="w-full h-auto object-contain block opacity-90 hover:opacity-100 transition-opacity" onerror="this.src='https://images.unsplash.com/photo-1540317580384-e5d43616b9aa?q=80&w=600'">
+            <div class="rounded-[1.75rem] overflow-hidden bg-slate-900/5">
+                <img src="assets/images/events/1000299421.png" alt="Announcement" class="w-full h-auto object-contain block" onerror="this.src='https://images.unsplash.com/photo-1540317580384-e5d43616b9aa?q=80&w=700'">
             </div>
         </div>
     </div>
 
-    <!-- ZIA AI WIDGET -->
-    <div id="zia-chat-widget" class="fixed bottom-20 md:bottom-6 right-4 md:right-8 z-[100] flex flex-col items-end pointer-events-none">
-        <div id="zia-chat-window" class="hidden w-[90vw] md:w-80 h-[28rem] bg-[#0a0a0a] border border-white/10 rounded-3xl mb-4 flex flex-col shadow-[0_0_40px_rgba(147,51,234,0.2)] transform transition-all duration-300 origin-bottom-right scale-0 pointer-events-auto overflow-hidden">
-            <div class="p-4 bg-theme-surfaceLight border-b border-white/5 text-white flex justify-between items-center shrink-0">
+    <!-- =========================================================
+         ZIA AI WIDGET (Styled like One UI 9 Messages + Galaxy AI)
+    ========================================================= -->
+    <div id="zia-chat-widget" class="fixed bottom-5 md:bottom-6 right-4 md:right-7 z-[100] flex flex-col items-end pointer-events-none">
+        <div id="zia-chat-window" class="hidden w-[92vw] sm:w-[22.5rem] h-[30rem] oneui-card rounded-[2.25rem] mb-4 flex flex-col shadow-[0_24px_60px_-15px_rgba(37,99,235,0.28)] transform transition-all duration-300 origin-bottom-right scale-0 pointer-events-auto overflow-hidden">
+            <!-- One UI Messages Header -->
+            <div class="px-5 py-4 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200/70 dark:border-white/10 flex justify-between items-center shrink-0">
                 <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-full bg-purple-500/20 border border-purple-500/50 flex items-center justify-center shrink-0 text-glow-purple shadow-[0_0_10px_rgba(147,51,234,0.4)]"><i data-lucide="bot" class="w-4 h-4"></i></div>
+                    <div class="w-10 h-10 squircle bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 flex items-center justify-center shrink-0 text-white">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
                     <div>
-                        <h3 class="text-sm font-bold tracking-widest uppercase text-white">Zia AI</h3>
-                        <p class="text-[8px] uppercase font-bold tracking-widest flex items-center gap-1 text-green-400"><span class="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse shadow-[0_0_5px_rgba(34,197,94,0.8)]"></span> Online</p>
+                        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                            Zia AI <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-blue-600/10 text-blue-600 dark:text-blue-400 font-bold">OS 1</span>
+                        </h3>
+                        <p class="text-[10px] font-semibold flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+                            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span> Online Assistant
+                        </p>
                     </div>
                 </div>
-                <button id="zia-close-btn" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+                <button id="zia-close-btn" class="w-9 h-9 rounded-full bg-slate-900/5 dark:bg-white/10 flex items-center justify-center hover:bg-slate-900/10 transition-colors text-slate-700 dark:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
             </div>
-            <div id="zia-messages" class="flex-grow overflow-y-auto p-4 space-y-4 flex flex-col bg-[#050505] scroll-smooth">
-                <div class="bg-white/10 border border-white/5 text-gray-200 p-3 rounded-2xl rounded-tl-sm max-w-[85%] self-start text-xs leading-relaxed shadow-sm">Hi there! 👋 I'm Zia. Ask me about events, ideas, or IEDC!</div>
+
+            <!-- Messages Stream -->
+            <div id="zia-messages" class="flex-grow overflow-y-auto p-4 space-y-3 flex flex-col bg-[#f6f8fd]/80 dark:bg-[#0d111c]/80 scroll-smooth">
+                <div class="bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-white/10 text-slate-800 dark:text-slate-100 px-4 py-3 rounded-[1.4rem] rounded-tl-md max-w-[85%] self-start text-xs leading-relaxed shadow-sm">
+                    Hi there! 👋 I'm <strong>Zia</strong>, your IEDC OS 1 assistant. Ask me about events, startup ideas, or MET'S IEDC!
+                </div>
             </div>
-            <form id="zia-form" class="p-3 bg-theme-surfaceLight border-t border-white/5 flex gap-2 shrink-0">
-                <input type="text" id="zia-input" placeholder="Ask anything..." class="flex-grow bg-black border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-glow-purple transition-shadow" autocomplete="off">
-                <button type="submit" class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center hover:bg-purple-700 transition-colors shadow-[0_0_15px_rgba(147,51,234,0.4)] shrink-0"><i data-lucide="send" class="w-4 h-4"></i></button>
+
+            <!-- Pill Composer Bar -->
+            <form id="zia-form" class="p-3 bg-white/85 dark:bg-slate-900/85 border-t border-slate-200/70 dark:border-white/10 flex items-center gap-2 shrink-0">
+                <input type="text" id="zia-input" placeholder="Message Zia AI..." class="flex-grow bg-slate-100 dark:bg-white/10 border border-transparent focus:border-blue-500/40 rounded-full px-4 py-2.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none transition-all" autocomplete="off">
+                <button type="submit" class="w-10 h-10 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center transition-all shadow-md shadow-blue-600/30 shrink-0 active:scale-95">
+                    <i data-lucide="arrow-up" class="w-4 h-4"></i>
+                </button>
             </form>
         </div>
-        <button id="zia-toggle-btn" class="md:hidden w-14 h-14 bg-theme-surface text-glow-purple rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(147,51,234,0.3)] pointer-events-auto hover:bg-theme-surfaceLight border border-purple-500/30 transition-transform hover:scale-105 group relative">
-            <i data-lucide="bot" class="w-6 h-6 group-hover:animate-pulse"></i>
-            <span class="absolute top-0 right-0 w-3 h-3 bg-green-500 border-2 border-theme-surface rounded-full shadow-[0_0_5px_rgba(34,197,94,0.8)]"></span>
+
+        <!-- Mobile Floating Zia Button -->
+        <button id="zia-toggle-btn" class="md:hidden w-14 h-14 squircle bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 text-white flex items-center justify-center shadow-xl pointer-events-auto transition-transform hover:scale-105 active:scale-95 group relative">
+            <i data-lucide="sparkles" class="w-6 h-6 group-hover:rotate-12 transition-transform"></i>
+            <span class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-400 border-2 border-white dark:border-slate-900 rounded-full"></span>
         </button>
     </div>
 
-    <!-- MAIN UI SCRIPTS -->
+    <!-- =========================================================
+         MAIN UI SCRIPTS (Interactive OS Engine + Zia AI + PWA)
+    ========================================================= -->
     <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
     <script>
+        // --- Global System Toast Helper (Replaces browser alert) ---
+        let toastTimer = null;
+        window.showToast = function(message) {
+            const toast = document.getElementById('os-toast');
+            const msgEl = document.getElementById('os-toast-msg');
+            if (!toast || !msgEl) return;
+            msgEl.textContent = message;
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, 3400);
+        };
+
+        // --- Light / Dark Theme Switcher ---
+        window.toggleTheme = function() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            const label = document.getElementById('theme-mode-label');
+            if (label) label.textContent = isDark ? 'One UI Dark' : 'One UI Light';
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0b0e17' : '#eef2fb');
+        };
+
+        // --- Safe Clipboard Copy using execCommand ---
+        window.copyInfo = function(text) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(`Copied "${text}" to clipboard`);
+            } catch (err) {
+                showToast(text);
+            }
+        };
+
+        // --- Announcement Popup Helpers ---
+        window.openAnnouncementPopup = function() {
+            const popup = document.getElementById('imagePopup');
+            if (popup) popup.classList.add('active');
+        };
+        window.closePopup = function(e, force = false) {
+            if (force || e.target === e.currentTarget) {
+                const popup = document.getElementById('imagePopup');
+                if (popup) popup.classList.remove('active');
+            }
+        };
+
         document.addEventListener('DOMContentLoaded', function() {
             lucide.createIcons();
-            document.getElementById('year').textContent = new Date().getFullYear();
+            const yearEl = document.getElementById('year');
+            if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-            // Mobile Menu
-            const btn = document.getElementById('mobile-menu-button'), menu = document.getElementById('mobile-menu'), closeBtn = document.getElementById('close-mobile-menu');
-            function toggleMenu() { menu.classList.toggle('open'); document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : ''; }
-            if(btn) btn.addEventListener('click', toggleMenu);
-            if(closeBtn) closeBtn.addEventListener('click', toggleMenu);
-
-            // RESTORED: Popups
-            window.closePopup = function(e) {
-                if(e.target === e.currentTarget) { document.getElementById('imagePopup').classList.remove('active'); }
+            // Live OS Status Bar Clock
+            function updateOSClock() {
+                const el = document.getElementById('os-live-clock');
+                if (!el) return;
+                const now = new Date();
+                el.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             }
+            updateOSClock();
+            setInterval(updateOSClock, 15000);
 
-            // RESTORED: Hacker Mode Easter Egg
+            // Mobile Menu Drawer
+            const btn = document.getElementById('mobile-menu-button');
+            const menu = document.getElementById('mobile-menu');
+            const closeBtn = document.getElementById('close-mobile-menu');
+            function toggleMenu() {
+                menu.classList.toggle('open');
+                document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+            }
+            if (btn) btn.addEventListener('click', toggleMenu);
+            if (closeBtn) closeBtn.addEventListener('click', toggleMenu);
+
+            // RESTORED: Hacker Mode Easter Egg (Type "hack")
             let keys = '';
             document.addEventListener('keydown', (e) => {
+                if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
                 keys += e.key.toLowerCase();
                 if (keys.includes('hack')) {
                     document.body.classList.toggle('hacker-mode');
-                    keys = ''; 
+                    showToast(document.body.classList.contains('hacker-mode') ? 'ROOT ACCESS: Hacker Mode Enabled' : 'IEDC OS 1 Restored');
+                    keys = '';
                 }
                 if (keys.length > 10) keys = keys.slice(-10);
             });
 
-            // Countdown Logic
+            // Countdown Logic (Protosynth 2026)
             const countDownDate = new Date("Feb 2, 2026 23:59:00").getTime();
-            const x = setInterval(function() {
-                const now = new Date().getTime(), distance = countDownDate - now;
+            const countdownInterval = setInterval(function() {
+                const now = new Date().getTime();
+                const distance = countDownDate - now;
+                const container = document.getElementById("countdown-container");
                 if (distance < 0) {
-                    clearInterval(x);
-                    if(document.getElementById("countdown-container")) document.getElementById("countdown-container").innerHTML = `<div class="w-full text-center border border-white/20 bg-white/10 rounded-xl py-3 text-white/80 text-xs font-bold tracking-widest uppercase">Event Started</div>`;
+                    clearInterval(countdownInterval);
+                    if (container) {
+                        container.className = "mb-5";
+                        container.innerHTML = `
+                            <div class="w-full text-center bg-white/80 dark:bg-slate-900/70 border border-white dark:border-white/15 rounded-2xl py-3.5 px-4 shadow-sm flex items-center justify-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                                <span class="text-slate-900 dark:text-white text-xs font-extrabold tracking-widest uppercase">Event Started</span>
+                            </div>`;
+                    }
                     return;
                 }
                 const formatTime = (time) => time < 10 ? `0${time}` : time;
-                if(document.getElementById("days")) {
+                if (document.getElementById("days")) {
                     document.getElementById("days").innerHTML = formatTime(Math.floor(distance / (1000 * 60 * 60 * 24)));
                     document.getElementById("hours").innerHTML = formatTime(Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)));
                     document.getElementById("minutes").innerHTML = formatTime(Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)));
@@ -621,89 +1365,213 @@
                 }
             }, 1000);
 
-            // Points Calculator
-            const slider = document.getElementById('point-slider'), sliderVal = document.getElementById('slider-value'), rewardDisplay = document.getElementById('reward-display');
-            if(slider) {
+            // One UI 9 Points Calculator Slider
+            const slider = document.getElementById('point-slider');
+            const sliderVal = document.getElementById('slider-value');
+            const sliderFill = document.getElementById('slider-fill');
+            const rewardDisplay = document.getElementById('reward-display');
+
+            function updateRewardUI(val) {
+                if (sliderVal) sliderVal.textContent = val;
+                // Keep pill fill visually generous (min 15% so left icon sits comfortably)
+                const pct = 15 + ((val - 100) / (3000 - 100)) * 85;
+                if (sliderFill) sliderFill.style.width = `${pct}%`;
+
+                let grad = 'from-blue-500 to-indigo-600';
+                let accent = 'text-blue-600 dark:text-blue-400';
+                let border = 'border-blue-500/20';
+                let icon = 'ticket';
+                let title = 'Standard Pass';
+                let desc = 'Unlock free entry to any standard 1-day technical workshop.';
+
+                if (val >= 1000 && val < 2000) {
+                    grad = 'from-purple-500 to-indigo-600';
+                    accent = 'text-purple-600 dark:text-purple-400';
+                    border = 'border-purple-500/25';
+                    icon = 'laptop';
+                    title = 'Hackathon Entry';
+                    desc = 'Guaranteed seating & priority registration for IEDC hackathons.';
+                } else if (val >= 2000 && val < 3000) {
+                    grad = 'from-emerald-400 to-teal-600';
+                    accent = 'text-emerald-600 dark:text-emerald-400';
+                    border = 'border-emerald-500/25';
+                    icon = 'badge-check';
+                    title = 'VIP Conference';
+                    desc = 'VIP seating, backstage speaker access & priority lab credits.';
+                } else if (val >= 3000) {
+                    grad = 'from-orange-400 to-pink-500';
+                    accent = 'text-orange-600 dark:text-orange-400';
+                    border = 'border-orange-500/25';
+                    icon = 'star';
+                    title = 'Founders Dinner';
+                    desc = 'Exclusive networking dinner with startup founders & KSUM mentors.';
+                }
+
+                if (rewardDisplay) {
+                    rewardDisplay.className = `bg-white/85 dark:bg-slate-900/65 border ${border} rounded-[1.75rem] p-5 flex items-center gap-5 transition-all duration-300 shadow-sm scale-[1.02]`;
+                    rewardDisplay.innerHTML = `
+                        <div class="w-14 h-14 squircle bg-gradient-to-br ${grad} flex items-center justify-center text-white shrink-0">
+                            <i data-lucide="${icon}" class="w-6 h-6"></i>
+                        </div>
+                        <div class="text-left">
+                            <span class="text-[10px] font-bold uppercase tracking-wider ${accent}">Tier Unlocked</span>
+                            <h4 class="text-slate-900 dark:text-white font-extrabold text-lg leading-tight">${title}</h4>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">${desc}</p>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                    setTimeout(() => rewardDisplay.classList.remove('scale-[1.02]'), 180);
+                }
+            }
+
+            if (slider) {
+                updateRewardUI(parseInt(slider.value));
                 slider.addEventListener('input', function() {
-                    const val = parseInt(this.value); sliderVal.textContent = val;
-                    let color = 'blue', icon = 'ticket', title = 'Standard Pass', desc = 'Entry to standard workshops.';
-                    if (val >= 1000 && val < 2000) { color = 'purple'; icon = 'laptop'; title = 'Hackathon Entry'; desc = 'Guaranteed seating.'; } 
-                    else if (val >= 2000 && val < 3000) { color = 'green'; icon = 'badge-check'; title = 'VIP Conference'; desc = 'VIP seating.'; } 
-                    else if (val >= 3000) { color = 'orange'; icon = 'star'; title = 'Founders Dinner'; desc = 'Exclusive networking.'; }
-                    rewardDisplay.className = `bg-black/40 border border-${color}-500/30 rounded-2xl p-6 transition-all duration-300 transform scale-105 shadow-[0_0_20px_rgba(var(--tw-colors-${color}-500),0.1)]`;
-                    rewardDisplay.innerHTML = `<div class="w-12 h-12 mx-auto rounded-full bg-${color}-900/40 border border-${color}-500/30 flex items-center justify-center text-glow-${color} mb-3 shadow-[0_0_15px_rgba(var(--tw-colors-${color}-500),0.2)]"><i data-lucide="${icon}" class="w-6 h-6"></i></div><h4 class="text-white font-bold text-lg mb-1">${title}</h4><p class="text-gray-400 text-[11px]">${desc}</p>`;
-                    lucide.createIcons(); setTimeout(() => rewardDisplay.classList.remove('scale-105'), 200);
+                    updateRewardUI(parseInt(this.value));
                 });
             }
 
-            // Tilt Effect
+            // 3D Tilt Effect on Toolkit Cards
             document.querySelectorAll('.tilt-card').forEach(card => {
                 card.addEventListener('mousemove', e => {
-                    const rect = card.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top, centerX = rect.width / 2, centerY = rect.height / 2;
-                    card.style.transform = `perspective(1000px) rotateX(${((y - centerY) / centerY) * -5}deg) rotateY(${((x - centerX) / centerX) * 5}deg) scale3d(1.02, 1.02, 1.02)`;
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    card.style.transform = `perspective(1000px) rotateX(${((y - centerY) / centerY) * -4}deg) rotateY(${((x - centerX) / centerX) * 4}deg) scale3d(1.015, 1.015, 1.015)`;
                 });
-                card.addEventListener('mouseleave', () => card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)');
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+                });
             });
 
-            // Count Up
+            // Count-Up Observer
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
                         const target = +entry.target.getAttribute('data-target');
-                        let current = 0, increment = target / 60; 
-                        const updateCounter = () => { current += increment; if (current < target) { entry.target.innerText = Math.ceil(current).toLocaleString(); requestAnimationFrame(updateCounter); } else { entry.target.innerText = target.toLocaleString(); } };
-                        updateCounter(); observer.unobserve(entry.target);
+                        let current = 0;
+                        const increment = Math.max(target / 55, 1);
+                        const updateCounter = () => {
+                            current += increment;
+                            if (current < target) {
+                                entry.target.innerText = Math.ceil(current).toLocaleString();
+                                requestAnimationFrame(updateCounter);
+                            } else {
+                                entry.target.innerText = target.toLocaleString();
+                            }
+                        };
+                        updateCounter();
+                        observer.unobserve(entry.target);
                     }
                 });
             });
             document.querySelectorAll('.count-up').forEach(c => observer.observe(c));
 
-            // Swiper
-            new Swiper('.mySwiper', { effect: 'coverflow', grabCursor: true, centeredSlides: true, slidesPerView: 'auto', coverflowEffect: { rotate: 0, stretch: 0, depth: 100, modifier: 1, slideShadows: false }, spaceBetween: 20, loop: true, autoplay: { delay: 3000, disableOnInteraction: false }, pagination: { el: '.swiper-pagination', clickable: true } });
+            // Swiper Carousel Initialization
+            if (typeof Swiper !== 'undefined') {
+                new Swiper('.mySwiper', {
+                    effect: 'coverflow',
+                    grabCursor: true,
+                    centeredSlides: true,
+                    slidesPerView: 'auto',
+                    coverflowEffect: { rotate: 0, stretch: 0, depth: 90, modifier: 1, slideShadows: false },
+                    spaceBetween: 20,
+                    loop: true,
+                    autoplay: { delay: 3200, disableOnInteraction: false },
+                    pagination: { el: '.swiper-pagination', clickable: true }
+                });
+            }
 
-            // Zia AI Complete Original Logic
-            const ziaWidget = document.getElementById('zia-chat-window'), ziaToggle = document.getElementById('zia-toggle-btn'), ziaClose = document.getElementById('zia-close-btn'), ziaForm = document.getElementById('zia-form'), ziaInput = document.getElementById('zia-input'), ziaMessages = document.getElementById('zia-messages');
-            function toggleZia() { if (ziaWidget.classList.contains('hidden')) { ziaWidget.classList.remove('hidden'); setTimeout(() => ziaWidget.classList.remove('scale-0'), 10); ziaInput.focus(); } else { ziaWidget.classList.add('scale-0'); setTimeout(() => ziaWidget.classList.add('hidden'), 300); } }
-            if(ziaToggle) ziaToggle.addEventListener('click', toggleZia); if(ziaClose) ziaClose.addEventListener('click', toggleZia);
-            function addMsg(text, isUser) { const div = document.createElement('div'); div.className = `p-3 text-xs leading-relaxed max-w-[85%] shadow-sm rounded-2xl ${isUser ? 'bg-purple-600 text-white rounded-tr-sm self-end' : 'bg-white/10 border border-white/5 text-gray-200 rounded-tl-sm self-start'}`; div.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>'); ziaMessages.appendChild(div); ziaMessages.scrollTop = ziaMessages.scrollHeight; }
-            
-            if(ziaForm) {
+            // Zia AI Chat Logic (Gemini API with Exponential Backoff)
+            const ziaWidget = document.getElementById('zia-chat-window');
+            const ziaToggle = document.getElementById('zia-toggle-btn');
+            const ziaClose = document.getElementById('zia-close-btn');
+            const ziaForm = document.getElementById('zia-form');
+            const ziaInput = document.getElementById('zia-input');
+            const ziaMessages = document.getElementById('zia-messages');
+
+            function toggleZia() {
+                if (ziaWidget.classList.contains('hidden')) {
+                    ziaWidget.classList.remove('hidden');
+                    setTimeout(() => ziaWidget.classList.remove('scale-0'), 10);
+                    ziaInput.focus();
+                } else {
+                    ziaWidget.classList.add('scale-0');
+                    setTimeout(() => ziaWidget.classList.add('hidden'), 280);
+                }
+            }
+            if (ziaToggle) ziaToggle.addEventListener('click', toggleZia);
+            if (ziaClose) ziaClose.addEventListener('click', toggleZia);
+
+            function addMsg(text, isUser) {
+                const div = document.createElement('div');
+                div.className = isUser
+                    ? 'px-4 py-2.5 text-xs leading-relaxed max-w-[85%] shadow-sm rounded-[1.4rem] rounded-tr-md bg-blue-600 text-white self-end font-medium'
+                    : 'px-4 py-2.5 text-xs leading-relaxed max-w-[85%] shadow-sm rounded-[1.4rem] rounded-tl-md bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-white/10 text-slate-800 dark:text-slate-100 self-start';
+                div.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                ziaMessages.appendChild(div);
+                ziaMessages.scrollTop = ziaMessages.scrollHeight;
+            }
+
+            async function fetchGeminiWithRetry(payload, maxRetries = 4) {
+                const apiKey = ""; // Left blank for automatic runtime injection
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                let delay = 1000;
+                for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                    try {
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (response.ok) return await response.json();
+                        if (response.status !== 429 && response.status < 500) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+                    } catch (err) {
+                        if (attempt === maxRetries) throw err;
+                    }
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+                throw new Error('Request failed');
+            }
+
+            if (ziaForm) {
                 ziaForm.addEventListener('submit', async (e) => {
-                    e.preventDefault(); const text = ziaInput.value.trim(); if (!text) return;
-                    addMsg(text, true); ziaInput.value = ''; ziaInput.disabled = true;
+                    e.preventDefault();
+                    const text = ziaInput.value.trim();
+                    if (!text) return;
+                    addMsg(text, true);
+                    ziaInput.value = '';
+                    ziaInput.disabled = true;
 
                     const typingId = 'typing-' + Date.now();
                     const typingDiv = document.createElement('div');
                     typingDiv.id = typingId;
-                    typingDiv.className = 'bg-white/5 border border-white/5 text-gray-400 p-3 rounded-2xl rounded-tl-sm self-start text-[10px] uppercase font-bold flex gap-2 items-center';
-                    typingDiv.innerHTML = '<div class="w-1.5 h-1.5 rounded-full bg-glow-purple animate-ping"></div> Zia is thinking...';
+                    typingDiv.className = 'bg-white/90 dark:bg-slate-800 border border-slate-200/60 dark:border-white/10 text-slate-500 dark:text-slate-300 px-4 py-2.5 rounded-full self-start text-[11px] font-semibold flex gap-2 items-center shadow-sm';
+                    typingDiv.innerHTML = '<span class="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span> Zia is thinking...';
                     ziaMessages.appendChild(typingDiv);
                     ziaMessages.scrollTop = ziaMessages.scrollHeight;
 
                     try {
-                        const apiKey = ""; // Keep blank for secure initialization
-                        const systemPrompt = "You are Zia, the official AI assistant for MET'S IEDC Innovation Hub. You are friendly, encouraging, and concise. Help students learn about IEDC, pitch ideas, find events, and navigate the platform. Keep your responses brief (1-3 sentences max).";
-                        
+                        const systemPrompt = "You are Zia, the official AI assistant for IEDC OS 1 at MET'S IEDC Innovation Hub. You are friendly, encouraging, and concise. Help students learn about IEDC, pitch ideas, find events, and navigate the platform. Keep your responses brief (1-3 sentences max).";
                         const payload = {
                             contents: [{ parts: [{ text: text }] }],
                             systemInstruction: { parts: [{ text: systemPrompt }] }
                         };
 
-                        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        });
-
-                        if (!response.ok) throw new Error('API Error');
-                        const data = await response.json();
-                        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "I'm having a little trouble connecting to my neural net right now. Please try again later!";
-                        
-                        document.getElementById(typingId).remove();
+                        const data = await fetchGeminiWithRetry(payload);
+                        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "I'm having a little trouble connecting to my neural net right now. Please try again later!";
+                        const el = document.getElementById(typingId);
+                        if (el) el.remove();
                         addMsg(reply, false);
                     } catch (error) {
-                        document.getElementById(typingId).remove();
-                        addMsg("Oops! My connection was interrupted. Please add API key to the script.", false);
+                        const el = document.getElementById(typingId);
+                        if (el) el.remove();
+                        addMsg("Oops! My connection was interrupted. Please ensure the Gemini API key is configured for external deployment.", false);
                     } finally {
                         ziaInput.disabled = false;
                         ziaInput.focus();
@@ -711,7 +1579,7 @@
                 });
             }
 
-            // RESTORED: PWA Updates Logic
+            // RESTORED: PWA Service Worker Updates Logic
             let newWorker;
             const updateBanner = document.getElementById('pwa-update-banner');
             const refreshBtn = document.getElementById('pwa-refresh-btn');
@@ -728,7 +1596,10 @@
                                 }
                             });
                         });
+                    }).catch(() => {
+                        // Silently ignore when sw.js is absent in preview sandbox
                     });
+
                     let refreshing;
                     navigator.serviceWorker.addEventListener('controllerchange', () => {
                         if (refreshing) return;
@@ -741,13 +1612,15 @@
             if (refreshBtn) {
                 refreshBtn.addEventListener('click', () => {
                     if (newWorker) newWorker.postMessage({ action: 'skipWaiting' });
-                    updateBanner.classList.add('hidden'); 
+                    updateBanner.classList.add('hidden');
                 });
             }
         });
     </script>
 
-    <!-- FIREBASE & DYNAMIC CONTENT LOGIC -->
+    <!-- =========================================================
+         FIREBASE & DYNAMIC CONTENT LOGIC (Preserved 100%)
+    ========================================================= -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -767,12 +1640,19 @@
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
-        const messaging = getMessaging(app);
+
+        let messaging = null;
+        try {
+            messaging = getMessaging(app);
+        } catch (err) {
+            console.warn("Firebase Messaging unavailable in this environment:", err);
+        }
 
         // --- FETCH DYNAMIC EVENT ---
         const eventDocRef = doc(db, 'public', 'latestEvent');
         onSnapshot(eventDocRef, (docSnap) => {
-            const eventContent = document.getElementById('event-content'), eventLoading = document.getElementById('event-loading');
+            const eventContent = document.getElementById('event-content');
+            const eventLoading = document.getElementById('event-loading');
             if (docSnap.exists()) {
                 const data = docSnap.data();
                 document.getElementById('event-title').textContent = data.title || 'Exciting Event Coming Up!';
@@ -787,9 +1667,23 @@
                 document.getElementById('event-link').style.display = 'none';
                 document.getElementById('event-tag').textContent = 'Notice';
             }
-            if(eventLoading) eventLoading.classList.add('hidden');
-            if(eventContent) { eventContent.classList.remove('hidden'); eventContent.classList.add('flex'); }
-            if (typeof lucide !== 'undefined') { lucide.createIcons(); }
+            if (eventLoading) eventLoading.classList.add('hidden');
+            if (eventContent) {
+                eventContent.classList.remove('hidden');
+                eventContent.classList.add('flex');
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }, (error) => {
+            console.error("Error fetching latest event:", error);
+            const eventLoading = document.getElementById('event-loading');
+            const eventContent = document.getElementById('event-content');
+            document.getElementById('event-title').textContent = 'Protosynth & Tech Sprints';
+            document.getElementById('event-desc').textContent = 'Explore upcoming hackathons, maker sessions, and ideation camps on IEDC OS 1.';
+            document.getElementById('event-poster').src = 'https://images.unsplash.com/photo-1540317580384-e5d43616b9aa?q=80&w=600';
+            document.getElementById('event-link').href = 'event.html';
+            document.getElementById('event-tag').textContent = 'IEDC Live';
+            if (eventLoading) eventLoading.classList.add('hidden');
+            if (eventContent) { eventContent.classList.remove('hidden'); eventContent.classList.add('flex'); }
         });
 
         // --- FETCH EX-COM TEAM ---
@@ -797,36 +1691,43 @@
         onSnapshot(teamCol, (snapshot) => {
             const container = document.getElementById('team-container');
             const loading = document.getElementById('team-loading');
-            
+
             if (snapshot.empty) {
-                container.innerHTML = '<p class="text-center text-gray-500 col-span-full">Ex-Com team details will be updated soon...</p>';
+                container.innerHTML = '<p class="text-center text-slate-500 dark:text-slate-400 col-span-full py-6 text-sm font-medium">Ex-Com team details will be updated soon...</p>';
             } else {
                 let html = '';
                 snapshot.forEach(docSnap => {
                     const data = docSnap.data();
-                    const imgUrl = data.imageUrl ? data.imageUrl : `https://api.dicebear.com/9.x/notionists/svg?seed=${data.name}`;
-                    
+                    const imgUrl = data.imageUrl ? data.imageUrl : `https://api.dicebear.com/9.x/notionists/svg?seed=${encodeURIComponent(data.name || 'IEDC')}`;
+
                     html += `
-                    <div class="glass-panel p-6 rounded-[2rem] flex flex-col items-center text-center hover:border-glow-green hover:shadow-[0_0_30px_rgba(34,197,94,0.15)] transition-all">
-                        <div class="w-24 h-24 rounded-full overflow-hidden mb-4 border-2 border-white/10 shadow-[0_0_15px_rgba(255,255,255,0.05)]">
+                    <div class="oneui-card p-6 rounded-[2.25rem] flex flex-col items-center text-center hover:-translate-y-1 hover:border-emerald-400/50 transition-all">
+                        <div class="w-24 h-24 rounded-full overflow-hidden mb-4 border-[3px] border-white dark:border-slate-700 shadow-md bg-blue-50 dark:bg-slate-800">
                             <img src="${imgUrl}" alt="${data.name}" class="w-full h-full object-cover">
                         </div>
-                        <h3 class="text-lg font-bold text-white mb-1">${data.name}</h3>
-                        <p class="text-[10px] text-glow-green uppercase tracking-widest font-bold mb-4">${data.role}</p>
-                        
-                        <div class="flex gap-3 mt-auto">
-                            ${data.instaLink ? `<a href="${data.instaLink}" target="_blank" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/20 flex items-center justify-center text-gray-400 hover:text-white transition-colors"><i class="fab fa-instagram"></i></a>` : ''}
-                            ${data.linkedinLink ? `<a href="${data.linkedinLink}" target="_blank" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/20 flex items-center justify-center text-gray-400 hover:text-white transition-colors"><i class="fab fa-linkedin-in"></i></a>` : ''}
+                        <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-1">${data.name}</h3>
+                        <p class="text-[10px] text-emerald-600 dark:text-emerald-400 uppercase tracking-widest font-extrabold mb-4 bg-emerald-500/10 px-3 py-1 rounded-full">${data.role}</p>
+
+                        <div class="flex gap-2.5 mt-auto">
+                            ${data.instaLink ? `<a href="${data.instaLink}" target="_blank" class="w-9 h-9 rounded-full bg-slate-900/5 dark:bg-white/10 hover:bg-pink-500 hover:text-white flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors"><i class="fab fa-instagram"></i></a>` : ''}
+                            ${data.linkedinLink ? `<a href="${data.linkedinLink}" target="_blank" class="w-9 h-9 rounded-full bg-slate-900/5 dark:bg-white/10 hover:bg-blue-600 hover:text-white flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors"><i class="fab fa-linkedin-in"></i></a>` : ''}
                         </div>
                     </div>
                     `;
                 });
                 container.innerHTML = html;
             }
-            if(loading) loading.classList.add('hidden');
-            if(container) container.classList.remove('hidden');
+            if (loading) loading.classList.add('hidden');
+            if (container) container.classList.remove('hidden');
         }, (error) => {
             console.error("Error fetching team data:", error);
+            const loading = document.getElementById('team-loading');
+            const container = document.getElementById('team-container');
+            if (loading) loading.classList.add('hidden');
+            if (container) {
+                container.innerHTML = '<p class="text-center text-slate-500 dark:text-slate-400 col-span-full py-6 text-sm">Ex-Com directory connects live when deployed with Firestore access.</p>';
+                container.classList.remove('hidden');
+            }
         });
 
         // --- RESTORED: PUSH NOTIFICATION LOGIC ---
@@ -835,10 +1736,13 @@
         const dismissBtn = document.getElementById('dismiss-push-btn');
 
         function checkPushBannerStatus() {
-            if (localStorage.getItem('pushPrompted') === 'true' || Notification.permission === 'granted') {
-                return;
-            }
+            try {
+                if (localStorage.getItem('pushPrompted') === 'true' || (typeof Notification !== 'undefined' && Notification.permission === 'granted')) {
+                    return;
+                }
+            } catch (e) {}
             setTimeout(() => {
+                if (!pushBanner) return;
                 pushBanner.classList.remove('hidden');
                 setTimeout(() => {
                     pushBanner.classList.remove('translate-y-full');
@@ -847,42 +1751,44 @@
         }
 
         function hidePushBanner() {
+            if (!pushBanner) return;
             pushBanner.classList.add('translate-y-full');
             setTimeout(() => { pushBanner.classList.add('hidden'); }, 300);
         }
 
-        if(dismissBtn) {
+        if (dismissBtn) {
             dismissBtn.addEventListener('click', () => {
-                localStorage.setItem('pushPrompted', 'true');
+                try { localStorage.setItem('pushPrompted', 'true'); } catch (e) {}
                 hidePushBanner();
             });
         }
 
-        if(enableBtn) {
+        if (enableBtn) {
             enableBtn.addEventListener('click', async () => {
                 hidePushBanner();
-                localStorage.setItem('pushPrompted', 'true');
+                try { localStorage.setItem('pushPrompted', 'true'); } catch (e) {}
 
                 if (!('Notification' in window)) {
-                    alert("Your browser does not support notifications.");
+                    window.showToast("Your browser does not support push notifications.");
                     return;
                 }
 
                 try {
                     const permission = await Notification.requestPermission();
-                    if (permission === 'granted') {
+                    if (permission === 'granted' && messaging) {
                         const registration = await navigator.serviceWorker.ready;
-                        const currentToken = await getToken(messaging, { 
-                            vapidKey: 'BLAXirXbhUCSrlOF1tdyvLbqhrCBvRJV4xvemvkMzdsM3Fh_DS-Pr_SCliI2Bbl-jIpE6Ugkm9-htU_-FhVWXCE', 
-                            serviceWorkerRegistration: registration 
+                        const currentToken = await getToken(messaging, {
+                            vapidKey: 'BLAXirXbhUCSrlOF1tdyvLbqhrCBvRJV4xvemvkMzdsM3Fh_DS-Pr_SCliI2Bbl-jIpE6Ugkm9-htU_-FhVWXCE',
+                            serviceWorkerRegistration: registration
                         });
-                        
+
                         if (currentToken) {
                             await setDoc(doc(db, "subscribers", currentToken), {
                                 token: currentToken,
                                 platform: navigator.userAgent,
                                 subscribedAt: Date.now()
                             }, { merge: true });
+                            window.showToast("Push notifications enabled for IEDC OS 1!");
                         }
                     }
                 } catch (error) {
@@ -893,10 +1799,13 @@
 
         window.addEventListener('load', checkPushBannerStatus);
 
-        onMessage(messaging, (payload) => {
-            alert(`📢 MET'S IEDC UPDATE:\n${payload.notification.title}\n${payload.notification.body}`);
-        });
-
+        if (messaging) {
+            onMessage(messaging, (payload) => {
+                const title = payload?.notification?.title || 'IEDC OS 1 Update';
+                const body = payload?.notification?.body || '';
+                window.showToast(`📢 ${title}${body ? ' — ' + body : ''}`);
+            });
+        }
     </script>
 </body>
 </html>
