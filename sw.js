@@ -38,7 +38,7 @@ self.addEventListener('notificationclick', function(event) {
 });
 
 // Bumped to v16 for a fresh install
-const CACHE_NAME = 'mets-iedc-v17'; 
+const CACHE_NAME = 'mets-iedc-vIEDC OS 1.0'; 
 
 const urlsToCache = [
   './',
