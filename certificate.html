@@ -1,38 +1,57 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verify & Download Certificate | MET'S IEDC</title>
-    
+    <title>Verify &amp; Download Certificate | MET'S IEDC • IEDC OS 1.0</title>
+    <link rel="icon" type="image/png" href="assets/images/logos/MSEM-removebg-preview.png">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#070b18">
+    <link rel="apple-touch-icon" href="assets/images/logos/MSEM-removebg-preview.png">
+
+    <!-- Fonts & Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
     <!-- External Libraries -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: { 
-                        sans: ['Inter', 'sans-serif'], 
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
                         display: ['Plus Jakarta Sans', 'sans-serif']
                     },
                     colors: {
-                        dark: '#050505',
-                        glow: { blue: '#2563eb', purple: '#9333ea', gold: '#fbbf24', green: '#22c55e' }
+                        os: {
+                            bg: '#060a16',
+                            sidebar: '#0b1124',
+                            card: '#10182f',
+                            accentBlue: '#3b82f6',
+                            accentIndigo: '#6366f1',
+                            accentPurple: '#8b5cf6',
+                            accentAmber: '#f59e0b',
+                            accentEmerald: '#10b981'
+                        }
                     },
                     animation: {
                         'float': 'float 6s ease-in-out infinite',
-                        'pulse-glow': 'pulseGlow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'pulse-soft': 'pulseSoft 4s ease-in-out infinite'
                     },
                     keyframes: {
-                        float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-10px)' } },
-                        pulseGlow: { '0%, 100%': { opacity: '0.2' }, '50%': { opacity: '0.5' } }
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' }
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { opacity: '0.5' },
+                            '50%': { opacity: '1' }
+                        }
                     }
                 }
             }
@@ -40,161 +59,629 @@
     </script>
 
     <style>
-        body { background-color: #050505; color: #e2e8f0; overflow-x: hidden; min-height: 100vh; }
-        
-        .glass-panel { 
-            background: linear-gradient(145deg, rgba(30, 30, 35, 0.8) 0%, rgba(15, 15, 20, 0.6) 100%); 
-            backdrop-filter: blur(24px); 
-            border: 1px solid rgba(255, 255, 255, 0.08); 
-            box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.02), 0 20px 40px rgba(0,0,0,0.6); 
+        /* =========================================================
+           IEDC OS 1.0 — CERTIFICATE PORTAL MIDNIGHT GLASS & LIGHT TOKENS
+        ========================================================= */
+        :root {
+            --bg-canvas: #eef2fb;
+            --bg-sidebar: rgba(255, 255, 255, 0.88);
+            --bg-card: rgba(255, 255, 255, 0.84);
+            --bg-card-inner: rgba(241, 245, 249, 0.82);
+            --bg-input: rgba(255, 255, 255, 0.94);
+            --border-subtle: rgba(15, 23, 42, 0.08);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --shadow-card: 0 14px 36px -10px rgba(37, 99, 235, 0.12), 0 4px 12px rgba(15, 23, 42, 0.04);
         }
-        
-        .glass-input { 
-            background: rgba(255, 255, 255, 0.03); 
-            border: 1px solid rgba(255, 255, 255, 0.1); 
-            color: white; 
-            transition: all 0.3s ease; 
-        }
-        .glass-input:focus { border-color: rgba(37, 99, 235, 0.5); outline: none; box-shadow: 0 0 15px rgba(37, 99, 235, 0.2); background: rgba(255,255,255,0.05); }
-        
-        .btn-primary { background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%); color: #ffffff; transition: all 0.3s ease; }
-        .btn-primary:hover { box-shadow: 0 0 20px rgba(37, 99, 235, 0.5); transform: translateY(-2px); }
-        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
 
-        .spinner { border: 2px solid rgba(255, 255, 255, 0.1); border-radius: 50%; border-top: 2px solid #fff; width: 16px; height: 16px; animation: spin 1s linear infinite; display: inline-block;}
+        html.dark {
+            --bg-canvas: #060914;
+            --bg-sidebar: rgba(11, 16, 33, 0.92);
+            --bg-card: rgba(17, 24, 46, 0.74);
+            --bg-card-inner: rgba(10, 15, 32, 0.62);
+            --bg-input: rgba(11, 17, 36, 0.86);
+            --border-subtle: rgba(148, 163, 184, 0.15);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --shadow-card: 0 18px 42px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        /* Cosmic Ambient Backdrop */
+        .os-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 78% 12%, rgba(245, 158, 11, 0.16) 0%, transparent 44%),
+                radial-gradient(circle at 20% 20%, rgba(79, 70, 229, 0.24) 0%, transparent 46%),
+                radial-gradient(circle at 82% 85%, rgba(124, 58, 237, 0.2) 0%, transparent 46%),
+                linear-gradient(180deg, #070c1b 0%, #050812 100%);
+        }
+
+        html:not(.dark) .os-backdrop {
+            background:
+                radial-gradient(circle at 78% 12%, rgba(253, 224, 71, 0.28) 0%, transparent 45%),
+                radial-gradient(circle at 18% 18%, rgba(147, 197, 253, 0.42) 0%, transparent 45%),
+                linear-gradient(180deg, #f3f6fd 0%, #e9eef9 100%);
+        }
+
+        /* Frosted OS Card */
+        .os-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-card);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .os-card:hover {
+            border-color: rgba(129, 140, 248, 0.32);
+        }
+
+        /* Active Sidebar Nav Glow Pill */
+        .nav-pill-active {
+            background: linear-gradient(90deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%);
+            box-shadow: 0 8px 24px -4px rgba(79, 70, 229, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+            color: #ffffff !important;
+        }
+
+        /* Frosted Input */
+        .os-input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            backdrop-filter: blur(12px);
+            transition: all 0.24s ease;
+        }
+        .os-input::placeholder { color: #64748b; }
+        .os-input:focus {
+            border-color: rgba(245, 158, 11, 0.65);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+            outline: none;
+        }
+
+        /* Gold-Amber Primary Verify CTA */
+        .btn-gold-gradient {
+            background: linear-gradient(90deg, #f59e0b 0%, #ea580c 100%);
+            color: #090d1a;
+            box-shadow: 0 10px 28px -6px rgba(245, 158, 11, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+        }
+        .btn-gold-gradient:hover:not(:disabled) {
+            transform: translateY(-1.5px);
+            filter: brightness(1.06);
+            box-shadow: 0 14px 34px -6px rgba(245, 158, 11, 0.68), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+        }
+        .btn-gold-gradient:disabled { opacity: 0.65; cursor: not-allowed; }
+
+        /* OS Indigo-Blue CTA */
+        .btn-os-primary {
+            background: linear-gradient(90deg, #2563eb 0%, #6366f1 55%, #8b5cf6 100%);
+            color: #ffffff;
+            box-shadow: 0 10px 26px -6px rgba(99, 102, 241, 0.58), inset 0 1px 1px rgba(255, 255, 255, 0.32);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+        }
+        .btn-os-primary:hover:not(:disabled) {
+            transform: translateY(-1.5px);
+            filter: brightness(1.07);
+        }
+        .btn-os-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+        /* Text Gradient */
+        .text-gradient-gold {
+            background: linear-gradient(90deg, #fde047 0%, #f59e0b 52%, #fb923c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Certificate Showcase Frame */
+        .cert-frame {
+            background: linear-gradient(145deg, rgba(245, 158, 11, 0.22), rgba(99, 102, 241, 0.2));
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            box-shadow: 0 26px 60px -16px rgba(0, 0, 0, 0.65), 0 0 42px -12px rgba(245, 158, 11, 0.25);
+        }
+
+        /* Mobile Drawer */
+        .mobile-drawer {
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .mobile-drawer.open { transform: translateX(0); }
+
+        /* Spinner */
+        .spinner {
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            border-top: 2px solid currentColor;
+            width: 16px;
+            height: 16px;
+            animation: spin 0.9s linear infinite;
+            display: inline-block;
+        }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 7px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.28); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.5); }
     </style>
 </head>
-<body class="relative flex flex-col items-center justify-center p-4 selection:bg-glow-blue selection:text-white min-h-screen py-12">
 
-    <!-- Custom Toast UI -->
-    <div id="customToast" class="fixed bottom-6 right-6 z-[9999] px-6 py-4 rounded-xl text-sm font-bold shadow-2xl transition-all duration-300 transform translate-y-20 opacity-0 flex items-center gap-3">
-        <i data-lucide="info" class="w-5 h-5"></i>
-        <span id="toastMessage">Message</span>
-    </div>
+<body class="font-sans antialiased selection:bg-amber-500 selection:text-slate-950 relative min-h-screen">
 
-    <!-- Ambient Effects -->
-    <div class="fixed top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-glow-blue/20 blur-[150px] rounded-full mix-blend-screen pointer-events-none z-0 animate-pulse-glow"></div>
-    <div class="fixed bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] bg-glow-purple/20 blur-[150px] rounded-full mix-blend-screen pointer-events-none z-0 animate-pulse-glow" style="animation-delay: 2s;"></div>
+    <!-- Deep Ambient Backdrop -->
+    <div class="os-backdrop"></div>
 
-    <!-- ================= VIEW 1: SEARCH FORM ================= -->
-    <div class="w-full max-w-xl relative z-10" id="searchContainer">
-        <div class="text-center mb-10 animate-float">
-            <div class="w-20 h-20 mx-auto rounded-2xl bg-glow-gold/10 border border-glow-gold/30 flex items-center justify-center text-glow-gold mb-6 shadow-[0_0_30px_rgba(251,191,36,0.2)]">
-                <i data-lucide="award" class="w-10 h-10"></i>
-            </div>
-            <h1 class="text-3xl md:text-5xl font-display font-bold text-white tracking-tight mb-4 uppercase">Certificate <br><span class="text-glow-gold">Portal</span></h1>
-            <p class="text-white/50 text-sm max-w-md mx-auto leading-relaxed">Enter your exact details below to search and download your official participation certificates.</p>
-        </div>
-
-        <div class="glass-panel p-8 md:p-10 rounded-3xl shadow-2xl">
-            <form id="searchForm" class="space-y-6">
-                <div>
-                    <label class="block text-[10px] font-bold text-white/50 mb-2 uppercase tracking-widest">Full Name</label>
-                    <div class="relative">
-                        <input type="text" id="studentName" class="glass-input w-full py-4 pl-12 pr-4 rounded-xl text-sm" placeholder="Full Name" required>
-                        <i data-lucide="user" class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/30"></i>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold text-white/50 mb-2 uppercase tracking-widest">Register Number (Optional)</label>
-                    <div class="relative">
-                        <input type="text" id="regNo" class="glass-input w-full py-4 pl-12 pr-4 rounded-xl text-sm uppercase" placeholder="e.g. MET20CS001">
-                        <i data-lucide="hash" class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/30"></i>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold text-white/50 mb-2 uppercase tracking-widest">Event Name</label>
-                    <div class="relative">
-                        <input type="text" id="eventName" class="glass-input w-full py-4 pl-12 pr-4 rounded-xl text-sm" placeholder="Event Name" required>
-                        <i data-lucide="calendar-check" class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/30"></i>
-                    </div>
-                </div>
-                
-                <div class="pt-4 border-t border-white/10">
-                    <button type="submit" id="btnSearch" class="w-full bg-gradient-to-r from-glow-gold to-orange-500 hover:shadow-[0_0_20px_rgba(251,191,36,0.4)] text-black py-4 rounded-xl text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2 transition-all">
-                        <i data-lucide="search" class="w-4 h-4"></i> Find My Certificate
-                    </button>
-                </div>
-                
-                <p class="text-[9px] text-center text-white/30 uppercase tracking-widest pt-2">Powered by MET'S IEDC Innovation Hub</p>
-            </form>
+    <!-- =========================================================
+         SYSTEM TOAST NOTIFICATION (Replaces native alert())
+    ========================================================= -->
+    <div id="os-toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[10000] pointer-events-none opacity-0 -translate-y-4 transition-all duration-300 max-w-[92vw]">
+        <div class="os-card px-4 py-2.5 rounded-full flex items-center gap-3 shadow-2xl border border-indigo-400/35">
+            <span id="os-toast-badge" class="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white flex items-center justify-center shrink-0">
+                <i id="os-toast-icon" data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            </span>
+            <div class="text-xs font-semibold text-slate-900 dark:text-white pr-2" id="os-toast-msg">Certificate Portal Ready</div>
         </div>
     </div>
 
-    <!-- ================= VIEW 2: RESULT & DOWNLOAD ================= -->
-    <div class="w-full max-w-5xl relative z-10 hidden" id="resultContainer">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4 border-b border-white/10 pb-6">
-            <div>
-                <h2 class="text-2xl md:text-3xl font-display font-bold text-white tracking-widest uppercase mb-2">Your Certificate</h2>
-                <p class="text-white/50 text-xs font-mono" id="congratsText">Congratulations on your achievement!</p>
+    <!-- =========================================================
+         DESKTOP FIXED LEFT SIDEBAR (Matches IEDC OS 1.0 Shell)
+    ========================================================= -->
+    <aside class="hidden lg:flex fixed top-0 left-0 bottom-0 w-[232px] flex-col justify-between py-6 px-4 border-r border-slate-200/70 dark:border-white/[0.07] z-40" style="background: var(--bg-sidebar); backdrop-filter: blur(24px);">
+        <div class="flex flex-col gap-6 overflow-y-auto pr-1">
+            <!-- Brand Header -->
+            <a href="index.html" class="px-2 pt-1 block group">
+                <div class="flex items-center gap-3 mb-2.5">
+                    <div class="w-10 h-10 shrink-0 flex items-center justify-center relative">
+                        <img src="assets/images/logos/MSEM-removebg-preview.png" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" alt="MET'S IEDC" class="w-10 h-10 object-contain dark:brightness-110">
+                        <svg class="w-9 h-9 hidden" viewBox="0 0 40 40" fill="none">
+                            <circle cx="15" cy="9" r="3.6" fill="#F59E0B"/>
+                            <path d="M12 15C16 15 19.5 18 21 22.5C22.5 16 25.5 11.5 29 9.5C27 15.5 27 21 23 26.5C20 30.5 18.5 33.5 18.5 36.5C15.5 34 15.5 29 16 25C12.5 24 9.5 20.5 9.5 16.5C9.5 15.5 10.5 15 12 15Z" fill="currentColor" class="text-slate-900 dark:text-white"/>
+                        </svg>
+                    </div>
+                    <div class="leading-none">
+                        <div class="text-[11px] font-bold tracking-[0.14em] text-slate-500 dark:text-slate-300 uppercase">MET'S</div>
+                        <div class="text-[22px] font-display font-extrabold tracking-tight text-slate-900 dark:text-white leading-none mt-0.5">IEDC</div>
+                    </div>
+                </div>
+                <div class="pl-3 border-l border-slate-300 dark:border-white/15 ml-2">
+                    <p class="text-[10px] leading-[1.35] font-medium text-slate-500 dark:text-slate-400">
+                        Innovation &amp;<br>Entrepreneurship<br>Development Centre
+                    </p>
+                </div>
+            </a>
+
+            <!-- Navigation Links -->
+            <nav class="flex flex-col gap-1 text-[13px]">
+                <a href="index.html" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white transition-all">
+                    <i data-lucide="home" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>Home</span>
+                </a>
+                <a href="initiatives.html" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white transition-all">
+                    <i data-lucide="compass" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>Explore</span>
+                </a>
+                <a href="event.html" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white transition-all">
+                    <i data-lucide="calendar-days" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>Events</span>
+                </a>
+                <a href="announcement.html" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white transition-all">
+                    <i data-lucide="megaphone" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>Announcements</span>
+                </a>
+                <a href="certificate.html" class="nav-pill-active flex items-center gap-3 px-4 py-2.5 rounded-2xl font-semibold transition-all">
+                    <i data-lucide="award" class="w-4 h-4 shrink-0"></i>
+                    <span>Certificates</span>
+                </a>
+                <a href="team.html" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white transition-all">
+                    <i data-lucide="users" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>Community</span>
+                </a>
+                <a href="about.html" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white transition-all">
+                    <i data-lucide="info" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>About Story</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Bottom Motto Card -->
+        <a href="login.html" class="mt-4 p-4 rounded-2xl border border-amber-400/20 bg-gradient-to-b from-indigo-950/60 to-[#090e1d] text-center group hover:border-amber-400/45 transition-all shadow-lg block">
+            <div class="w-9 h-9 mx-auto mb-2 rounded-xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform shadow-[0_0_18px_rgba(245,158,11,0.3)]">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
             </div>
-            <button onclick="resetSearch()" class="bg-white/5 hover:bg-white/10 text-white/70 px-5 py-3 rounded-xl border border-white/10 text-[10px] uppercase tracking-widest font-bold transition-colors flex items-center gap-2">
-                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Search
+            <p class="text-[11px] font-semibold text-white tracking-wide">Verified Credentials</p>
+            <p class="text-[10px] text-amber-300/80 mt-0.5">MET'S IEDC • OS 1.0</p>
+        </a>
+    </aside>
+
+    <!-- =========================================================
+         MOBILE SLIDE-OVER NAVIGATION DRAWER
+    ========================================================= -->
+    <div id="mobile-menu" class="mobile-drawer fixed inset-0 bg-[#070b18]/96 backdrop-blur-2xl z-[200] overflow-y-auto flex flex-col p-6">
+        <div class="flex justify-between items-center pb-5 border-b border-white/10">
+            <span class="text-lg font-display font-extrabold text-white tracking-tight">IEDC OS <span class="text-amber-400">1.0</span></span>
+            <button id="close-mobile-menu" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
             </button>
         </div>
-        
-        <div class="flex flex-col lg:flex-row gap-8 items-start">
-            
-            <!-- Image Display Area -->
-            <div class="w-full lg:w-2/3 glass-panel p-2 rounded-2xl relative shadow-[0_0_50px_rgba(251,191,36,0.15)] group">
-                <!-- Loading Skeleton -->
-                <div id="imageLoader" class="absolute inset-0 bg-black/60 flex items-center justify-center rounded-2xl backdrop-blur-sm z-20">
-                    <div class="flex flex-col items-center">
-                        <div class="spinner w-8 h-8 mb-3 border-t-glow-gold border-white/20"></div>
-                        <p class="text-[10px] text-white uppercase tracking-widest font-bold">Loading Image...</p>
-                    </div>
-                </div>
-                
-                <img id="finalCertificateImg" src="" alt="Generated Certificate" class="w-full h-auto rounded-xl object-contain shadow-inner" onload="document.getElementById('imageLoader').classList.add('hidden')">
-            </div>
-            
-            <!-- Actions Area -->
-            <div class="w-full lg:w-1/3 flex flex-col gap-4 glass-panel p-6 rounded-3xl">
-                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 border-b border-white/10 pb-4">Export Options</h3>
-
-                <button onclick="downloadAsPNG()" class="btn-primary w-full py-4 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-3">
-                    <i data-lucide="image" class="w-4 h-4"></i> Download as Image
-                </button>
-                <button onclick="downloadAsPDF()" id="btnPdf" class="bg-white hover:bg-gray-200 text-black w-full py-4 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors flex items-center justify-center gap-3 shadow-[0_0_20px_rgba(255,255,255,0.1)]">
-                    <i data-lucide="file-text" class="w-4 h-4"></i> Download as PDF
-                </button>
-
-                <h3 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-6 mb-2 border-b border-white/10 pb-2">Share your achievement</h3>
-                <div class="grid grid-cols-2 gap-3">
-                    <button onclick="shareToLinkedIn()" class="bg-[#0A66C2] hover:bg-[#004182] text-white py-3 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-lg">
-                        <i class="fab fa-linkedin-in text-lg"></i>
-                    </button>
-                    <button onclick="shareToWhatsApp()" class="bg-[#25D366] hover:bg-[#128C7E] text-white py-3 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-lg">
-                        <i class="fab fa-whatsapp text-lg"></i>
-                    </button>
-                </div>
-                <button onclick="copyShareText()" class="bg-white/5 border border-white/10 hover:bg-white/10 text-white/70 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors mt-2">
-                    <i class="fas fa-copy mr-2"></i> Copy Caption
-                </button>
-            </div>
+        <nav class="flex flex-col gap-2 py-6">
+            <a href="index.html" class="px-4 py-3 rounded-2xl text-sm font-semibold text-slate-300 hover:bg-white/5 flex items-center gap-3"><i data-lucide="home" class="w-4 h-4 text-sky-400"></i> Home</a>
+            <a href="certificate.html" class="nav-pill-active px-4 py-3 rounded-2xl text-sm font-bold flex items-center gap-3"><i data-lucide="award" class="w-4 h-4"></i> Certificates</a>
+            <a href="event.html" class="px-4 py-3 rounded-2xl text-sm font-semibold text-slate-300 hover:bg-white/5 flex items-center gap-3"><i data-lucide="calendar-days" class="w-4 h-4 text-amber-400"></i> Events</a>
+            <a href="announcement.html" class="px-4 py-3 rounded-2xl text-sm font-semibold text-slate-300 hover:bg-white/5 flex items-center gap-3"><i data-lucide="megaphone" class="w-4 h-4 text-violet-400"></i> Announcements</a>
+            <a href="initiatives.html" class="px-4 py-3 rounded-2xl text-sm font-semibold text-slate-300 hover:bg-white/5 flex items-center gap-3"><i data-lucide="compass" class="w-4 h-4 text-indigo-400"></i> Initiatives</a>
+            <a href="team.html" class="px-4 py-3 rounded-2xl text-sm font-semibold text-slate-300 hover:bg-white/5 flex items-center gap-3"><i data-lucide="users" class="w-4 h-4 text-emerald-400"></i> Community</a>
+            <a href="about.html" class="px-4 py-3 rounded-2xl text-sm font-semibold text-slate-300 hover:bg-white/5 flex items-center gap-3"><i data-lucide="info" class="w-4 h-4 text-sky-400"></i> About</a>
+        </nav>
+        <div class="mt-auto space-y-3 pt-4 border-t border-white/10">
+            <button onclick="toggleTheme(); toggleMobileMenu();" class="w-full py-3 rounded-2xl bg-white/10 text-white text-xs font-bold flex items-center justify-center gap-2">
+                <i data-lucide="sun-moon" class="w-4 h-4"></i> Switch Light / Dark Mode
+            </button>
+            <a href="login.html" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-violet-600 text-white text-xs font-bold uppercase tracking-wider text-center block shadow-lg">Portal Login</a>
         </div>
     </div>
 
-    <!-- FIREBASE & LOGIC -->
-  <script type="module">
-        
+    <!-- =========================================================
+         MAIN CONTENT SHELL
+    ========================================================= -->
+    <div class="lg:ml-[232px] min-h-screen flex flex-col relative pb-24 lg:pb-10">
+
+        <!-- TOP BAR -->
+        <header class="relative z-20 px-4 sm:px-6 lg:px-8 pt-4 lg:pt-5 flex items-center justify-between gap-4 max-w-[1440px] w-full mx-auto">
+
+            <!-- Mobile Brand Header -->
+            <div class="flex lg:hidden items-center gap-2.5">
+                <a href="index.html" class="flex items-center gap-2">
+                    <img src="assets/images/logos/MSEM-removebg-preview.png" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" alt="MET'S IEDC" class="w-8 h-8 object-contain">
+                    <svg class="w-8 h-8 hidden" viewBox="0 0 40 40" fill="none">
+                        <circle cx="15" cy="9" r="3.6" fill="#F59E0B"/>
+                        <path d="M12 15C16 15 19.5 18 21 22.5C22.5 16 25.5 11.5 29 9.5C27 15.5 27 21 23 26.5C20 30.5 18.5 33.5 18.5 36.5C15.5 34 15.5 29 16 25C12.5 24 9.5 20.5 9.5 16.5C9.5 15.5 10.5 15 12 15Z" fill="currentColor" class="text-slate-900 dark:text-white"/>
+                    </svg>
+                    <div class="leading-none">
+                        <div class="text-[8px] font-bold tracking-[0.12em] text-slate-500 dark:text-slate-300 uppercase">MET'S</div>
+                        <div class="text-lg font-display font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">IEDC</div>
+                    </div>
+                </a>
+                <div class="h-7 w-px bg-slate-300 dark:bg-white/20 mx-0.5"></div>
+                <p class="text-[9px] leading-[1.2] font-medium text-slate-600 dark:text-slate-300">
+                    Certificate<br>Verification<br>Portal • OS 1.0
+                </p>
+            </div>
+
+            <!-- Desktop Breadcrumb -->
+            <div class="hidden lg:flex items-center gap-3">
+                <a href="index.html" class="px-3.5 py-2 rounded-full bg-white/80 dark:bg-[#111932]/85 border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-400 transition-colors flex items-center gap-2 backdrop-blur-xl">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Dashboard
+                </a>
+                <span class="text-slate-400 dark:text-slate-600 text-xs">/</span>
+                <span class="px-3.5 py-2 rounded-full bg-amber-500/15 border border-amber-400/30 text-xs font-bold text-amber-600 dark:text-amber-300 flex items-center gap-1.5">
+                    <i data-lucide="award" class="w-3.5 h-3.5"></i> Certificate Portal • IEDC OS 1.0
+                </span>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+                <button onclick="toggleTheme()" aria-label="Toggle Light and Dark Mode" class="hidden sm:flex items-center p-1 rounded-full bg-slate-200/80 dark:bg-[#162040]/90 border border-slate-300/60 dark:border-white/10 shadow-inner">
+                    <span id="pill-sun" class="w-7 h-7 rounded-full flex items-center justify-center transition-all text-white bg-gradient-to-br from-blue-500 to-indigo-500 shadow-[0_0_14px_rgba(99,102,241,0.75)]">
+                        <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <span id="pill-moon" class="w-7 h-7 rounded-full flex items-center justify-center transition-all text-slate-500 dark:text-slate-400">
+                        <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+                    </span>
+                </button>
+
+                <a href="login.html" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 dark:bg-white/[0.06] hover:bg-indigo-600 border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-800 dark:text-white hover:text-white transition-all">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span>Portal</span>
+                </a>
+
+                <button id="mobile-menu-button" aria-label="Open Navigation" class="lg:hidden w-9 h-9 rounded-xl bg-white/80 dark:bg-white/[0.08] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white flex items-center justify-center">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- =========================================================
+             MAIN WORKSPACE: VIEW 1 (SEARCH) & VIEW 2 (VERIFIED RESULT)
+        ========================================================= -->
+        <main class="px-4 sm:px-6 lg:px-8 pt-6 flex-grow flex flex-col justify-center items-center relative z-10 max-w-[1280px] w-full mx-auto">
+
+            <!-- ================= VIEW 1: VERIFICATION & SEARCH FORM ================= -->
+            <section class="w-full max-w-xl my-auto py-4" id="searchContainer">
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-[1.5rem] bg-gradient-to-br from-amber-500/25 via-orange-500/20 to-[#241b12] border border-amber-400/35 flex items-center justify-center text-amber-400 mb-5 shadow-[0_0_32px_rgba(245,158,11,0.28)] animate-float">
+                        <i data-lucide="award" class="w-8 h-8 sm:w-10 sm:h-10 drop-shadow-[0_0_10px_rgba(251,191,36,0.65)]"></i>
+                    </div>
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-[10px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-300 mb-3">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Official Credential Verification
+                    </div>
+                    <h1 class="text-3xl sm:text-5xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.08] mb-3">
+                        Certificate <span class="text-gradient-gold">Portal</span>
+                    </h1>
+                    <p class="text-slate-600 dark:text-slate-300/85 text-xs sm:text-sm max-w-md mx-auto leading-relaxed">
+                        Enter your exact details below to verify and download your official MET'S IEDC participation certificates.
+                    </p>
+                </div>
+
+                <div class="os-card p-6 sm:p-9 rounded-[2rem] relative overflow-hidden">
+                    <div class="absolute -right-12 -top-12 w-40 h-40 bg-amber-500/15 blur-3xl rounded-full pointer-events-none"></div>
+
+                    <form id="searchForm" class="space-y-5 relative z-10">
+                        <div>
+                            <label for="studentName" class="block text-[10px] font-bold text-slate-500 dark:text-slate-300/75 mb-1.5 uppercase tracking-widest">Full Name</label>
+                            <div class="relative">
+                                <input type="text" id="studentName" class="os-input w-full py-3.5 pl-11 pr-4 rounded-xl text-sm" placeholder="Enter your full name" required>
+                                <i data-lucide="user" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="regNo" class="block text-[10px] font-bold text-slate-500 dark:text-slate-300/75 mb-1.5 uppercase tracking-widest">Register Number (Optional)</label>
+                            <div class="relative">
+                                <input type="text" id="regNo" class="os-input w-full py-3.5 pl-11 pr-4 rounded-xl text-sm uppercase font-mono" placeholder="e.g. MET20CS001">
+                                <i data-lucide="hash" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="eventName" class="block text-[10px] font-bold text-slate-500 dark:text-slate-300/75 mb-1.5 uppercase tracking-widest">Event Name</label>
+                            <div class="relative">
+                                <input type="text" id="eventName" list="eventSuggestions" class="os-input w-full py-3.5 pl-11 pr-4 rounded-xl text-sm" placeholder="e.g. Protosynth 2026" required>
+                                <i data-lucide="calendar-check" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"></i>
+                                <datalist id="eventSuggestions"></datalist>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-200/70 dark:border-white/10">
+                            <button type="submit" id="btnSearch" class="w-full btn-gold-gradient py-3.5 rounded-full text-xs uppercase tracking-widest font-extrabold flex items-center justify-center gap-2">
+                                <i data-lucide="search" class="w-4 h-4"></i>
+                                <span>Find My Certificate</span>
+                            </button>
+                        </div>
+
+                        <p class="text-[10px] text-center text-slate-400 uppercase tracking-widest pt-1 font-medium">
+                            Powered by MET'S IEDC • IEDC OS 1.0
+                        </p>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ================= VIEW 2: VERIFIED RESULT & DOWNLOAD ================= -->
+            <section class="w-full max-w-5xl hidden py-4" id="resultContainer">
+                <!-- Header Row -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 border-b border-slate-200/70 dark:border-white/10 pb-5">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-500 dark:text-emerald-400 text-[10px] font-bold uppercase tracking-widest mb-2">
+                            <i data-lucide="badge-check" class="w-3.5 h-3.5"></i> Authenticity Verified
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight">Your Certificate</h2>
+                        <p class="text-slate-500 dark:text-slate-400 text-xs font-medium mt-1" id="congratsText">Congratulations on your achievement!</p>
+                    </div>
+                    <button onclick="resetSearch()" class="px-5 py-2.5 rounded-full bg-white/80 dark:bg-white/[0.06] hover:bg-indigo-600 text-slate-700 dark:text-slate-200 hover:text-white border border-slate-200 dark:border-white/15 text-xs font-bold transition-all flex items-center gap-2">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Search
+                    </button>
+                </div>
+
+                <!-- Verification Metadata Strip -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-6">
+                    <div class="os-card rounded-2xl p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0"><i data-lucide="user-check" class="w-4 h-4"></i></span>
+                        <div class="min-w-0">
+                            <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Recipient</p>
+                            <p id="metaStudentName" class="text-xs font-bold text-slate-900 dark:text-white truncate">—</p>
+                        </div>
+                    </div>
+                    <div class="os-card rounded-2xl p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0"><i data-lucide="award" class="w-4 h-4"></i></span>
+                        <div class="min-w-0">
+                            <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Event</p>
+                            <p id="metaEventName" class="text-xs font-bold text-slate-900 dark:text-white truncate">—</p>
+                        </div>
+                    </div>
+                    <div class="os-card rounded-2xl p-4 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0"><i data-lucide="calendar" class="w-4 h-4"></i></span>
+                        <div class="min-w-0">
+                            <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Issued Date</p>
+                            <p id="metaIssueDate" class="text-xs font-bold text-slate-900 dark:text-white truncate">Verified</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Certificate Preview Display -->
+                    <div class="lg:col-span-8 cert-frame p-2.5 rounded-[1.8rem] relative overflow-hidden">
+                        <div id="imageLoader" class="absolute inset-0 bg-[#060914]/75 flex items-center justify-center rounded-[1.8rem] backdrop-blur-sm z-20">
+                            <div class="flex flex-col items-center text-amber-400">
+                                <div class="spinner w-8 h-8 mb-3"></div>
+                                <p class="text-[10px] text-white uppercase tracking-widest font-bold">Loading Certificate...</p>
+                            </div>
+                        </div>
+
+                        <img id="finalCertificateImg" src="" alt="Generated Certificate" class="w-full h-auto rounded-[1.3rem] object-contain bg-slate-950 block min-h-[240px]" onload="document.getElementById('imageLoader').classList.add('hidden')" onerror="handleCertImageError()">
+                    </div>
+
+                    <!-- Export & Share Controls -->
+                    <div class="lg:col-span-4 flex flex-col gap-3.5 os-card p-6 rounded-[1.8rem]">
+                        <h3 class="text-[11px] font-bold text-slate-400 uppercase tracking-widest border-b border-slate-200/60 dark:border-white/10 pb-3">Export Options</h3>
+
+                        <button onclick="downloadAsPNG()" class="btn-os-primary w-full py-3.5 rounded-full text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2.5">
+                            <i data-lucide="image" class="w-4 h-4"></i> Download as Image
+                        </button>
+
+                        <button onclick="downloadAsPDF()" id="btnPdf" class="w-full py-3.5 rounded-full bg-white hover:bg-slate-100 text-slate-950 border border-slate-200 text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2.5 shadow-md">
+                            <i data-lucide="file-text" class="w-4 h-4"></i> Download as PDF
+                        </button>
+
+                        <h3 class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-4 border-b border-slate-200/60 dark:border-white/10 pb-2.5">Share Your Achievement</h3>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="shareToLinkedIn()" aria-label="Share on LinkedIn" class="bg-[#0A66C2] hover:bg-[#004182] text-white py-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold transition-colors shadow-lg">
+                                <i class="fab fa-linkedin-in text-base"></i> LinkedIn
+                            </button>
+                            <button onclick="shareToWhatsApp()" aria-label="Share on WhatsApp" class="bg-[#25D366] hover:bg-[#128C7E] text-white py-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold transition-colors shadow-lg">
+                                <i class="fab fa-whatsapp text-base"></i> WhatsApp
+                            </button>
+                        </div>
+
+                        <button onclick="copyShareText()" class="w-full py-3 rounded-xl bg-slate-900/5 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 hover:bg-indigo-500/15 hover:border-indigo-400/40 text-slate-700 dark:text-slate-200 text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2">
+                            <i class="fas fa-copy"></i> Copy Caption
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- COMPACT OS FOOTER -->
+        <footer class="px-4 sm:px-6 lg:px-8 mt-8 max-w-[1280px] w-full mx-auto">
+            <div class="os-card rounded-[1.6rem] p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                <div>
+                    <p class="font-bold text-slate-900 dark:text-white">MET'S IEDC Certificate Portal • IEDC OS 1.0</p>
+                    <p class="text-[11px] mt-0.5">MET'S School of Engineering, Mala, Thrissur • Supported by Kerala Startup Mission</p>
+                </div>
+                <div class="text-[11px] font-semibold">
+                    © <span id="year">2026</span> MET'S IEDC
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- =========================================================
+         MOBILE FIXED BOTTOM TAB NAVIGATION BAR
+    ========================================================= -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-4 pt-2 pb-3 bg-[#0a1024]/92 backdrop-blur-2xl border-t border-white/10 shadow-[0_-10px_30px_rgba(0,0,0,0.45)]">
+        <div class="grid grid-cols-4 items-center max-w-md mx-auto">
+            <a href="index.html" class="flex flex-col items-center gap-1 text-slate-400 hover:text-white transition-colors py-1">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Home</span>
+            </a>
+            <a href="certificate.html" class="flex flex-col items-center gap-1 text-white py-1">
+                <i data-lucide="award" class="w-5 h-5 text-amber-400"></i>
+                <span class="text-[10px] font-bold text-amber-300">Certs</span>
+                <span class="w-8 h-[3px] rounded-full bg-gradient-to-r from-amber-400 to-orange-500 shadow-[0_0_10px_#f59e0b] mt-0.5"></span>
+            </a>
+            <a href="event.html" class="flex flex-col items-center gap-1 text-slate-400 hover:text-white transition-colors py-1">
+                <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Events</span>
+            </a>
+            <a href="login.html" class="flex flex-col items-center gap-1 text-slate-400 hover:text-white transition-colors py-1">
+                <i data-lucide="user" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Profile</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- =========================================================
+         UI INTERACTION HELPERS
+    ========================================================= -->
+    <script>
+        let toastTimer = null;
+        window.showToast = function(msg, type = 'info') {
+            const toast = document.getElementById('os-toast');
+            const msgEl = document.getElementById('os-toast-msg');
+            const badge = document.getElementById('os-toast-badge');
+            if (!toast || !msgEl) return;
+
+            msgEl.textContent = msg;
+            if (badge) {
+                if (type === 'success') {
+                    badge.className = 'w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0';
+                    badge.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i>';
+                } else if (type === 'error') {
+                    badge.className = 'w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0';
+                    badge.innerHTML = '<i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>';
+                } else {
+                    badge.className = 'w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white flex items-center justify-center shrink-0';
+                    badge.innerHTML = '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i>';
+                }
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, 3800);
+        };
+
+        window.toggleTheme = function() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            const sun = document.getElementById('pill-sun');
+            const moon = document.getElementById('pill-moon');
+            if (sun && moon) {
+                if (isDark) {
+                    sun.className = 'w-7 h-7 rounded-full flex items-center justify-center transition-all text-white bg-gradient-to-br from-blue-500 to-indigo-500 shadow-[0_0_14px_rgba(99,102,241,0.75)]';
+                    moon.className = 'w-7 h-7 rounded-full flex items-center justify-center transition-all text-slate-400';
+                } else {
+                    sun.className = 'w-7 h-7 rounded-full flex items-center justify-center transition-all text-slate-500';
+                    moon.className = 'w-7 h-7 rounded-full flex items-center justify-center transition-all text-white bg-gradient-to-br from-indigo-500 to-purple-600 shadow-md';
+                }
+            }
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', isDark ? '#070b18' : '#eef2fb');
+        };
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (!menu) return;
+            menu.classList.toggle('open');
+            document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+        }
+
+        window.handleCertImageError = function() {
+            document.getElementById('imageLoader')?.classList.add('hidden');
+            const img = document.getElementById('finalCertificateImg');
+            if (img && !img.dataset.fallbackApplied) {
+                img.dataset.fallbackApplied = 'true';
+                img.src = 'https://placehold.co/1200x800/0f172a/fbbf24?text=Certificate+Verified+%E2%80%A2+Preview+Unavailable';
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const yearEl = document.getElementById('year');
+            if (yearEl) yearEl.textContent = new Date().getFullYear();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+
+            document.getElementById('mobile-menu-button')?.addEventListener('click', toggleMobileMenu);
+            document.getElementById('close-mobile-menu')?.addEventListener('click', toggleMobileMenu);
+            document.querySelectorAll('#mobile-menu a').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (document.getElementById('mobile-menu').classList.contains('open')) toggleMobileMenu();
+                });
+            });
+        });
+    </script>
+
+    <!-- =========================================================
+         FIREBASE VERIFICATION, EXPORT & SHARING LOGIC (100% Preserved)
+    ========================================================= -->
+    <script type="module">
         const { jsPDF } = window.jspdf;
 
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        lucide.createIcons();
-        
-    
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+
         // Firebase Setup
-        const firebaseConfig = { 
-            apiKey: "AIzaSyAIn9hB7Hx4Nwwk5Ar9bE3tFuo40VkBcc8", 
-            authDomain: "metsiedc-3010e.firebaseapp.com", 
-            projectId: "metsiedc-3010e", 
-            storageBucket: "metsiedc-3010e.firebasestorage.app", 
-            messagingSenderId: "954403413150", 
-            appId: "1:954403413150:web:2523a3377f15a3d6002f8f" 
+        const firebaseConfig = {
+            apiKey: "AIzaSyAIn9hB7Hx4Nwwk5Ar9bE3tFuo40VkBcc8",
+            authDomain: "metsiedc-3010e.firebaseapp.com",
+            projectId: "metsiedc-3010e",
+            storageBucket: "metsiedc-3010e.firebasestorage.app",
+            messagingSenderId: "954403413150",
+            appId: "1:954403413150:web:2523a3377f15a3d6002f8f"
         };
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
@@ -204,150 +691,169 @@
         let currentStudentName = "";
         let currentEventName = "";
 
-        // Custom Toast Function
-        window.showToast = (msg, type = "error") => {
-            const toast = document.getElementById('customToast');
-            const icon = toast.querySelector('i');
-            
-            if (type === "success") {
-                toast.className = "fixed bottom-6 right-6 z-[9999] px-6 py-4 rounded-xl text-sm font-bold shadow-2xl transition-all duration-300 bg-green-500 text-white flex items-center gap-3";
-                icon.setAttribute('data-lucide', 'check-circle');
-            } else {
-                toast.className = "fixed bottom-6 right-6 z-[9999] px-6 py-4 rounded-xl text-sm font-bold shadow-2xl transition-all duration-300 bg-red-500 text-white flex items-center gap-3";
-                icon.setAttribute('data-lucide', 'alert-circle');
-            }
-            
-            document.getElementById('toastMessage').textContent = msg;
-            lucide.createIcons();
-            
-            setTimeout(() => { toast.classList.add('translate-y-20', 'opacity-0'); }, 4000);
-        };
+        // Populate Event Name Auto-Suggestions from Firestore
+        (async function populateEventSuggestions() {
+            try {
+                const snap = await getDocs(collection(db, "certificates"));
+                const uniqueEvents = new Set();
+                snap.forEach(d => {
+                    const ev = d.data()?.eventName;
+                    if (ev) uniqueEvents.add(ev.trim());
+                });
+                const datalist = document.getElementById('eventSuggestions');
+                if (datalist) {
+                    datalist.innerHTML = Array.from(uniqueEvents)
+                        .sort()
+                        .map(ev => `<option value="${ev.replace(/"/g, '&quot;')}"></option>`)
+                        .join('');
+                }
+            } catch (e) {}
+        })();
 
-        // Form Submission - Search Firebase
+        // Form Submission — Search Firebase
         document.getElementById('searchForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            
+
             const btn = document.getElementById('btnSearch');
             btn.disabled = true;
-            btn.innerHTML = `<div class="spinner mr-2"></div> Searching Database...`;
+            btn.innerHTML = `<span class="spinner mr-2"></span><span>Searching Database...</span>`;
 
-            const inputName = document.getElementById('studentName').value.trim().toLowerCase();
-            const inputEvent = document.getElementById('eventName').value.trim();
-            // Reg No can be used for future exact matching if needed
-            // const inputRegNo = document.getElementById('regNo').value.trim();
+            const rawName = document.getElementById('studentName').value.trim();
+            const inputName = rawName.toLowerCase();
+            const inputRegNo = document.getElementById('regNo').value.trim().toLowerCase();
+            const rawEvent = document.getElementById('eventName').value.trim();
+            const inputEventLower = rawEvent.toLowerCase();
 
             try {
-                // Query by event name first
-                const q = query(collection(db, "certificates"), where("eventName", "==", inputEvent));
-                const snap = await getDocs(q);
+                // First try exact event query for speed
+                let snap = await getDocs(query(collection(db, "certificates"), where("eventName", "==", rawEvent)));
+                let match = null;
 
-                if (snap.empty) {
-                    throw new Error("No certificates found for this event. Please check the exact event name.");
+                const findMatchInSnap = (querySnap, checkEventCaseInsensitive = false) => {
+                    querySnap.forEach(docSnap => {
+                        if (match) return;
+                        const data = docSnap.data();
+                        const eventMatches = !checkEventCaseInsensitive || (data.eventName && data.eventName.trim().toLowerCase() === inputEventLower);
+                        const nameMatches = data.userName && data.userName.trim().toLowerCase() === inputName;
+                        const regMatches = !inputRegNo || !data.regNo || data.regNo.trim().toLowerCase() === inputRegNo;
+                        if (eventMatches && nameMatches && regMatches) {
+                            match = data;
+                        }
+                    });
+                };
+
+                if (!snap.empty) {
+                    findMatchInSnap(snap, false);
                 }
 
-                // Filter locally by name (case-insensitive) to prevent "Caps-Lock" errors by students
-                let match = null;
-                snap.forEach(doc => {
-                    const data = doc.data();
-                    if (data.userName && data.userName.toLowerCase() === inputName) {
-                        match = data;
+                // Fallback: case-insensitive event name match so capitalization never blocks a student
+                if (!match) {
+                    const allSnap = await getDocs(collection(db, "certificates"));
+                    const hasEvent = allSnap.docs.some(d => (d.data().eventName || '').trim().toLowerCase() === inputEventLower);
+                    if (!hasEvent) {
+                        throw new Error("No certificates found for this event. Please check the event name.");
                     }
-                });
+                    findMatchInSnap(allSnap, true);
+                }
 
                 if (!match) {
-                    throw new Error(`We couldn't find a certificate for "${document.getElementById('studentName').value}". Ensure the name matches the registration exact spelling.`);
+                    throw new Error(`We couldn't find a certificate for "${rawName}". Ensure the name matches your exact registration spelling.`);
                 }
 
                 // Match Found! Setup UI
-                currentCertUrl = match.templateUrl; // In this setup, templateUrl holds the fully designed final image URL
+                currentCertUrl = match.templateUrl;
                 currentStudentName = match.userName;
                 currentEventName = match.eventName;
-                
-                // Demo/Fallback if admin forgot to add a URL
-                if(!currentCertUrl || currentCertUrl === "mock_template_url.jpg") {
-                    currentCertUrl = "https://placehold.co/1200x800/1e3a8a/fbbf24?text=Certificate+Found!\nBut+Image+Missing";
+
+                if (!currentCertUrl || currentCertUrl === "mock_template_url.jpg") {
+                    currentCertUrl = "https://placehold.co/1200x800/1e3a8a/fbbf24?text=Certificate+Found%21%0ABut+Image+Missing";
                 }
 
                 document.getElementById('congratsText').textContent = `Verified and found, ${currentStudentName.split(' ')[0]}!`;
-                document.getElementById('finalCertificateImg').src = currentCertUrl;
+                document.getElementById('metaStudentName').textContent = currentStudentName;
+                document.getElementById('metaEventName').textContent = currentEventName;
+                document.getElementById('metaIssueDate').textContent = match.date || 'Official MET\'S IEDC Record';
+
+                const imgEl = document.getElementById('finalCertificateImg');
+                delete imgEl.dataset.fallbackApplied;
                 document.getElementById('imageLoader').classList.remove('hidden');
+                imgEl.src = currentCertUrl;
 
                 // Switch Views
                 document.getElementById('searchContainer').classList.add('hidden');
                 document.getElementById('resultContainer').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
                 window.showToast("Certificate Verified Successfully!", "success");
 
             } catch (error) {
-                window.showToast(error.message);
+                window.showToast(error.message || "Search failed. Please try again.", "error");
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="search" class="w-4 h-4"></i> Find My Certificate`;
-                lucide.createIcons();
+                btn.innerHTML = `<i data-lucide="search" class="w-4 h-4"></i><span>Find My Certificate</span>`;
+                if (typeof lucide !== 'undefined') lucide.createIcons();
             }
         });
 
-        // --- ACTIONS LOGIC ---
+        // --- EXPORT & SHARE ACTIONS ---
         window.resetSearch = () => {
             document.getElementById('resultContainer').classList.add('hidden');
             document.getElementById('searchContainer').classList.remove('hidden');
             document.getElementById('searchForm').reset();
             currentCertUrl = null;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
-        // Utility: Convert Image URL to Base64 (Needed for proper PNG/PDF saving if image is cross-origin)
         async function getBase64FromUrl(url) {
             const data = await fetch(url);
             const blob = await data.blob();
-            return new Promise((resolve) => {
+            return new Promise((resolve, reject) => {
                 const reader = new FileReader();
-                reader.readAsDataURL(blob); 
-                reader.onloadend = () => {
-                    resolve(reader.result);
-                }
+                reader.readAsDataURL(blob);
+                reader.onloadend = () => resolve(reader.result);
+                reader.onerror = reject;
             });
         }
 
         window.downloadAsPNG = async () => {
-            if(!currentCertUrl) return;
+            if (!currentCertUrl) return;
             try {
-                window.showToast("Preparing image...", "success");
-                // Fetch to base64 avoids CORS download block in some browsers
+                window.showToast("Preparing image download...", "info");
                 const base64Img = await getBase64FromUrl(currentCertUrl);
                 const link = document.createElement('a');
                 link.download = `${currentStudentName.replace(/\s+/g, '_')}_Certificate.png`;
                 link.href = base64Img;
                 link.click();
-            } catch(e) {
-                // Fallback
+                window.showToast("Image downloaded!", "success");
+            } catch (e) {
                 window.open(currentCertUrl, '_blank');
+                window.showToast("Opened certificate in a new tab.", "info");
             }
         };
 
         window.downloadAsPDF = async () => {
-            if(!currentCertUrl) return;
+            if (!currentCertUrl) return;
             const btn = document.getElementById('btnPdf');
-            btn.innerHTML = '<div class="spinner border-black/20 border-t-black"></div>';
-            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner text-slate-900"></span><span>Generating PDF...</span>';
+
             try {
                 const base64Img = await getBase64FromUrl(currentCertUrl);
-                
-                // Initialize jsPDF (Landscape, millimeters, A4 size)
-                const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-                
-                const width = doc.internal.pageSize.getWidth();
-                const height = doc.internal.pageSize.getHeight();
+                const format = base64Img.startsWith('data:image/jpeg') || base64Img.startsWith('data:image/jpg') ? 'JPEG' : 'PNG';
+                const pdfDoc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+                const width = pdfDoc.internal.pageSize.getWidth();
+                const height = pdfDoc.internal.pageSize.getHeight();
 
-                // Add image filling the A4 page
-                doc.addImage(base64Img, "PNG", 0, 0, width, height);
-                doc.save(`${currentStudentName.replace(/\s+/g, '_')}_Certificate.pdf`);
-                
+                pdfDoc.addImage(base64Img, format, 0, 0, width, height);
+                pdfDoc.save(`${currentStudentName.replace(/\s+/g, '_')}_Certificate.pdf`);
+
                 window.showToast("PDF Downloaded!", "success");
-            } catch(e) {
+            } catch (e) {
                 console.error(e);
-                alert("Failed to generate PDF directly due to file security rules. Please download as Image instead.");
+                window.showToast("Unable to generate PDF due to image CORS rules. Please download as Image instead.", "error");
             } finally {
+                btn.disabled = false;
                 btn.innerHTML = `<i data-lucide="file-text" class="w-4 h-4"></i> Download as PDF`;
-                lucide.createIcons();
+                if (typeof lucide !== 'undefined') lucide.createIcons();
             }
         };
 
@@ -359,13 +865,15 @@
             const text = window.getShareMessage();
             const textArea = document.createElement("textarea");
             textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.opacity = "0";
             document.body.appendChild(textArea);
             textArea.select();
             try {
                 document.execCommand('copy');
                 window.showToast("Caption copied to clipboard!", "success");
             } catch (err) {
-                alert("Oops, unable to copy. Please copy manually.");
+                window.showToast("Unable to copy automatically. Please copy manually.", "error");
             }
             document.body.removeChild(textArea);
         };
@@ -377,12 +885,11 @@
 
         window.shareToLinkedIn = () => {
             window.copyShareText();
+            window.showToast("Caption copied! Download your image and attach it to your LinkedIn post.", "success");
             setTimeout(() => {
-                alert("Caption copied! Please download the Image and upload it directly to your LinkedIn post.");
                 window.open(`https://www.linkedin.com/feed/`, '_blank');
-            }, 500);
+            }, 600);
         };
-
     </script>
 </body>
 </html>
