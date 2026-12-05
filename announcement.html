@@ -1,24 +1,40 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Announcements | MET'S IEDC</title>
+    <title>Announcements | MET'S IEDC • IEDC OS 1.0</title>
+    <link rel="icon" type="image/png" href="assets/images/logos/MSEM-removebg-preview.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0f1115">
+    <meta name="theme-color" content="#070b18">
     <link rel="apple-touch-icon" href="assets/images/logos/MSEM.jpg">
+
+    <!-- FontAwesome, Plus Jakarta Sans & Lucide Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@300;400;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: { 
+                    fontFamily: {
                         sans: ['Inter', 'sans-serif'],
-                        display: ['Montserrat', 'sans-serif']
+                        display: ['Plus Jakarta Sans', 'sans-serif']
+                    },
+                    colors: {
+                        os: {
+                            bg: '#060a16',
+                            sidebar: '#0b1124',
+                            card: '#10182f',
+                            accentBlue: '#3b82f6',
+                            accentIndigo: '#6366f1',
+                            accentPurple: '#8b5cf6',
+                            accentAmber: '#f59e0b',
+                            accentEmerald: '#10b981'
+                        }
                     }
                 }
             }
@@ -26,324 +42,568 @@
     </script>
 
     <style>
-        body { 
-            background-color: #0f1115; /* Deep cinematic dark */
-            color: #ffffff; 
-            overflow-x: hidden; 
+        /* =========================================================
+           IEDC OS 1.0 — ANNOUNCEMENTS MIDNIGHT GLASS & LIGHT TOKENS
+        ========================================================= */
+        :root {
+            --bg-canvas: #eef2fb;
+            --bg-sidebar: rgba(255, 255, 255, 0.88);
+            --bg-card: rgba(255, 255, 255, 0.82);
+            --bg-card-inner: rgba(241, 245, 249, 0.78);
+            --bg-input: rgba(255, 255, 255, 0.92);
+            --border-subtle: rgba(15, 23, 42, 0.08);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --shadow-card: 0 14px 36px -10px rgba(37, 99, 235, 0.12), 0 4px 12px rgba(15, 23, 42, 0.04);
         }
 
-        /* Monochromatic Glassmorphism */
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.02);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            border-left: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
-            border-radius: 24px;
+        html.dark {
+            --bg-canvas: #060914;
+            --bg-sidebar: rgba(11, 16, 33, 0.92);
+            --bg-card: rgba(17, 24, 46, 0.74);
+            --bg-card-inner: rgba(10, 15, 32, 0.62);
+            --bg-input: rgba(13, 20, 42, 0.88);
+            --border-subtle: rgba(148, 163, 184, 0.14);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --shadow-card: 0 18px 42px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.07);
         }
 
-        .glass-nav {
-            background: rgba(15, 17, 21, 0.6);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background-color 0.35s ease, color 0.35s ease;
         }
 
-        .glass-menu {
-            background: rgba(10, 12, 15, 0.85);
-            backdrop-filter: blur(30px);
-            -webkit-backdrop-filter: blur(30px);
+        /* Cosmic Ambient Backdrop */
+        .os-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 76% 10%, rgba(124, 58, 237, 0.24) 0%, transparent 45%),
+                radial-gradient(circle at 20% 22%, rgba(56, 102, 230, 0.2) 0%, transparent 45%),
+                radial-gradient(circle at 86% 86%, rgba(139, 92, 246, 0.15) 0%, transparent 45%),
+                linear-gradient(180deg, #070c1b 0%, #050812 100%);
         }
 
-        /* Input styling */
-        .glass-input {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: white;
-            backdrop-filter: blur(10px);
-            transition: all 0.3s ease;
+        html:not(.dark) .os-backdrop {
+            background:
+                radial-gradient(circle at 75% 10%, rgba(196, 181, 253, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 18% 18%, rgba(147, 197, 253, 0.4) 0%, transparent 45%),
+                linear-gradient(180deg, #f3f6fd 0%, #e9eef9 100%);
         }
-        .glass-input:focus {
-            background: rgba(255, 255, 255, 0.08);
-            border-color: rgba(255, 255, 255, 0.4);
+
+        /* Frosted OS Card */
+        .os-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-card);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .os-card:hover {
+            border-color: rgba(129, 140, 248, 0.34);
+        }
+
+        .notice-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(139, 92, 246, 0.42);
+            box-shadow: 0 22px 46px -14px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        /* Active Sidebar Nav Glow Pill */
+        .nav-pill-active {
+            background: linear-gradient(90deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%);
+            box-shadow: 0 8px 24px -4px rgba(79, 70, 229, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+            color: #ffffff !important;
+        }
+
+        /* Search Input */
+        .os-input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            backdrop-filter: blur(14px);
+            transition: all 0.25s ease;
+        }
+        .os-input::placeholder { color: #64748b; }
+        .os-input:focus {
+            border-color: rgba(139, 92, 246, 0.65);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
             outline: none;
-            box-shadow: 0 0 20px rgba(255, 255, 255, 0.05);
         }
 
-        /* Cinematic Hover Effects */
-        .glass-hover { transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1); }
-        .glass-hover:hover {
-            background: rgba(255, 255, 255, 0.05);
-            transform: translateY(-5px);
-            border-top: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 20px 40px 0 rgba(0, 0, 0, 0.8), 0 0 30px 0 rgba(255, 255, 255, 0.03);
-        }
-
-        /* Tabs styling */
+        /* Category Filter Tabs */
         .tab-button {
-            color: rgba(255, 255, 255, 0.4);
-            transition: all 0.3s ease;
+            color: var(--text-secondary);
+            transition: all 0.25s ease;
             cursor: pointer;
         }
-        .tab-button:hover {
-            color: rgba(255, 255, 255, 0.8);
+        .tab-button:hover:not(.active) {
+            color: var(--text-primary);
+            background: rgba(99, 102, 241, 0.1);
         }
         .tab-button.active {
+            background: linear-gradient(90deg, #2563eb 0%, #6366f1 55%, #8b5cf6 100%);
             color: #ffffff;
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 18px -4px rgba(99, 102, 241, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.3);
         }
+
+        /* Text Gradient */
+        .text-gradient {
+            background: linear-gradient(90deg, #c084fc 0%, #818cf8 48%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Mobile Slide Drawer */
+        .mobile-drawer {
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .mobile-drawer.open { transform: translateX(0); }
 
         /* Loading Spinner */
         .spinner {
-            border: 2px solid rgba(255, 255, 255, 0.1);
+            border: 2.5px solid rgba(139, 92, 246, 0.2);
             border-radius: 50%;
-            border-top: 2px solid #ffffff;
+            border-top: 2.5px solid #8b5cf6;
             width: 30px;
             height: 30px;
-            animation: spin 1s linear infinite;
-            margin: 50px auto;
+            animation: spin 0.9s linear infinite;
+            margin: 24px auto;
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
         /* Scrollbar */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #0f1115; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+        ::-webkit-scrollbar { width: 7px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.28); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.5); }
     </style>
 </head>
-<body class="font-sans antialiased relative min-h-screen flex flex-col selection:bg-white selection:text-black pb-20 md:pb-0">
 
-    <div id="pwa-update-banner" class="hidden fixed top-4 left-1/2 transform -translate-x-1/2 z-[9999] bg-[#181b21] border border-indigo-500/50 shadow-2xl shadow-black/50 rounded-full px-4 py-3 items-center gap-4 w-[90%] md:w-auto max-w-md transition-all duration-300">
+<body class="font-sans antialiased selection:bg-indigo-600 selection:text-white relative min-h-screen">
+
+    <!-- Deep Ambient Backdrop -->
+    <div class="os-backdrop"></div>
+
+    <!-- SYSTEM TOAST NOTIFICATION -->
+    <div id="os-toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[10000] pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
+        <div class="os-card px-4 py-2.5 rounded-full flex items-center gap-3 shadow-2xl border border-indigo-400/35">
+            <span class="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            </span>
+            <div class="text-xs font-semibold text-slate-900 dark:text-white pr-2" id="os-toast-msg">IEDC OS 1.0</div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         PWA UPDATE BANNER (Preserved 100%)
+    ========================================================= -->
+    <div id="pwa-update-banner" class="hidden fixed top-5 left-1/2 transform -translate-x-1/2 z-[9999] os-card rounded-full px-5 py-2.5 items-center gap-4 w-[92%] md:w-auto max-w-md shadow-2xl border border-indigo-400/40">
         <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-400">
-                <i class="fas fa-cloud-download-alt"></i>
+                <i class="fas fa-cloud-download-alt text-sm"></i>
             </div>
             <div class="flex flex-col">
-                <span class="text-white text-sm font-semibold">Update Available</span>
-                <span class="text-white/50 text-[10px] uppercase tracking-wider">New version ready</span>
+                <span class="text-slate-900 dark:text-white text-xs font-bold">Update Available</span>
+                <span class="text-slate-400 text-[10px]">New IEDC OS 1.0 version ready</span>
             </div>
         </div>
-        <button id="pwa-refresh-btn" class="ml-auto bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2 rounded-full transition-colors">
+        <button id="pwa-refresh-btn" class="ml-auto bg-gradient-to-r from-blue-600 to-violet-600 text-white text-xs font-bold px-4 py-1.5 rounded-full hover:opacity-95 transition-opacity">
             Refresh
         </button>
     </div>
 
-    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div class="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] rounded-full bg-white/5 filter blur-[120px]"></div>
-        <div class="absolute bottom-[-20%] right-[-10%] w-[800px] h-[800px] rounded-full bg-white/5 filter blur-[150px]"></div>
-    </div>
-
-    <header id="navbar" class="h-20 px-6 md:px-10 fixed top-0 w-full z-50 transition-all duration-300 py-4 glass-nav">
-        <div class="max-w-[95%] mx-auto h-full flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <a href="index.html" class="flex items-center group">
-                    <span class="text-xl font-display font-bold tracking-tight text-white group-hover:opacity-80 transition-opacity uppercase">
-                        MET'S IEDC
-                    </span>
-                </a>
-            </div>
-
-            <div class="hidden lg:flex items-center space-x-8 bg-white/5 backdrop-blur-md px-8 py-3 rounded-full border border-white/10 shadow-lg">
-                <a href="index.html" class="text-white/60 hover:text-white text-[10px] uppercase tracking-[0.2em] font-semibold transition-colors">Home</a>
-                <a href="event.html" class="text-white/60 hover:text-white text-[10px] uppercase tracking-[0.2em] font-semibold transition-colors">Events</a>
-                <a href="initiatives.html" class="text-white/60 hover:text-white text-[10px] uppercase tracking-[0.2em] font-semibold transition-colors">Initiatives</a>
-                <a href="report.html" class="text-white/60 hover:text-white text-[10px] uppercase tracking-[0.2em] font-semibold transition-colors">Reports</a>
-                <a href="team.html" class="text-white/60 hover:text-white text-[10px] uppercase tracking-[0.2em] font-semibold transition-colors">Ex-Com</a>
-                <a href="contact.html" class="text-white/60 hover:text-white text-[10px] uppercase tracking-[0.2em] font-semibold transition-colors">Contact</a>
-            </div>
-
-            <div class="flex items-center gap-4">
-                <a href="login.html" class="hidden md:flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-bold text-white transition-all bg-white/5 hover:bg-white/10 border border-white/10 px-6 py-3 rounded-full">
-                    <i class="fas fa-user-circle"></i> Login
-                </a>
-                
-                <button id="mobile-menu-button" class="lg:hidden w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white backdrop-blur-md">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <div id="mobile-menu" class="fixed top-0 right-0 w-full h-screen glass-menu z-[200] overflow-y-auto transform translate-x-full transition-transform duration-500 ease-in-out">
-        <div class="flex justify-between items-center p-8">
-            <span class="text-xl font-display font-bold text-white tracking-widest">MENU</span>
-            <button id="close-mobile-menu" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/70 hover:text-white">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-        </div>
-        <nav class="flex flex-col space-y-8 px-8 py-12 text-center">
-            <a href="index.html" class="text-2xl font-display font-light text-white/50 hover:text-white tracking-[0.2em] uppercase transition-colors">Home</a>
-            <a href="announcement.html" class="text-2xl font-display font-bold text-white tracking-[0.2em] uppercase transition-colors">Announcement</a>
-            <a href="event.html" class="text-2xl font-display font-light text-white/50 hover:text-white tracking-[0.2em] uppercase transition-colors">Events</a>
-            <a href="initiatives.html" class="text-2xl font-display font-light text-white/50 hover:text-white tracking-[0.2em] uppercase transition-colors">Initiatives</a>
-            <a href="report.html" class="text-2xl font-display font-light text-white/50 hover:text-white tracking-[0.2em] uppercase transition-colors">Reports</a>
-            <a href="team.html" class="text-2xl font-display font-light text-white/50 hover:text-white tracking-[0.2em] uppercase transition-colors">Ex-Com</a>
-            <a href="contact.html" class="text-2xl font-display font-light text-white/50 hover:text-white tracking-[0.2em] uppercase transition-colors">Contact</a>
-            <div class="pt-8 mt-8 border-t border-white/10">
-                <a href="login.html" class="text-sm font-display font-bold text-white tracking-[0.2em] uppercase flex items-center justify-center gap-3 py-4 rounded-xl bg-white/5 border border-white/10">
-                    <i class="fas fa-user-circle"></i> Portal Login
-                </a>
-            </div>
-        </nav>
-    </div>
-
-    <main class="flex-grow pt-40 pb-24 relative z-10">
-        
-        <div class="text-center px-4 mb-16">
-            <div class="inline-flex items-center px-5 py-2 rounded-full glass-panel text-[10px] uppercase tracking-[0.2em] font-bold text-white/70 mb-8">
-                <span class="w-1.5 h-1.5 rounded-full bg-white mr-3 animate-pulse"></span> Notice Board
-            </div>
-            <h1 class="text-5xl md:text-7xl lg:text-8xl font-display font-black mb-6 text-white tracking-tighter uppercase drop-shadow-2xl">
-                Announcements
-            </h1>
-            <div class="h-[1px] w-24 bg-white/20 mx-auto mb-10"></div>
-            
-            <div class="max-w-2xl mx-auto mt-8">
-                <div class="relative">
-                    <input type="text" id="searchInput" placeholder="Search notices, updates..." class="w-full glass-input rounded-full py-5 pl-14 pr-6 text-white placeholder-white/30 text-sm tracking-wide font-light">
-                    <i class="fas fa-search absolute left-6 top-1/2 transform -translate-y-1/2 text-white/40"></i>
-                </div>
-            </div>
-        </div>
-
-        <div class="container mx-auto px-4 mb-16 relative z-10">
-            <div class="flex justify-center gap-2 bg-white/5 backdrop-blur-md p-1.5 rounded-full border border-white/10 w-fit mx-auto">
-                <button class="tab-button active px-6 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-bold" onclick="filterAnnouncements('all')">All</button>
-                <button class="tab-button px-6 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-bold border border-transparent" onclick="filterAnnouncements('news')">News</button>
-                <button class="tab-button px-6 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-bold border border-transparent" onclick="filterAnnouncements('activities')">Activities</button>
-            </div>
-        </div>
-
-        <section class="px-4 max-w-4xl mx-auto">
-            <div id="announcements-list" class="space-y-6">
-                <div class="glass-panel p-10 flex justify-center">
-                    <div class="spinner"></div>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <footer class="glass-panel rounded-none border-x-0 border-b-0 pt-20 pb-10 relative z-10 mt-10">
-        <div class="max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-12 mb-16">
-                <div class="md:col-span-5">
-                    <div class="flex items-center gap-4 mb-6">
-                        <span class="text-3xl font-display font-bold text-white tracking-tight uppercase">MET'S IEDC.</span>
+    <!-- =========================================================
+         DESKTOP FIXED LEFT SIDEBAR (Matches IEDC OS 1.0 Shell)
+    ========================================================= -->
+    <aside class="hidden lg:flex fixed top-0 left-0 bottom-0 w-[232px] flex-col justify-between py-6 px-4 border-r border-slate-200/70 dark:border-white/[0.07] z-40" style="background: var(--bg-sidebar); backdrop-filter: blur(24px);">
+        <div class="flex flex-col gap-6 overflow-y-auto pr-1">
+            <!-- Brand Header -->
+            <a href="index.html" class="px-2 pt-1 block group">
+                <div class="flex items-center gap-3 mb-2.5">
+                    <div class="w-10 h-10 shrink-0 flex items-center justify-center relative">
+                        <img src="assets/images/logos/MSEM-removebg-preview.png" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" alt="MET'S IEDC" class="w-10 h-10 object-contain dark:brightness-110">
+                        <svg class="w-9 h-9 hidden" viewBox="0 0 40 40" fill="none">
+                            <circle cx="15" cy="9" r="3.6" fill="#F59E0B"/>
+                            <path d="M12 15C16 15 19.5 18 21 22.5C22.5 16 25.5 11.5 29 9.5C27 15.5 27 21 23 26.5C20 30.5 18.5 33.5 18.5 36.5C15.5 34 15.5 29 16 25C12.5 24 9.5 20.5 9.5 16.5C9.5 15.5 10.5 15 12 15Z" fill="currentColor" class="text-slate-900 dark:text-white"/>
+                        </svg>
                     </div>
-                    <p class="text-white/50 text-sm leading-relaxed max-w-md font-light tracking-wide">
-                        Fostering a culture of innovation and entrepreneurship among students at MET'S School of Engineering. Supported by Kerala Startup Mission.
+                    <div class="leading-none">
+                        <div class="text-[11px] font-bold tracking-[0.14em] text-slate-500 dark:text-slate-300 uppercase">MET'S</div>
+                        <div class="text-[22px] font-display font-extrabold tracking-tight text-slate-900 dark:text-white leading-none mt-0.5">IEDC</div>
+                    </div>
+                </div>
+                <div class="pl-3 border-l border-slate-300 dark:border-white/15 ml-2">
+                    <p class="text-[10px] leading-[1.35] font-medium text-slate-500 dark:text-slate-400">
+                        Innovation &amp;<br>Entrepreneurship<br>Development Centre
                     </p>
                 </div>
-                
-                <div class="md:col-span-3">
-                    <h3 class="text-[10px] font-bold text-white mb-6 uppercase tracking-[0.2em]">Navigation</h3>
-                    <ul class="space-y-4 text-sm font-light text-white/50 tracking-wide">
-                        <li><a href="about.html" class="hover:text-white transition-colors">About Story</a></li>
-                        <li><a href="event.html" class="hover:text-white transition-colors">Latest Events</a></li>
-                        <li><a href="initiatives.html" class="hover:text-white transition-colors">Our Initiatives</a></li>
-                        <li><a href="https://startupmission.kerala.gov.in/" target="_blank" class="hover:text-white transition-colors">Kerala Startup Mission</a></li>
-                    </ul>
-                </div>
-                
-                <div class="md:col-span-4">
-                    <h3 class="text-[10px] font-bold text-white mb-6 uppercase tracking-[0.2em]">Connect</h3>
-                    <div class="space-y-4 text-sm font-light text-white/50 tracking-wide mb-8">
-                        <p>MET'S School of Engineering,<br>Mala, Thrissur, Kerala</p>
-                        <p class="hover:text-white transition-colors cursor-pointer">+91 7306226875</p>
-                        <p class="hover:text-white transition-colors cursor-pointer">metsenggiedc@gmail.com</p>
-                    </div>
-                    <div class="flex space-x-4">
-                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-all"><i class="fab fa-instagram"></i></a>
-                        <a href="https://x.com/MetsIedc" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-all"><i class="fab fa-twitter"></i></a>
-                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-all"><i class="fab fa-linkedin-in"></i></a>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-light text-white/40 tracking-widest uppercase">
-                <p>© <span id="year">2026</span> MET'S IEDC. All rights reserved.</p>
-                <div class="flex space-x-6">
-                    <a href="#" class="hover:text-white transition-colors">Privacy</a>
-                    <a href="#" class="hover:text-white transition-colors">Terms</a>
-                </div>
-            </div>
-        </div>
-    </footer>
+            </a>
 
-    <div class="fixed bottom-0 left-0 w-full bg-[#0f1115]/90 backdrop-blur-lg border-t border-white/10 z-[100] md:hidden pb-safe">
-        <div class="flex justify-around items-center px-2 py-3">
-            <a href="index.html" class="flex flex-col items-center gap-1 text-white/40 hover:text-white transition-colors">
-                <i class="fas fa-home text-lg"></i>
-                <span class="text-[9px] uppercase tracking-wider font-medium">Home</span>
-            </a>
-            <a href="event.html" class="flex flex-col items-center gap-1 text-white/40 hover:text-white transition-colors">
-                <i class="far fa-calendar-alt text-lg"></i>
-                <span class="text-[9px] uppercase tracking-wider font-medium">Events</span>
-            </a>
-            <a href="initiatives.html" class="flex flex-col items-center gap-1 text-white/40 hover:text-white transition-colors">
-                <i class="fas fa-rocket text-lg"></i>
-                <span class="text-[9px] uppercase tracking-wider font-medium">Initiatives</span>
-            </a>
-            <a href="login.html" class="flex flex-col items-center gap-1 text-white/40 hover:text-white transition-colors">
-                <i class="far fa-user text-lg"></i>
-                <span class="text-[9px] uppercase tracking-wider font-medium">Profile</span>
+            <!-- Sidebar Navigation (All Original Links Preserved) -->
+            <nav class="flex flex-col gap-1 text-[13px]">
+                <a href="index.html" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white transition-all">
+                    <i data-lucide="home" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>Home</span>
+                </a>
+                <a href="announcement.html" class="nav-pill-active flex items-center gap-3 px-4 py-2.5 rounded-2xl font-semibold transition-all">
+                    <i data-lucide="megaphone" class="w-4 h-4 shrink-0"></i>
+                    <span>Announcements</span>
+                </a>
+                <a href="event.html" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white transition-all">
+                    <i data-lucide="calendar-days" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>Events</span>
+                </a>
+                <a href="initiatives.html" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white transition-all">
+                    <i data-lucide="compass" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>Initiatives</span>
+                </a>
+                <a href="report.html" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white transition-all">
+                    <i data-lucide="file-bar-chart" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="team.html" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white transition-all">
+                    <i data-lucide="users" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>Ex-Com</span>
+                </a>
+                <a href="about.html" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white transition-all">
+                    <i data-lucide="info" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>About Story</span>
+                </a>
+                <a href="contact.html" class="flex items-center gap-3 px-4 py-2.5 rounded-2xl font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white transition-all">
+                    <i data-lucide="mail" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>Contact</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Bottom Motto Card -->
+        <a href="login.html" class="mt-4 p-4 rounded-2xl border border-indigo-400/20 bg-gradient-to-b from-indigo-950/55 to-[#090e1d] text-center group hover:border-blue-400/40 transition-all shadow-lg block">
+            <div class="w-9 h-9 mx-auto mb-2 rounded-xl bg-blue-500/15 border border-blue-400/30 flex items-center justify-center text-sky-400 group-hover:scale-110 transition-transform shadow-[0_0_18px_rgba(56,189,248,0.3)]">
+                <i data-lucide="rocket" class="w-4 h-4"></i>
+            </div>
+            <p class="text-[11px] font-semibold text-white tracking-wide">Dream. Innovate. Impact.</p>
+            <div class="w-8 h-1 rounded-full bg-indigo-500/40 mx-auto mt-2.5"></div>
+        </a>
+    </aside>
+
+    <!-- =========================================================
+         MOBILE SLIDE-OVER NAVIGATION MENU (All Original Links)
+    ========================================================= -->
+    <div id="mobile-menu" class="mobile-drawer fixed inset-0 bg-[#070b18]/96 backdrop-blur-2xl z-[200] overflow-y-auto flex flex-col p-6">
+        <div class="flex justify-between items-center pb-5 border-b border-white/10">
+            <span class="text-lg font-display font-extrabold text-white tracking-tight">IEDC OS <span class="text-indigo-400">1.0</span></span>
+            <button id="close-mobile-menu" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <nav class="flex flex-col gap-2 py-6">
+            <a href="index.html" class="px-4 py-3 rounded-2xl text-sm font-semibold text-slate-300 hover:bg-white/5 flex items-center gap-3"><i data-lucide="home" class="w-4 h-4 text-sky-400"></i> Home</a>
+            <a href="announcement.html" class="nav-pill-active px-4 py-3 rounded-2xl text-sm font-bold flex items-center gap-3"><i data-lucide="megaphone" class="w-4 h-4"></i> Announcements</a>
+            <a href="event.html" class="px-4 py-3 rounded-2xl text-sm font-semibold text-slate-300 hover:bg-white/5 flex items-center gap-3"><i data-lucide="calendar-days" class="w-4 h-4 text-amber-400"></i> Events</a>
+            <a href="initiatives.html" class="px-4 py-3 rounded-2xl text-sm font-semibold text-slate-300 hover:bg-white/5 flex items-center gap-3"><i data-lucide="rocket" class="w-4 h-4 text-violet-400"></i> Initiatives</a>
+            <a href="report.html" class="px-4 py-3 rounded-2xl text-sm font-semibold text-slate-300 hover:bg-white/5 flex items-center gap-3"><i data-lucide="file-bar-chart" class="w-4 h-4 text-indigo-400"></i> Reports</a>
+            <a href="team.html" class="px-4 py-3 rounded-2xl text-sm font-semibold text-slate-300 hover:bg-white/5 flex items-center gap-3"><i data-lucide="users" class="w-4 h-4 text-emerald-400"></i> Ex-Com</a>
+            <a href="contact.html" class="px-4 py-3 rounded-2xl text-sm font-semibold text-slate-300 hover:bg-white/5 flex items-center gap-3"><i data-lucide="mail" class="w-4 h-4 text-pink-400"></i> Contact</a>
+        </nav>
+        <div class="mt-auto space-y-3 pt-4 border-t border-white/10">
+            <button onclick="toggleTheme(); toggleMobileMenu();" class="w-full py-3 rounded-2xl bg-white/10 text-white text-xs font-bold flex items-center justify-center gap-2">
+                <i data-lucide="sun-moon" class="w-4 h-4"></i> Switch Light / Dark Mode
+            </button>
+            <a href="login.html" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-violet-600 text-white text-xs font-bold uppercase tracking-wider text-center block shadow-lg">
+                <i class="fas fa-user-circle mr-1.5"></i> Portal Login
             </a>
         </div>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, collection, getDocs, orderBy, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <!-- =========================================================
+         MAIN CONTENT SHELL
+    ========================================================= -->
+    <div class="lg:ml-[232px] min-h-screen flex flex-col relative pb-24 lg:pb-10">
 
-        lucide.createIcons();
+        <!-- TOP BAR -->
+        <header id="navbar" class="relative z-20 px-4 sm:px-6 lg:px-8 pt-4 lg:pt-5 flex items-center justify-between gap-4 max-w-[1440px] w-full mx-auto">
 
-        // Mobile Menu Logic
-        const btn = document.getElementById('mobile-menu-button');
-        const menu = document.getElementById('mobile-menu');
-        const closeBtn = document.getElementById('close-mobile-menu');
+            <!-- Mobile Brand Header -->
+            <div class="flex lg:hidden items-center gap-2.5">
+                <a href="index.html" class="flex items-center gap-2">
+                    <img src="assets/images/logos/MSEM-removebg-preview.png" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" alt="MET'S IEDC" class="w-8 h-8 object-contain">
+                    <svg class="w-8 h-8 hidden" viewBox="0 0 40 40" fill="none">
+                        <circle cx="15" cy="9" r="3.6" fill="#F59E0B"/>
+                        <path d="M12 15C16 15 19.5 18 21 22.5C22.5 16 25.5 11.5 29 9.5C27 15.5 27 21 23 26.5C20 30.5 18.5 33.5 18.5 36.5C15.5 34 15.5 29 16 25C12.5 24 9.5 20.5 9.5 16.5C9.5 15.5 10.5 15 12 15Z" fill="currentColor" class="text-slate-900 dark:text-white"/>
+                    </svg>
+                    <div class="leading-none">
+                        <div class="text-[8px] font-bold tracking-[0.12em] text-slate-500 dark:text-slate-300 uppercase">MET'S</div>
+                        <div class="text-lg font-display font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">IEDC</div>
+                    </div>
+                </a>
+                <div class="h-7 w-px bg-slate-300 dark:bg-white/20 mx-0.5"></div>
+                <p class="text-[9px] leading-[1.2] font-medium text-slate-600 dark:text-slate-300">
+                    Official<br>Notice Board<br>IEDC OS 1.0
+                </p>
+            </div>
+
+            <!-- Desktop Breadcrumb -->
+            <div class="hidden lg:flex items-center gap-3">
+                <a href="index.html" class="px-3.5 py-2 rounded-full bg-white/80 dark:bg-[#111932]/85 border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-400 transition-colors flex items-center gap-2 backdrop-blur-xl">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Dashboard
+                </a>
+                <span class="text-slate-400 dark:text-slate-600 text-xs">/</span>
+                <span class="px-3.5 py-2 rounded-full bg-violet-500/15 border border-violet-400/25 text-xs font-bold text-violet-600 dark:text-violet-300 flex items-center gap-1.5">
+                    <i data-lucide="megaphone" class="w-3.5 h-3.5"></i> Notice Board • IEDC OS 1.0
+                </span>
+            </div>
+
+            <!-- Right Utility Controls -->
+            <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+                <!-- Light/Dark Pill Toggle -->
+                <button onclick="toggleTheme()" aria-label="Toggle Light and Dark Mode" class="hidden sm:flex items-center p-1 rounded-full bg-slate-200/80 dark:bg-[#162040]/90 border border-slate-300/60 dark:border-white/10 shadow-inner">
+                    <span id="pill-sun" class="w-7 h-7 rounded-full flex items-center justify-center transition-all text-white bg-gradient-to-br from-blue-500 to-indigo-500 shadow-[0_0_14px_rgba(99,102,241,0.75)]">
+                        <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <span id="pill-moon" class="w-7 h-7 rounded-full flex items-center justify-center transition-all text-slate-500 dark:text-slate-400">
+                        <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+                    </span>
+                </button>
+
+                <!-- Portal Login -->
+                <a href="login.html" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 dark:bg-white/[0.06] hover:bg-indigo-600 border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-800 dark:text-white hover:text-white transition-all">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Login</span>
+                </a>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-button" aria-label="Open Navigation" class="lg:hidden w-9 h-9 rounded-xl bg-white/80 dark:bg-white/[0.08] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white flex items-center justify-center">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- =========================================================
+             MAIN ANNOUNCEMENTS WORKSPACE
+        ========================================================= -->
+        <main class="px-4 sm:px-6 lg:px-8 pt-6 flex-grow flex flex-col gap-6 relative z-10 max-w-[1280px] w-full mx-auto">
+
+            <!-- HERO & SEARCH BANNER -->
+            <section class="os-card rounded-[2rem] md:rounded-[2.4rem] p-7 sm:p-10 md:p-14 text-center relative overflow-hidden">
+                <!-- Ambient Glows -->
+                <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[28rem] h-[16rem] bg-violet-600/20 blur-[100px] rounded-full pointer-events-none"></div>
+                <div class="absolute -bottom-24 -right-16 w-72 h-72 bg-blue-600/20 blur-[90px] rounded-full pointer-events-none"></div>
+
+                <div class="relative z-10 max-w-2xl mx-auto">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-violet-500/15 border border-violet-400/30 text-[10px] font-bold uppercase tracking-[0.18em] text-violet-600 dark:text-violet-300 mb-5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse shadow-[0_0_8px_#a855f7]"></span>
+                        <span>Notice Board</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl md:text-6xl font-display font-extrabold tracking-tight leading-[1.06] text-slate-900 dark:text-white mb-4">
+                        Official <span class="text-gradient">Announcements</span>
+                    </h1>
+
+                    <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed mb-7">
+                        Stay up to date with circulars, event deadlines, KSUM notices, and live updates from MET'S IEDC.
+                    </p>
+
+                    <!-- Search Input -->
+                    <div class="relative max-w-xl mx-auto">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" id="searchInput" placeholder="Search notices, circulars, updates..." class="w-full os-input rounded-full py-3.5 pl-12 pr-5 text-xs sm:text-sm">
+                    </div>
+                </div>
+            </section>
+
+            <!-- CATEGORY FILTER BAR + LIVE COUNT -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 px-1">
+                <div class="flex items-center gap-1.5 p-1.5 rounded-full os-card w-fit">
+                    <button class="tab-button active px-5 py-2 rounded-full text-[11px] uppercase tracking-widest font-bold" onclick="filterAnnouncements('all')">All</button>
+                    <button class="tab-button px-5 py-2 rounded-full text-[11px] uppercase tracking-widest font-bold" onclick="filterAnnouncements('news')">News</button>
+                    <button class="tab-button px-5 py-2 rounded-full text-[11px] uppercase tracking-widest font-bold" onclick="filterAnnouncements('activities')">Activities</button>
+                </div>
+
+                <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="notice-count-label">Syncing notices...</span>
+                </div>
+            </div>
+
+            <!-- ANNOUNCEMENTS FEED LIST -->
+            <section class="w-full">
+                <div id="announcements-list" class="space-y-4 sm:space-y-5">
+                    <div class="os-card rounded-[1.8rem] p-12 flex flex-col items-center justify-center">
+                        <div class="spinner"></div>
+                        <p class="text-xs text-slate-400 font-medium mt-2">Loading official notices...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FOOTER (All Original Links & Details Preserved) -->
+            <footer class="os-card rounded-[2rem] p-7 sm:p-8 mt-6">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-8 mb-8">
+                    <div class="md:col-span-5">
+                        <span class="text-lg font-display font-extrabold text-slate-900 dark:text-white tracking-wider mb-3 flex items-center gap-2 uppercase">
+                            <img src="assets/images/logos/MSEM-removebg-preview.png" onerror="this.style.display='none'" class="w-6 h-6 object-contain" alt="">
+                            MET'S IEDC.
+                        </span>
+                        <p class="text-slate-500 dark:text-slate-400 text-xs leading-relaxed max-w-sm">
+                            Fostering a culture of innovation and entrepreneurship among students at MET'S School of Engineering. Supported by Kerala Startup Mission.
+                        </p>
+                    </div>
+
+                    <div class="md:col-span-3">
+                        <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Navigation</h3>
+                        <ul class="space-y-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                            <li><a href="about.html" class="hover:text-indigo-400 transition-colors">About Story</a></li>
+                            <li><a href="event.html" class="hover:text-indigo-400 transition-colors">Latest Events</a></li>
+                            <li><a href="initiatives.html" class="hover:text-indigo-400 transition-colors">Our Initiatives</a></li>
+                            <li><a href="https://startupmission.kerala.gov.in/" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-400 transition-colors">Kerala Startup Mission</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="md:col-span-4">
+                        <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Connect</h3>
+                        <div class="space-y-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 mb-5">
+                            <p>MET'S School of Engineering,<br>Mala, Thrissur, Kerala</p>
+                            <p onclick="copyInfo('+91 7306226875')" class="hover:text-indigo-400 cursor-pointer transition-colors">+91 7306226875</p>
+                            <p onclick="copyInfo('metsenggiedc@gmail.com')" class="hover:text-indigo-400 cursor-pointer transition-colors">metsenggiedc@gmail.com</p>
+                        </div>
+                        <div class="flex space-x-2.5">
+                            <a href="#" aria-label="Instagram" class="w-8 h-8 rounded-full bg-slate-900/5 dark:bg-white/[0.07] border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-500 dark:text-slate-300 hover:text-pink-400 hover:border-pink-400/40 transition-all"><i class="fab fa-instagram text-sm"></i></a>
+                            <a href="https://x.com/MetsIedc" target="_blank" rel="noopener noreferrer" aria-label="X / Twitter" class="w-8 h-8 rounded-full bg-slate-900/5 dark:bg-white/[0.07] border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-500 dark:text-slate-300 hover:text-sky-400 hover:border-sky-400/40 transition-all"><i class="fab fa-twitter text-sm"></i></a>
+                            <a href="#" aria-label="LinkedIn" class="w-8 h-8 rounded-full bg-slate-900/5 dark:bg-white/[0.07] border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-500 dark:text-slate-300 hover:text-blue-400 hover:border-blue-400/40 transition-all"><i class="fab fa-linkedin-in text-sm"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-200/70 dark:border-white/10 pt-5 flex flex-col sm:flex-row justify-between items-center gap-3 text-[10px] font-bold tracking-widest uppercase text-slate-400">
+                    <p>© <span id="year">2026</span> MET'S IEDC. All rights reserved.</p>
+                    <div class="flex space-x-6">
+                        <a href="#" class="hover:text-indigo-400 transition-colors">Privacy</a>
+                        <a href="#" class="hover:text-indigo-400 transition-colors">Terms</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- =========================================================
+         MOBILE FIXED BOTTOM TAB NAVIGATION BAR
+    ========================================================= -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-4 pt-2 pb-3 bg-[#0a1024]/92 backdrop-blur-2xl border-t border-white/10 shadow-[0_-10px_30px_rgba(0,0,0,0.45)]">
+        <div class="grid grid-cols-4 items-center max-w-md mx-auto">
+            <a href="index.html" class="flex flex-col items-center gap-1 text-slate-400 hover:text-white transition-colors py-1">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Home</span>
+            </a>
+            <a href="announcement.html" class="flex flex-col items-center gap-1 text-white py-1">
+                <i data-lucide="megaphone" class="w-5 h-5 text-violet-400"></i>
+                <span class="text-[10px] font-bold text-violet-300">Notices</span>
+                <span class="w-8 h-[3px] rounded-full bg-gradient-to-r from-violet-500 to-sky-400 shadow-[0_0_10px_#a855f7] mt-0.5"></span>
+            </a>
+            <a href="event.html" class="flex flex-col items-center gap-1 text-slate-400 hover:text-white transition-colors py-1">
+                <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Events</span>
+            </a>
+            <a href="login.html" class="flex flex-col items-center gap-1 text-slate-400 hover:text-white transition-colors py-1">
+                <i data-lucide="user" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Profile</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- =========================================================
+         UI INTERACTIONS & THEME SCRIPTS
+    ========================================================= -->
+    <script>
+        let toastTimer = null;
+        window.showToast = function(message) {
+            const toast = document.getElementById('os-toast');
+            const msgEl = document.getElementById('os-toast-msg');
+            if (!toast || !msgEl) return;
+            msgEl.textContent = message;
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, 3200);
+        };
+
+        window.copyInfo = function(text) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(`Copied "${text}"`);
+            } catch (e) { showToast(text); }
+        };
+
+        window.toggleTheme = function() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            const sun = document.getElementById('pill-sun');
+            const moon = document.getElementById('pill-moon');
+            if (sun && moon) {
+                if (isDark) {
+                    sun.className = 'w-7 h-7 rounded-full flex items-center justify-center transition-all text-white bg-gradient-to-br from-blue-500 to-indigo-500 shadow-[0_0_14px_rgba(99,102,241,0.75)]';
+                    moon.className = 'w-7 h-7 rounded-full flex items-center justify-center transition-all text-slate-400';
+                } else {
+                    sun.className = 'w-7 h-7 rounded-full flex items-center justify-center transition-all text-slate-500';
+                    moon.className = 'w-7 h-7 rounded-full flex items-center justify-center transition-all text-white bg-gradient-to-br from-indigo-500 to-purple-600 shadow-md';
+                }
+            }
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', isDark ? '#070b18' : '#eef2fb');
+        };
 
         function toggleMobileMenu() {
-            if(menu.classList.contains('translate-x-full')) {
-                menu.classList.remove('translate-x-full');
-                menu.classList.add('translate-x-0');
-                document.body.style.overflow = 'hidden';
-            } else {
-                menu.classList.add('translate-x-full');
-                menu.classList.remove('translate-x-0');
-                document.body.style.overflow = '';
-            }
+            const menu = document.getElementById('mobile-menu');
+            if (!menu) return;
+            menu.classList.toggle('open');
+            document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
         }
-        
-        if(btn) btn.addEventListener('click', toggleMobileMenu);
-        if(closeBtn) closeBtn.addEventListener('click', toggleMobileMenu);
 
-        const menuLinks = menu.querySelectorAll('#mobile-menu a');
-        menuLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                if (!menu.classList.contains('translate-x-full')) {
-                    toggleMobileMenu();
-                }
-            });
-        });
+        document.addEventListener('DOMContentLoaded', () => {
+            const yearEl = document.getElementById('year');
+            if (yearEl) yearEl.textContent = new Date().getFullYear();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
 
-        // Navbar Scroll Effect
-        window.addEventListener('scroll', () => {
-            const nav = document.getElementById('navbar');
-            if (window.scrollY > 50) { 
-                nav.classList.add('scrolled-nav');
-                nav.classList.remove('py-4');
-            } else { 
-                nav.classList.remove('scrolled-nav');
-                nav.classList.add('py-4');
+            const btn = document.getElementById('mobile-menu-button');
+            const closeBtn = document.getElementById('close-mobile-menu');
+            const menu = document.getElementById('mobile-menu');
+
+            if (btn) btn.addEventListener('click', toggleMobileMenu);
+            if (closeBtn) closeBtn.addEventListener('click', toggleMobileMenu);
+            if (menu) {
+                menu.querySelectorAll('a').forEach(link => {
+                    link.addEventListener('click', () => {
+                        if (menu.classList.contains('open')) toggleMobileMenu();
+                    });
+                });
             }
         });
+    </script>
 
-        // --- FIREBASE CONFIG ---
+    <!-- =========================================================
+         FIREBASE LIVE ANNOUNCEMENTS LOGIC (100% Preserved + Enhanced)
+    ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+
         const firebaseConfig = {
             apiKey: "AIzaSyAIn9hB7Hx4Nwwk5Ar9bE3tFuo40VkBcc8",
             authDomain: "metsiedc-3010e.firebaseapp.com",
@@ -363,120 +623,174 @@
 
         const announcementsList = document.getElementById('announcements-list');
         const searchInput = document.getElementById('searchInput');
+        const countLabel = document.getElementById('notice-count-label');
 
-        // Fetch Data from Firestore
-        async function fetchAnnouncements() {
-            try {
-                const q = query(collection(db, "announcements"), orderBy("timestamp", "desc"));
-                const querySnapshot = await getDocs(q);
-                
-                allAnnouncements = [];
-                querySnapshot.forEach((doc) => {
-                    allAnnouncements.push({ id: doc.id, ...doc.data() });
-                });
+        const escapeHTML = (str) => (str || '').toString().replace(/[&<>'"]/g, t => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+        }[t] || t));
 
-                renderAnnouncements();
+        function getCategoryStyle(category) {
+            const cat = (category || 'update').toLowerCase();
+            if (cat === 'news') return 'bg-sky-500/15 border-sky-400/30 text-sky-400';
+            if (cat === 'activities') return 'bg-emerald-500/15 border-emerald-400/30 text-emerald-400';
+            return 'bg-violet-500/15 border-violet-400/30 text-violet-300';
+        }
 
-            } catch (error) {
-                console.error("Error fetching announcements:", error);
-                announcementsList.innerHTML = `
-                    <div class="glass-panel p-10 text-center">
-                        <p class="text-white/50 text-sm tracking-widest uppercase font-bold">Failed to load announcements.</p>
-                    </div>`;
+        function parseNoticeDate(ann) {
+            let dateDay = "NEW";
+            let dateMonth = "NOTICE";
+            let dateYear = ann.year || new Date().getFullYear();
+
+            if (ann.date && ann.date.includes(" ")) {
+                const parts = ann.date.trim().split(/\s+/);
+                dateMonth = parts[0];
+                dateDay = parts[1];
+            } else if (ann.date) {
+                dateDay = ann.date;
+                dateMonth = "";
+            } else if (ann.timestamp) {
+                const dt = new Date(ann.timestamp);
+                if (!isNaN(dt.getTime())) {
+                    dateDay = String(dt.getDate()).padStart(2, '0');
+                    dateMonth = dt.toLocaleString('en-US', { month: 'short' });
+                    dateYear = dt.getFullYear();
+                }
             }
+            return { dateDay, dateMonth, dateYear };
         }
 
         // Render Function
         function renderAnnouncements() {
-            const searchQuery = searchInput.value.toLowerCase();
+            const searchQuery = (searchInput?.value || '').trim().toLowerCase();
             const filtered = allAnnouncements.filter(ann => {
-                const matchesCategory = currentFilter === 'all' || ann.category === currentFilter;
-                const matchesSearch = (ann.title || "").toLowerCase().includes(searchQuery) ||
-                                      (ann.description || "").toLowerCase().includes(searchQuery);
+                const cat = (ann.category || '').toLowerCase();
+                const matchesCategory = currentFilter === 'all' || cat === currentFilter;
+                const bodyText = ann.description || ann.content || "";
+                const matchesSearch =
+                    (ann.title || "").toLowerCase().includes(searchQuery) ||
+                    bodyText.toLowerCase().includes(searchQuery) ||
+                    cat.includes(searchQuery);
                 return matchesCategory && matchesSearch;
             });
+
+            if (countLabel) {
+                countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'Notice' : 'Notices'} Found`;
+            }
 
             announcementsList.innerHTML = '';
 
             if (filtered.length === 0) {
                 announcementsList.innerHTML = `
-                    <div class="glass-panel p-16 text-center flex flex-col items-center">
-                        <i data-lucide="inbox" class="w-10 h-10 text-white/20 mb-4"></i>
-                        <p class="text-white/40 text-xs tracking-widest uppercase font-bold">No announcements found.</p>
+                    <div class="os-card rounded-[1.8rem] p-14 text-center flex flex-col items-center">
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center text-indigo-400 mb-4">
+                            <i data-lucide="inbox" class="w-7 h-7"></i>
+                        </div>
+                        <p class="text-slate-700 dark:text-slate-200 text-sm font-bold mb-1">No announcements found</p>
+                        <p class="text-slate-500 dark:text-slate-400 text-xs">Try adjusting your search or category filter.</p>
                     </div>
                 `;
-                lucide.createIcons();
+                if (typeof lucide !== 'undefined') lucide.createIcons();
                 return;
             }
 
-            filtered.forEach(ann => {
+            filtered.forEach((ann, index) => {
+                const { dateDay, dateMonth, dateYear } = parseNoticeDate(ann);
+                const bodyText = ann.description || ann.content || '';
+                const categoryLabel = ann.category || 'Update';
                 const downloadLinkHtml = ann.fileUrl ? `
-                    <a href="${ann.fileUrl}" target="_blank" class="inline-flex items-center gap-3 text-[10px] uppercase tracking-widest font-bold text-white/70 hover:text-white transition-colors mt-6 bg-white/5 px-6 py-3 rounded border border-white/10 hover:bg-white/10 hover:border-white/30 w-fit">
-                        View / Download <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                    <a href="${escapeHTML(ann.fileUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-[11px] uppercase tracking-wider font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:brightness-110 transition-all mt-5 px-5 py-2.5 rounded-full shadow-lg shadow-indigo-600/25 w-fit">
+                        View / Download <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
                     </a>
                 ` : '';
 
-                let dateDay = "Today";
-                let dateMonth = "";
-                let dateYear = ann.year || new Date().getFullYear();
-
-                if (ann.date && ann.date.includes(" ")) {
-                    const parts = ann.date.split(" ");
-                    dateMonth = parts[0];
-                    dateDay = parts[1];
-                } else if (ann.date) {
-                    dateDay = ann.date;
-                }
-
                 const itemHtml = `
-                    <div class="glass-panel p-8 md:p-10 glass-hover flex flex-col md:flex-row gap-8 items-start group">
-                        <div class="flex-shrink-0 w-full md:w-auto flex md:flex-col items-center justify-center md:justify-start gap-1 bg-[#0a0c0f] border border-white/10 rounded-xl p-5 min-w-[120px] group-hover:border-white/30 transition-colors">
-                            <span class="text-3xl font-display font-bold text-white">${dateDay}</span>
-                            <span class="text-[10px] uppercase tracking-[0.2em] text-white/50 font-bold">${dateMonth}</span>
-                            <span class="text-[10px] text-white/30 hidden md:block mt-1">${dateYear}</span>
-                        </div>
-                        
-                        <div class="flex-grow flex flex-col">
-                            <div class="flex items-center gap-3 mb-4">
-                                <span class="px-3 py-1 rounded text-[9px] uppercase font-bold tracking-[0.2em] border border-white/20 text-white/70 group-hover:text-white transition-colors">
-                                    ${ann.category || 'Update'}
-                                </span>
+                    <article class="os-card notice-card rounded-[1.75rem] p-5 sm:p-7 flex flex-col sm:flex-row gap-5 sm:gap-7 items-start group">
+                        <!-- Date Tile -->
+                        <div class="flex-shrink-0 w-full sm:w-[112px] flex sm:flex-col items-center justify-between sm:justify-center gap-2 rounded-2xl p-4 border border-indigo-400/20 bg-gradient-to-br from-indigo-500/15 via-violet-500/10 to-transparent group-hover:border-violet-400/40 transition-colors">
+                            <span class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white leading-none">${escapeHTML(dateDay)}</span>
+                            <div class="flex sm:flex-col items-center gap-1.5 sm:gap-0.5">
+                                <span class="text-[10px] uppercase tracking-[0.2em] text-indigo-500 dark:text-indigo-300 font-bold">${escapeHTML(dateMonth)}</span>
+                                <span class="text-[10px] text-slate-400 font-mono">${escapeHTML(dateYear)}</span>
                             </div>
-                            <h3 class="text-2xl font-display font-bold text-white mb-3 tracking-tight">${ann.title}</h3>
-                            <p class="text-white/50 text-sm leading-relaxed font-light tracking-wide">${ann.description}</p>
+                        </div>
+
+                        <!-- Notice Body -->
+                        <div class="flex-grow flex flex-col min-w-0">
+                            <div class="flex flex-wrap items-center gap-2 mb-3">
+                                <span class="px-3 py-1 rounded-full text-[10px] uppercase font-bold tracking-wider border ${getCategoryStyle(categoryLabel)}">
+                                    ${escapeHTML(categoryLabel)}
+                                </span>
+                                ${index === 0 && currentFilter === 'all' && !searchQuery ? '<span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 text-[9px] font-bold uppercase tracking-wider text-white">Latest</span>' : ''}
+                            </div>
+                            <h3 data-announcement-title class="announcement-title text-lg sm:text-xl font-display font-extrabold text-slate-900 dark:text-white mb-2 tracking-tight leading-snug group-hover:text-indigo-500 dark:group-hover:text-indigo-300 transition-colors">
+                                ${escapeHTML(ann.title || 'Untitled Notice')}
+                            </h3>
+                            <p class="text-slate-600 dark:text-slate-300/85 text-xs sm:text-sm leading-relaxed whitespace-pre-line">
+                                ${escapeHTML(bodyText)}
+                            </p>
                             ${downloadLinkHtml}
                         </div>
-                    </div>
+                    </article>
                 `;
                 announcementsList.innerHTML += itemHtml;
             });
-            lucide.createIcons();
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
-        // Filter Logic
+        // Real-time Firestore Subscription (falls back cleanly if orderBy index missing)
+        function subscribeAnnouncements() {
+            try {
+                const q = query(collection(db, "announcements"), orderBy("timestamp", "desc"));
+                onSnapshot(q, (querySnapshot) => {
+                    allAnnouncements = [];
+                    querySnapshot.forEach((docSnap) => {
+                        allAnnouncements.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    renderAnnouncements();
+                }, () => {
+                    // Fallback without orderBy in case some documents lack timestamp
+                    onSnapshot(collection(db, "announcements"), (snap) => {
+                        allAnnouncements = [];
+                        snap.forEach((docSnap) => allAnnouncements.push({ id: docSnap.id, ...docSnap.data() }));
+                        allAnnouncements.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                        renderAnnouncements();
+                    }, (error) => {
+                        console.error("Error fetching announcements:", error);
+                        if (countLabel) countLabel.textContent = 'Connection error';
+                        announcementsList.innerHTML = `
+                            <div class="os-card rounded-[1.8rem] p-10 text-center">
+                                <p class="text-rose-400 text-xs tracking-widest uppercase font-bold">Failed to load announcements. Please check your connection.</p>
+                            </div>`;
+                    });
+                });
+            } catch (error) {
+                console.error("Firestore init error:", error);
+            }
+        }
+
+        // Category Filter Logic (Preserved Global Function)
         window.filterAnnouncements = function(category) {
             currentFilter = category;
             document.querySelectorAll('.tab-button').forEach(btn => {
                 if (btn.textContent.toLowerCase().trim() === category.toLowerCase().trim()) {
                     btn.classList.add('active');
-                    btn.classList.remove('border-transparent');
                 } else {
                     btn.classList.remove('active');
-                    btn.classList.add('border-transparent');
                 }
             });
-            searchInput.value = '';
+            if (searchInput) searchInput.value = '';
             renderAnnouncements();
-        }
+        };
 
-        searchInput.addEventListener('input', renderAnnouncements);
+        if (searchInput) searchInput.addEventListener('input', renderAnnouncements);
 
-        // Load data on start and set year
-        fetchAnnouncements();
-        document.getElementById('year').textContent = new Date().getFullYear();
-
+        subscribeAnnouncements();
     </script>
 
+    <!-- =========================================================
+         PWA SERVICE WORKER UPDATES (Preserved 100%)
+    ========================================================= -->
     <script>
         let newWorker;
         const updateBanner = document.getElementById('pwa-update-banner');
@@ -485,8 +799,6 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').then(registration => {
-                    console.log('ServiceWorker registered');
-
                     registration.addEventListener('updatefound', () => {
                         newWorker = registration.installing;
                         newWorker.addEventListener('statechange', () => {
@@ -496,7 +808,7 @@
                             }
                         });
                     });
-                });
+                }).catch(() => {});
 
                 let refreshing;
                 navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -509,10 +821,8 @@
 
         if (refreshBtn) {
             refreshBtn.addEventListener('click', () => {
-                if (newWorker) {
-                    newWorker.postMessage({ action: 'skipWaiting' });
-                }
-                updateBanner.classList.add('hidden'); 
+                if (newWorker) newWorker.postMessage({ action: 'skipWaiting' });
+                updateBanner.classList.add('hidden');
             });
         }
     </script>
