@@ -1,79 +1,521 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Offline | MET'S IEDC</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Montserrat:wght@300;400;700;900&display=swap" rel="stylesheet">
-    
+    <title>Offline | MET'S IEDC • IEDC OS 1.0</title>
+
+    <!-- Early Theme Sync (Works 100% Offline via localStorage) -->
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { 
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Montserrat', 'sans-serif']
+        (function () {
+            try {
+                const saved = localStorage.getItem('iedc-theme');
+                if (saved === 'light') document.documentElement.classList.remove('dark');
+                else document.documentElement.classList.add('dark');
+            } catch (e) {}
+        })();
+    </script>
+
+    <!-- Tailwind CDN (With full self-contained CSS fallbacks below for true offline reliability) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#060916">
+    <link rel="apple-touch-icon" href="assets/images/logos/MSEM-removebg-preview.png">
+    <link rel="icon" type="image/png" href="assets/images/logos/MSEM-removebg-preview.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                            display: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif']
+                        }
                     }
                 }
-            }
+            };
         }
     </script>
+
     <style>
-        body { background-color: #0f1115; color: #e2e8f0; }
-        
-        /* Subtle radar pulse animation for the offline icon */
-        .radar-pulse {
+        /* =========================================================
+           IEDC OS 1.0 — SELF-CONTAINED OFFLINE DESIGN TOKENS
+           (Ensures premium UI even when external CDNs are unreachable)
+        ========================================================= */
+        :root {
+            --bg-canvas: #eef2fb;
+            --bg-card: rgba(255, 255, 255, 0.88);
+            --bg-card-inner: rgba(241, 245, 249, 0.9);
+            --border-subtle: rgba(15, 23, 42, 0.1);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --shadow-card: 0 24px 60px -16px rgba(79, 70, 229, 0.18), 0 8px 20px rgba(15, 23, 42, 0.06);
+        }
+
+        html.dark {
+            --bg-canvas: #050816;
+            --bg-card: rgba(15, 21, 46, 0.78);
+            --bg-card-inner: rgba(10, 15, 36, 0.72);
+            --border-subtle: rgba(129, 140, 248, 0.22);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --shadow-card: 0 28px 70px -16px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Cosmic Ambient Backdrop */
+        .os-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 78% 14%, rgba(124, 58, 237, 0.28) 0%, transparent 45%),
+                radial-gradient(circle at 20% 82%, rgba(37, 99, 235, 0.26) 0%, transparent 46%),
+                radial-gradient(circle at 50% 45%, rgba(99, 102, 241, 0.14) 0%, transparent 55%),
+                linear-gradient(180deg, #070b1d 0%, #040712 100%);
+        }
+
+        html:not(.dark) .os-backdrop {
+            background:
+                radial-gradient(circle at 78% 14%, rgba(196, 181, 253, 0.48) 0%, transparent 46%),
+                radial-gradient(circle at 20% 82%, rgba(147, 197, 253, 0.45) 0%, transparent 48%),
+                linear-gradient(180deg, #f3f6fd 0%, #e7edf9 100%);
+        }
+
+        /* Pure CSS Dot Grid (Zero external dependencies) */
+        .os-dot-grid {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+        html:not(.dark) .os-dot-grid {
+            background-image: radial-gradient(rgba(79, 70, 229, 0.12) 1px, transparent 1px);
+        }
+
+        /* Frosted OS Card */
+        .os-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-card);
+            border-radius: 2rem;
             position: relative;
         }
-        .radar-pulse::before, .radar-pulse::after {
+
+        /* Gradient CTA */
+        .btn-primary {
+            background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 55%, #2563eb 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 9999px;
+            box-shadow: 0 12px 28px -8px rgba(99, 102, 241, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.32);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            cursor: pointer;
+        }
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1.5px);
+            box-shadow: 0 16px 34px -8px rgba(124, 58, 237, 0.8);
+        }
+        .btn-primary:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        /* Secondary Glass Button */
+        .btn-glass {
+            background: var(--bg-card-inner);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9999px;
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+            cursor: pointer;
+        }
+        .btn-glass:hover {
+            border-color: rgba(139, 92, 246, 0.5);
+            transform: translateY(-1px);
+        }
+
+        /* Upgraded Violet-Blue Radar Pulse Animation */
+        .radar-wrap {
+            position: relative;
+            width: 88px;
+            height: 88px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.22), rgba(37, 99, 235, 0.22));
+            border: 1px solid rgba(167, 139, 250, 0.4);
+            box-shadow: 0 0 32px rgba(124, 58, 237, 0.35);
+        }
+        .radar-wrap.online-state {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(59, 130, 246, 0.22));
+            border-color: rgba(52, 211, 153, 0.55);
+            box-shadow: 0 0 32px rgba(16, 185, 129, 0.4);
+        }
+        .radar-wrap::before,
+        .radar-wrap::after {
             content: '';
             position: absolute;
-            top: 50%; left: 50%;
+            top: 50%;
+            left: 50%;
             transform: translate(-50%, -50%);
-            width: 100%; height: 100%;
-            background-color: rgba(255, 255, 255, 0.1);
-            border-radius: 50%;
+            width: 88px;
+            height: 88px;
+            border-radius: 9999px;
+            border: 1.5px solid rgba(139, 92, 246, 0.45);
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.16) 0%, transparent 70%);
             z-index: -1;
-            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            animation: os-radar 2.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
         }
-        .radar-pulse::after {
-            animation-delay: 1s;
+        .radar-wrap.online-state::before,
+        .radar-wrap.online-state::after {
+            border-color: rgba(52, 211, 153, 0.5);
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, transparent 70%);
         }
-        
-        @keyframes pulse-ring {
-            0% { width: 60px; height: 60px; opacity: 1; }
-            100% { width: 200px; height: 200px; opacity: 0; }
+        .radar-wrap::after {
+            animation-delay: 1.2s;
+        }
+
+        @keyframes os-radar {
+            0%   { width: 84px; height: 84px; opacity: 0.9; }
+            100% { width: 220px; height: 220px; opacity: 0; }
+        }
+
+        @keyframes spin {
+            0%   { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .spin-anim { animation: spin 0.9s linear infinite; }
+
+        /* Minimal Layout Fallback Rules (if Tailwind CDN is completely uncached offline) */
+        .fallback-shell {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .fallback-center {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem 1rem;
         }
     </style>
 </head>
-<body class="font-sans antialiased h-screen flex flex-col items-center justify-center relative overflow-hidden selection:bg-white selection:text-black">
-    
-    <div class="absolute inset-0 bg-gradient-to-b from-[#181b21] to-[#0f1115] z-0"></div>
 
-    <div class="relative z-10 text-center px-6 max-w-lg mx-auto flex flex-col items-center">
-        <div class="w-20 h-20 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mb-10 radar-pulse">
-            <i class="fas fa-wifi text-2xl text-white/40 relative">
-                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-[2px] bg-white rotate-45"></div>
-            </i>
+<body class="antialiased selection:bg-indigo-600 selection:text-white fallback-shell">
+
+    <!-- Deep Ambient Backdrop & Dot Grid -->
+    <div class="os-backdrop"></div>
+    <div class="os-dot-grid"></div>
+
+    <!-- Flowing Bottom Violet Wave Accent -->
+    <svg class="fixed bottom-0 inset-x-0 w-full h-[210px] pointer-events-none -z-10 opacity-70" viewBox="0 0 1440 210" preserveAspectRatio="none" fill="none">
+        <defs>
+            <linearGradient id="offlineWave" x1="0" y1="210" x2="1440" y2="20" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2563eb" stop-opacity="0.16"/>
+                <stop offset="0.5" stop-color="#7c3aed" stop-opacity="0.32"/>
+                <stop offset="1" stop-color="#a855f7" stop-opacity="0.14"/>
+            </linearGradient>
+        </defs>
+        <path d="M0 155 C280 85, 560 195, 880 118 C1140 55, 1300 92, 1440 42 L1440 210 L0 210 Z" fill="url(#offlineWave)"/>
+        <path d="M0 145 C290 75, 570 185, 890 108 C1150 45, 1310 82, 1440 32" stroke="rgba(167, 139, 250, 0.45)" stroke-width="1.8"/>
+    </svg>
+
+    <!-- Custom OS Toast (Zero native alert/confirm) -->
+    <div id="os-toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[10000] pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
+        <div class="os-card px-4 py-2.5 rounded-full flex items-center gap-2.5 shadow-2xl border border-indigo-400/40">
+            <span id="os-toast-dot" class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+            <span id="os-toast-msg" class="text-xs font-semibold text-slate-900 dark:text-white pr-1">Checking connection...</span>
         </div>
-
-        <h1 class="text-4xl md:text-5xl font-display font-black text-white mb-4 tracking-tight uppercase">Connection Lost</h1>
-        
-        <p class="text-white/50 font-light mb-12 text-sm leading-relaxed">
-            It looks like you have gone off the grid. The MET'S IEDC Innovation Hub requires an active connection to synthesize new data.
-        </p>
-
-        <button onclick="window.location.reload()" class="px-8 py-4 bg-white text-black hover:bg-gray-200 rounded text-xs tracking-[0.2em] uppercase font-bold transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-white/20 flex items-center gap-3">
-            <i class="fas fa-sync-alt"></i> Reconnect
-        </button>
-
-        <a href="index.html" class="mt-8 text-[10px] uppercase tracking-[0.2em] text-white/40 hover:text-white transition-colors">
-            Return to Cached Home
-        </a>
     </div>
 
+    <!-- =========================================================
+         TOP MINIMAL OS HEADER
+    ========================================================= -->
+    <header class="relative z-20 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 flex items-center justify-between gap-4">
+        <a href="index.html" class="flex items-center gap-2.5 no-underline">
+            <div class="w-9 h-9 rounded-xl bg-white/85 dark:bg-white/[0.08] border border-slate-200 dark:border-white/15 flex items-center justify-center shadow-sm overflow-hidden">
+                <img src="assets/images/logos/MSEM-removebg-preview.png" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" alt="MET'S IEDC" class="w-7 h-7 object-contain">
+                <svg class="w-6 h-6 hidden text-indigo-500 dark:text-white" viewBox="0 0 40 40" fill="none">
+                    <circle cx="15" cy="9" r="3.6" fill="#F59E0B"/>
+                    <path d="M12 15C16 15 19.5 18 21 22.5C22.5 16 25.5 11.5 29 9.5C27 15.5 27 21 23 26.5C20 30.5 18.5 33.5 18.5 36.5C15.5 34 15.5 29 16 25C12.5 24 9.5 20.5 9.5 16.5C9.5 15.5 10.5 15 12 15Z" fill="currentColor"/>
+                </svg>
+            </div>
+            <div class="leading-none">
+                <span class="block text-[9px] font-bold tracking-[0.16em] text-slate-500 dark:text-slate-400 uppercase">MET'S IEDC</span>
+                <span class="block text-sm font-display font-extrabold text-slate-900 dark:text-white mt-0.5">IEDC OS <span class="text-indigo-500 dark:text-indigo-400">1.0</span></span>
+            </div>
+        </a>
+
+        <button onclick="toggleTheme()" aria-label="Toggle Light and Dark Mode" class="w-9 h-9 rounded-full bg-white/85 dark:bg-[#101832]/85 border border-slate-200 dark:border-indigo-400/25 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-indigo-400/60 transition-all shadow-sm">
+            <!-- Inline SVG Sun/Moon (Guaranteed visible offline) -->
+            <svg id="icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <svg id="icon-sun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+    </header>
+
+    <!-- =========================================================
+         CENTER OFFLINE STATUS CARD
+    ========================================================= -->
+    <main class="fallback-center relative z-10">
+        <div class="w-full max-w-lg mx-auto space-y-5">
+
+            <section class="os-card p-7 sm:p-10 text-center overflow-hidden">
+                <!-- Live Network Status Pill -->
+                <div class="flex justify-center mb-7">
+                    <span id="statusPill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold uppercase tracking-widest">
+                        <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span id="statusText">Offline Mode</span>
+                    </span>
+                </div>
+
+                <!-- Radar Pulse Wi-Fi Off / Online Emblem (Inline SVG) -->
+                <div class="flex justify-center mb-8">
+                    <div id="radarBadge" class="radar-wrap">
+                        <!-- Wi-Fi Off Icon -->
+                        <svg id="wifiOffSvg" class="w-9 h-9 text-violet-500 dark:text-violet-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 20h.01"/>
+                            <path d="M8.5 16.429a5 5 0 0 1 7 0"/>
+                            <path d="M5 12.859a10 10 0 0 1 5.17-2.69"/>
+                            <path d="M19 12.859a10 10 0 0 0-2.007-1.523"/>
+                            <path d="M2 8.82a15 15 0 0 1 4.177-2.643"/>
+                            <path d="M22 8.82a15 15 0 0 0-11.288-3.764"/>
+                            <path d="m2 2 20 20"/>
+                        </svg>
+                        <!-- Wi-Fi Online Icon (Shown when signal returns) -->
+                        <svg id="wifiOnSvg" class="w-9 h-9 text-emerald-500 dark:text-emerald-300 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 20h.01"/>
+                            <path d="M2 8.82a15 15 0 0 1 20 0"/>
+                            <path d="M5 12.859a10 10 0 0 1 14 0"/>
+                            <path d="M8.5 16.429a5 5 0 0 1 7 0"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Heading & Description -->
+                <h1 id="offlineTitle" class="text-3xl sm:text-4xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+                    Connection <span class="bg-gradient-to-r from-violet-500 via-indigo-400 to-sky-400 bg-clip-text text-transparent">Lost</span>
+                </h1>
+
+                <p id="offlineDesc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-3 max-w-md mx-auto">
+                    It looks like you have gone off the grid. MET'S IEDC OS 1.0 needs an active internet connection to sync live updates, points, and announcements.
+                </p>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
+                    <button id="reconnectBtn" onclick="attemptReconnect()" class="w-full sm:w-auto btn-primary px-7 py-3.5 text-xs font-bold uppercase tracking-widest inline-flex items-center justify-center gap-2.5">
+                        <svg id="reconnectIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                        <span id="reconnectText">Try Reconnecting</span>
+                    </button>
+
+                    <a href="index.html" class="w-full sm:w-auto btn-glass px-6 py-3.5 text-xs font-bold uppercase tracking-widest inline-flex items-center justify-center gap-2 no-underline">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        Cached Home
+                    </a>
+                </div>
+
+                <!-- Helpful Troubleshooting Tips -->
+                <div class="mt-7 pt-5 border-t border-slate-200/70 dark:border-white/10 grid grid-cols-3 gap-2 text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+                    <div class="p-2.5 rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.03]">Check Wi-Fi / Data</div>
+                    <div class="p-2.5 rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.03]">Disable Airplane</div>
+                    <div class="p-2.5 rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.03]">Auto-Sync Ready</div>
+                </div>
+            </section>
+
+            <!-- OFFLINE SAVED EVENT PASSES CARD (Reads localStorage `iedc_bookings` from event.html) -->
+            <section id="cachedTicketsCard" class="hidden os-card p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200/70 dark:border-white/10">
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+                        </span>
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">Offline Saved Passes</h2>
+                            <p class="text-[10px] text-slate-500 dark:text-slate-400">Available on this device without internet</p>
+                        </div>
+                    </div>
+                    <span id="cachedTicketsCount" class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-[10px] font-extrabold">0</span>
+                </div>
+                <div id="cachedTicketsList" class="space-y-2.5 max-h-48 overflow-y-auto pr-1"></div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- =========================================================
+         MINIMAL FOOTER
+    ========================================================= -->
+    <footer class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pb-5 pt-2 text-center text-[11px] text-slate-500 dark:text-slate-400">
+        MET'S School of Engineering, Mala &nbsp;•&nbsp; <span class="font-semibold">IEDC OS 1.0 PWA</span>
+    </footer>
+
+    <!-- =========================================================
+         OFFLINE DETECTION, AUTO-RECONNECT & CACHED TICKETS SCRIPT
+    ========================================================= -->
+    <script>
+        const esc = (s) => (s || '').toString().replace(/[&<>'"]/g, t => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[t] || t));
+
+        let toastTimer = null;
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('os-toast');
+            const msgEl = document.getElementById('os-toast-msg');
+            const dot = document.getElementById('os-toast-dot');
+            if (!toast || !msgEl) return;
+            msgEl.textContent = msg;
+            if (dot) dot.className = isError ? 'w-2.5 h-2.5 rounded-full bg-rose-500' : 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, 3000);
+        }
+
+        // Theme Sync
+        function syncThemeUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', isDark ? '#060916' : '#eef2fb');
+            document.getElementById('icon-moon')?.classList.toggle('hidden', !isDark);
+            document.getElementById('icon-sun')?.classList.toggle('hidden', isDark);
+        }
+
+        window.toggleTheme = function() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('iedc-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+            syncThemeUI();
+        };
+
+        // Update UI dynamically when network comes back online
+        function updateNetworkUI(isOnline) {
+            const pill = document.getElementById('statusPill');
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            const radar = document.getElementById('radarBadge');
+            const wifiOff = document.getElementById('wifiOffSvg');
+            const wifiOn = document.getElementById('wifiOnSvg');
+            const title = document.getElementById('offlineTitle');
+            const desc = document.getElementById('offlineDesc');
+            const btnText = document.getElementById('reconnectText');
+
+            if (isOnline) {
+                pill.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold uppercase tracking-widest';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                text.textContent = 'Connection Restored';
+                radar.classList.add('online-state');
+                wifiOff.classList.add('hidden');
+                wifiOn.classList.remove('hidden');
+                title.innerHTML = 'Back <span class="bg-gradient-to-r from-emerald-400 to-sky-400 bg-clip-text text-transparent">Online!</span>';
+                desc.textContent = 'Your internet connection has been restored. Tap below to reload MET\'S IEDC OS 1.0 with live data.';
+                btnText.textContent = 'Reload Now';
+            } else {
+                pill.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold uppercase tracking-widest';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                text.textContent = 'Offline Mode';
+                radar.classList.remove('online-state');
+                wifiOff.classList.remove('hidden');
+                wifiOn.classList.add('hidden');
+                title.innerHTML = 'Connection <span class="bg-gradient-to-r from-violet-500 via-indigo-400 to-sky-400 bg-clip-text text-transparent">Lost</span>';
+                desc.textContent = "It looks like you have gone off the grid. MET'S IEDC OS 1.0 needs an active internet connection to sync live updates, points, and announcements.";
+                btnText.textContent = 'Try Reconnecting';
+            }
+        }
+
+        window.attemptReconnect = function() {
+            const btn = document.getElementById('reconnectBtn');
+            const icon = document.getElementById('reconnectIcon');
+            const text = document.getElementById('reconnectText');
+            if (btn) btn.disabled = true;
+            if (icon) icon.classList.add('spin-anim');
+            if (text) text.textContent = 'Checking Signal...';
+
+            setTimeout(() => {
+                if (navigator.onLine) {
+                    showToast('Back online! Reloading...');
+                    setTimeout(() => {
+                        if (window.location.pathname.endsWith('offline.html')) {
+                            window.location.href = 'index.html';
+                        } else {
+                            window.location.reload();
+                        }
+                    }, 450);
+                } else {
+                    if (btn) btn.disabled = false;
+                    if (icon) icon.classList.remove('spin-anim');
+                    if (text) text.textContent = 'Try Reconnecting';
+                    showToast('Still offline. Please check your Wi-Fi or mobile data.', true);
+                }
+            }, 600);
+        };
+
+        // Render Locally Saved Event Tickets (Zero network required)
+        function loadCachedPasses() {
+            try {
+                const raw = localStorage.getItem('iedc_bookings');
+                const bookings = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(bookings) || bookings.length === 0) return;
+
+                const card = document.getElementById('cachedTicketsCard');
+                const list = document.getElementById('cachedTicketsList');
+                const count = document.getElementById('cachedTicketsCount');
+                if (!card || !list) return;
+
+                if (count) count.textContent = String(bookings.length);
+                list.innerHTML = bookings.slice(0, 5).map(t => `
+                    <div class="p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900/[0.03] dark:bg-white/[0.03] flex items-center justify-between gap-3 text-left">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${esc(t.eventName || 'IEDC Event')}</p>
+                            <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">${esc(t.attendee || 'Attendee')} • ${esc(t.date || '')}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/30 text-indigo-600 dark:text-indigo-300 font-mono text-[10px] font-extrabold shrink-0">
+                            #${esc(t.ticketID || 'PASS')}
+                        </span>
+                    </div>`).join('');
+
+                card.classList.remove('hidden');
+            } catch (e) {}
+        }
+
+        // Listen for real-time online/offline browser transitions
+        window.addEventListener('online', () => {
+            updateNetworkUI(true);
+            showToast('Internet connection restored!');
+        });
+        window.addEventListener('offline', () => {
+            updateNetworkUI(false);
+            showToast('You are offline.', true);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            syncThemeUI();
+            loadCachedPasses();
+            // Keep offline UI visible on standalone offline.html preview, only switch badge if live online event fires
+            if (!navigator.onLine) updateNetworkUI(false);
+        });
+    </script>
 </body>
 </html>
-
