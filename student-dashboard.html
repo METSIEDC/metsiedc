@@ -1324,11 +1324,32 @@
                                 </span>
                                 <div>
                                     <h3 class="text-sm font-bold text-slate-900 dark:text-white">Official Duty Leave Generator</h3>
-                                    <p class="text-[10px] text-slate-500 dark:text-slate-400">Print-ready A4 PDF with Nodal Officer &amp; HoD blocks</p>
+                                    <p class="text-[10px] text-slate-500 dark:text-slate-400">Addressed to Principal • Tutor, Nodal Officer, HoD &amp; Principal sign-off</p>
                                 </div>
                             </div>
 
                             <form id="dutyLeaveForm" class="space-y-3.5">
+                                <!-- Participation Status Toggle -->
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-widest">Participation Status</label>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="dlStatus" id="dlStatusParticipated" value="participated" class="peer sr-only" checked>
+                                            <div class="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900/[0.03] dark:bg-white/[0.04] peer-checked:border-indigo-500 peer-checked:bg-indigo-500/15 text-center transition-all">
+                                                <p class="text-[11px] font-bold text-slate-900 dark:text-white">Already Participated</p>
+                                                <p class="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">Duty Leave only</p>
+                                            </div>
+                                        </label>
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="dlStatus" id="dlStatusGoing" value="going" class="peer sr-only">
+                                            <div class="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900/[0.03] dark:bg-white/[0.04] peer-checked:border-indigo-500 peer-checked:bg-indigo-500/15 text-center transition-all">
+                                                <p class="text-[11px] font-bold text-slate-900 dark:text-white">Going to Participate</p>
+                                                <p class="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">Permission + Duty Leave</p>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+
                                 <div class="grid grid-cols-2 gap-3">
                                     <div>
                                         <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-widest">Student Name</label>
@@ -1354,6 +1375,22 @@
                                     <input type="text" id="dlEvent" list="dlEventSuggestions" class="os-input w-full py-2 px-3 text-xs" placeholder="Select from attendance or type event name" required>
                                     <datalist id="dlEventSuggestions"></datalist>
                                 </div>
+
+                                <!-- Conditional Permission Request Details (Shown only for "Going to Participate") -->
+                                <div id="dlPermissionWrap" class="hidden space-y-2.5 p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-400/30">
+                                    <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300 flex items-center gap-1.5">
+                                        <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> Permission Request Details
+                                    </p>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-widest">Event Venue / Host Institution</label>
+                                        <input type="text" id="dlVenue" class="os-input w-full py-2 px-3 text-xs" placeholder="e.g. Seminar Hall / KSUM Kochi / External Venue">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-widest">Additional Permission Request Note</label>
+                                        <textarea id="dlPermissionNote" rows="2" class="os-input w-full py-2 px-3 text-xs leading-relaxed" placeholder="e.g. Kindly grant permission to represent MET'S IEDC and leave campus during the event hours along with Duty Leave."></textarea>
+                                    </div>
+                                </div>
+
                                 <div class="grid grid-cols-2 gap-3">
                                     <div>
                                         <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-widest">Hours / Session</label>
@@ -1364,7 +1401,14 @@
                                         <input type="text" id="dlRole" class="os-input w-full py-2 px-3 text-xs" value="IEDC Participant / Volunteer" required>
                                     </div>
                                 </div>
-                                <button type="submit" class="w-full btn-primary py-3 rounded-full text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2">
+
+                                <!-- Optional Nodal Officer Signature Toggle -->
+                                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 cursor-pointer">
+                                    <input type="checkbox" id="dlIncludeNodal" class="w-4 h-4 rounded accent-indigo-600" checked>
+                                    <span class="text-[11px] font-medium text-slate-700 dark:text-slate-300">Include <strong>IEDC Nodal Officer</strong> signature block (if applicable)</span>
+                                </label>
+
+                                <button type="submit" id="btnDownloadDutyLeave" class="w-full btn-primary py-3 rounded-full text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2">
                                     <i data-lucide="download" class="w-4 h-4"></i> Download Duty Leave PDF
                                 </button>
                             </form>
@@ -2050,6 +2094,8 @@
         // =========================================================
         // UPGRADE 1: MONTHLY REPORTS WORKFLOW (`monthly_reports`)
         // =========================================================
+        let lastLoadedReportMonth = null;
+
         function updateMonthlyReportFormState() {
             const monthInput = document.getElementById('mrMonth');
             const titleEl = document.getElementById('mrTitle');
@@ -2065,6 +2111,11 @@
             const existing = myMonthlyReportsMap[selectedMonth];
 
             if (!existing) {
+                // Clear stale values if switching away from a previously loaded submitted report
+                if (lastLoadedReportMonth && lastLoadedReportMonth !== selectedMonth) {
+                    [titleEl, actEl, sumEl, urlEl].forEach(el => { if (el) el.value = ''; });
+                }
+                lastLoadedReportMonth = null;
                 [titleEl, actEl, sumEl, urlEl].forEach(el => { if (el) el.disabled = false; });
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = `<i data-lucide="upload-cloud" class="w-4 h-4"></i> Submit &amp; Lock Report`;
@@ -2073,6 +2124,7 @@
                 stateBadge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-400/30';
             } else if (existing.status === 'Rejected') {
                 // Unlock for Edit & Resubmit
+                lastLoadedReportMonth = selectedMonth;
                 [titleEl, actEl, sumEl, urlEl].forEach(el => { if (el) el.disabled = false; });
                 titleEl.value = existing.title || '';
                 actEl.value = existing.activities || '';
@@ -2089,6 +2141,7 @@
                 stateBadge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-400/35';
             } else {
                 // Pending or Approved -> Locked
+                lastLoadedReportMonth = selectedMonth;
                 const isApproved = existing.status === 'Approved';
                 titleEl.value = existing.title || '';
                 actEl.value = existing.activities || '';
@@ -2266,9 +2319,30 @@
         // =========================================================
         // UPGRADE 2.2: OFFICIAL DUTY LEAVE PDF GENERATOR (jsPDF)
         // =========================================================
+        function updateDutyLeaveModeUI() {
+            const isGoing = document.getElementById('dlStatusGoing')?.checked;
+            const permWrap = document.getElementById('dlPermissionWrap');
+            const submitBtn = document.getElementById('btnDownloadDutyLeave');
+            if (permWrap) permWrap.classList.toggle('hidden', !isGoing);
+            if (submitBtn) {
+                submitBtn.innerHTML = isGoing
+                    ? `<i data-lucide="download" class="w-4 h-4"></i> Download Permission &amp; Duty Leave PDF`
+                    : `<i data-lucide="download" class="w-4 h-4"></i> Download Duty Leave PDF`;
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+        }
+
+        document.querySelectorAll('input[name="dlStatus"]').forEach(radio => {
+            radio.addEventListener('change', updateDutyLeaveModeUI);
+        });
+        updateDutyLeaveModeUI();
+
         window.prefillDutyLeave = function(eventName, timestamp) {
             const evInput = document.getElementById('dlEvent');
             const dateInput = document.getElementById('dlDate');
+            const participatedRadio = document.getElementById('dlStatusParticipated');
+            if (participatedRadio) participatedRadio.checked = true;
+            updateDutyLeaveModeUI();
             if (evInput) evInput.value = eventName || '';
             if (dateInput && timestamp) {
                 dateInput.value = new Date(Number(timestamp)).toISOString().split('T')[0];
@@ -2285,6 +2359,9 @@
             try {
                 const { jsPDF } = window.jspdf;
                 const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
+
+                const isGoing = document.getElementById('dlStatusGoing')?.checked === true;
+                const includeNodal = document.getElementById('dlIncludeNodal')?.checked !== false;
                 const name = document.getElementById('dlName').value.trim();
                 const regNo = document.getElementById('dlRegNo').value.trim().toUpperCase();
                 const cls = document.getElementById('dlClass').value.trim();
@@ -2292,139 +2369,222 @@
                 const eventName = document.getElementById('dlEvent').value.trim();
                 const hours = document.getElementById('dlHours').value.trim();
                 const role = document.getElementById('dlRole').value.trim();
+                const venue = document.getElementById('dlVenue')?.value.trim() || '';
+                const permissionNote = document.getElementById('dlPermissionNote')?.value.trim() || '';
+
+                // Use the user's authentic original ID (no truncation or artificial prefixing)
+                const originalUserId = window.currentUserData?.iedcId
+                    || window.currentUserData?.memberId
+                    || window.currentUserId
+                    || 'N/A';
+
                 const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
-                const formattedEventDate = dateVal ? new Date(dateVal + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }) : todayStr;
+                const formattedEventDate = dateVal
+                    ? new Date(dateVal + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })
+                    : todayStr;
 
                 const pageW = pdf.internal.pageSize.getWidth();
-                const margin = 56;
-                let y = 58;
+                const margin = 52;
+                const contentW = pageW - margin * 2;
+                let y = 44;
 
                 // Institutional Header
                 pdf.setFillColor(15, 23, 42);
-                pdf.rect(0, 0, pageW, 18, 'F');
+                pdf.rect(0, 0, pageW, 14, 'F');
                 pdf.setFont('helvetica', 'bold');
-                pdf.setFontSize(16);
+                pdf.setFontSize(15.5);
                 pdf.setTextColor(15, 23, 42);
                 pdf.text("MET'S SCHOOL OF ENGINEERING, MALA", pageW / 2, y, { align: 'center' });
-                y += 18;
+                y += 16;
                 pdf.setFont('helvetica', 'bold');
-                pdf.setFontSize(11);
+                pdf.setFontSize(10.5);
                 pdf.setTextColor(79, 70, 229);
                 pdf.text("INNOVATION & ENTREPRENEURSHIP DEVELOPMENT CENTRE (IEDC)", pageW / 2, y, { align: 'center' });
-                y += 14;
-                pdf.setFont('helvetica', 'normal');
-                pdf.setFontSize(9);
-                pdf.setTextColor(100, 116, 139);
-                pdf.text("Kuruvilassery P.O., Mala, Thrissur, Kerala - 680735 | Affiliated to APJ Abdul Kalam Technological University (KTU)", pageW / 2, y, { align: 'center' });
-                y += 14;
-                pdf.setDrawColor(79, 70, 229);
-                pdf.setLineWidth(1.5);
-                pdf.line(margin, y, pageW - margin, y);
-
-                // Document Title & Date
-                y += 32;
-                pdf.setFont('helvetica', 'bold');
-                pdf.setFontSize(13);
-                pdf.setTextColor(15, 23, 42);
-                pdf.text("APPLICATION FOR OFFICIAL DUTY LEAVE", pageW / 2, y, { align: 'center' });
-
-                y += 28;
-                pdf.setFont('helvetica', 'normal');
-                pdf.setFontSize(10.5);
-                pdf.text(`Date: ${todayStr}`, pageW - margin, y, { align: 'right' });
-
-                // From & To Blocks
-                y += 16;
-                pdf.setFont('helvetica', 'bold');
-                pdf.text("From,", margin, y);
-                pdf.setFont('helvetica', 'normal');
-                y += 16; pdf.text(name, margin, y);
-                y += 15; pdf.text(`KTU Register No: ${regNo}`, margin, y);
-                y += 15; pdf.text(`Class / Department: ${cls}`, margin, y);
-                y += 15; pdf.text("MET'S School of Engineering, Mala", margin, y);
-
-                y += 28;
-                pdf.setFont('helvetica', 'bold');
-                pdf.text("To,", margin, y);
-                pdf.setFont('helvetica', 'normal');
-                y += 16; pdf.text("The Principal,", margin, y);
-                y += 15; pdf.text("MET'S School of Engineering, Mala", margin, y);
-                y += 15; pdf.setFont('helvetica', 'italic');
-                pdf.text("Through: The Nodal Officer, MET'S IEDC", margin, y);
-
-                // Subject
-                y += 30;
-                pdf.setFont('helvetica', 'bold');
-                pdf.text(`Subject: Request for Official Duty Leave — ${eventName}`, margin, y, { maxWidth: pageW - margin * 2 });
-
-                // Body
-                y += 28;
-                pdf.setFont('helvetica', 'normal');
-                pdf.text("Respected Sir / Madam,", margin, y);
-                y += 22;
-                const body1 = `I, ${name} (${regNo}), studying in ${cls}, respectfully submit that I actively participated as ${role} in "${eventName}" organized under MET'S IEDC on ${formattedEventDate} (${hours}).`;
-                const lines1 = pdf.splitTextToSize(body1, pageW - margin * 2);
-                pdf.text(lines1, margin, y);
-                y += lines1.length * 16 + 12;
-
-                const body2 = "As this innovation & entrepreneurship activity is recognized under KTU/KSUM IEDC guidelines, I kindly request you to grant me official Duty Leave for the aforementioned session(s) and condone my absence from regular classes.";
-                const lines2 = pdf.splitTextToSize(body2, pageW - margin * 2);
-                pdf.text(lines2, margin, y);
-                y += lines2.length * 16 + 18;
-
-                // Summary Box
-                pdf.setFillColor(248, 250, 252);
-                pdf.setDrawColor(203, 213, 225);
-                pdf.roundedRect(margin, y, pageW - margin * 2, 76, 6, 6, 'FD');
-                pdf.setFont('helvetica', 'bold');
-                pdf.setFontSize(9.5);
-                pdf.setTextColor(51, 65, 85);
-                pdf.text("ACTIVITY VERIFICATION DETAILS", margin + 14, y + 18);
-                pdf.setFont('helvetica', 'normal');
-                pdf.text(`Event / Program:  ${eventName}`, margin + 14, y + 36);
-                pdf.text(`Date & Session:   ${formattedEventDate}  |  ${hours}`, margin + 14, y + 52);
-                pdf.text(`IEDC Member ID:   ${window.currentUserId ? 'IEDC-' + window.currentUserId.substring(0, 8).toUpperCase() : 'VERIFIED'}`, margin + 14, y + 66);
-
-                // Thanking you & 3 Signature Blocks
-                y += 108;
-                pdf.setFontSize(10.5);
-                pdf.setTextColor(15, 23, 42);
-                pdf.text("Thanking you,", margin, y);
-                y += 16;
-                pdf.text("Yours faithfully,", margin, y);
-
-                y += 68;
-                const colW = (pageW - margin * 2) / 3;
-                pdf.setDrawColor(100, 116, 139);
-                pdf.setLineWidth(0.8);
-                [0, 1, 2].forEach(idx => {
-                    const xStart = margin + idx * colW + 4;
-                    const xEnd = margin + (idx + 1) * colW - 14;
-                    pdf.line(xStart, y, xEnd, y);
-                });
-
-                y += 15;
-                pdf.setFont('helvetica', 'bold');
-                pdf.setFontSize(9.5);
-                pdf.text("Tutor", margin + 4, y);
-                pdf.text("Nodal Officer/ HOD", margin + colW + 4, y);
-                pdf.text("Principal", margin + colW * 2 + 4, y);
-
                 y += 13;
                 pdf.setFont('helvetica', 'normal');
                 pdf.setFontSize(8.5);
                 pdf.setTextColor(100, 116, 139);
-                pdf.text("Signature, margin + 4, y);
-                pdf.text("MET'S IEDC Seal / Sign", margin + colW + 4, y);
-                pdf.text("Approved / Not Approved", margin + colW * 2 + 4, y);
+                pdf.text("Kuruvilassery P.O., Mala, Thrissur, Kerala - 680735 | Affiliated to APJ Abdul Kalam Technological University (KTU)", pageW / 2, y, { align: 'center' });
+                y += 11;
+                pdf.setDrawColor(79, 70, 229);
+                pdf.setLineWidth(1.4);
+                pdf.line(margin, y, pageW - margin, y);
+
+                // Document Title
+                y += 24;
+                pdf.setFont('helvetica', 'bold');
+                pdf.setFontSize(12.5);
+                pdf.setTextColor(15, 23, 42);
+                pdf.text(
+                    isGoing ? "APPLICATION FOR EVENT PERMISSION & OFFICIAL DUTY LEAVE" : "APPLICATION FOR OFFICIAL DUTY LEAVE",
+                    pageW / 2,
+                    y,
+                    { align: 'center' }
+                );
+
+                // Date (Right) & From Block (Left)
+                y += 22;
+                pdf.setFont('helvetica', 'normal');
+                pdf.setFontSize(10);
+                pdf.text(`Date: ${todayStr}`, pageW - margin, y, { align: 'right' });
+
+                pdf.setFont('helvetica', 'bold');
+                pdf.text("From,", margin, y);
+                pdf.setFont('helvetica', 'normal');
+                y += 14; pdf.text(name, margin, y);
+                y += 13; pdf.text(`KTU Register No: ${regNo}   |   Class / Dept: ${cls}`, margin, y);
+                y += 13; pdf.text(`User ID: ${originalUserId}`, margin, y);
+                y += 13; pdf.text("MET'S School of Engineering, Mala", margin, y);
+
+                // To Block — Addressed to The Principal
+                y += 22;
+                pdf.setFont('helvetica', 'bold');
+                pdf.text("To,", margin, y);
+                pdf.setFont('helvetica', 'normal');
+                y += 14; pdf.text("The Principal,", margin, y);
+                y += 13; pdf.text("MET'S School of Engineering, Mala", margin, y);
+                y += 13;
+                pdf.setFont('helvetica', 'italic');
+                const throughLine = includeNodal
+                    ? "Through: Class Tutor, IEDC Nodal Officer & Head of Department (HoD)"
+                    : "Through: Class Tutor & Head of Department (HoD)";
+                pdf.text(throughLine, margin, y);
+
+                // Subject (Dynamic wrap so it never overlaps salutation)
+                y += 24;
+                pdf.setFont('helvetica', 'bold');
+                const subjectText = isGoing
+                    ? `Subject: Request for Permission to Participate & Official Duty Leave — ${eventName}`
+                    : `Subject: Request for Official Duty Leave — ${eventName}`;
+                const subjLines = pdf.splitTextToSize(subjectText, contentW);
+                pdf.text(subjLines, margin, y);
+                y += subjLines.length * 14 + 10;
+
+                // Salutation & Conditional Body
+                pdf.setFont('helvetica', 'normal');
+                pdf.text("Respected Sir / Madam,", margin, y);
+                y += 18;
+
+                let body1 = '';
+                let body2 = '';
+                if (isGoing) {
+                    const venueClause = venue ? ` at ${venue}` : '';
+                    body1 = `I, ${name} (${regNo}), studying in ${cls}, respectfully submit that I am going to participate as ${role} in "${eventName}"${venueClause}, organized under MET'S IEDC on ${formattedEventDate} (${hours}).`;
+                    body2 = permissionNote
+                        ? `${permissionNote} I kindly request you to grant me permission to attend the event along with official Duty Leave for the aforementioned session(s).`
+                        : "I kindly request you to grant me permission to go for and participate in the above event, along with official Duty Leave for the aforementioned session(s) under KTU/KSUM IEDC guidelines.";
+                } else {
+                    body1 = `I, ${name} (${regNo}), studying in ${cls}, respectfully submit that I actively participated as ${role} in "${eventName}" organized under MET'S IEDC on ${formattedEventDate} (${hours}).`;
+                    body2 = "As this innovation & entrepreneurship activity is recognized under KTU/KSUM IEDC guidelines, I kindly request you to grant me official Duty Leave for the aforementioned session(s) and condone my absence from regular classes.";
+                }
+
+                const lines1 = pdf.splitTextToSize(body1, contentW);
+                pdf.text(lines1, margin, y);
+                y += lines1.length * 14.5 + 10;
+
+                const lines2 = pdf.splitTextToSize(body2, contentW);
+                pdf.text(lines2, margin, y);
+                y += lines2.length * 14.5 + 14;
+
+                // Activity Verification Summary Box (Dynamic height)
+                const boxRows = [
+                    `Request Type:     ${isGoing ? 'Permission to Participate + Official Duty Leave' : 'Official Duty Leave Only (Participated)'}`,
+                    `Event / Program:  ${eventName}${isGoing && venue ? ' (' + venue + ')' : ''}`,
+                    `Date & Session:   ${formattedEventDate}  |  ${hours}`,
+                    `Original User ID: ${originalUserId}`
+                ];
+                const wrappedRows = boxRows.flatMap(r => pdf.splitTextToSize(r, contentW - 28));
+                const boxH = 26 + wrappedRows.length * 13.5 + 8;
+
+                pdf.setFillColor(248, 250, 252);
+                pdf.setDrawColor(203, 213, 225);
+                pdf.roundedRect(margin, y, contentW, boxH, 6, 6, 'FD');
+                pdf.setFont('helvetica', 'bold');
+                pdf.setFontSize(9);
+                pdf.setTextColor(51, 65, 85);
+                pdf.text("ACTIVITY VERIFICATION DETAILS", margin + 14, y + 17);
+                pdf.setFont('helvetica', 'normal');
+                pdf.setFontSize(9);
+                let boxY = y + 32;
+                wrappedRows.forEach(line => {
+                    pdf.text(line, margin + 14, boxY);
+                    boxY += 13.5;
+                });
+                y += boxH + 20;
+
+                // Closing & Student Signature
+                pdf.setFontSize(10);
+                pdf.setTextColor(15, 23, 42);
+                pdf.text("Thanking you,", margin, y);
+                y += 14;
+                pdf.text("Yours faithfully,", margin, y);
+
+                y += 32;
+                pdf.setDrawColor(100, 116, 139);
+                pdf.setLineWidth(0.75);
+                pdf.line(margin, y, margin + 175, y);
+                y += 13;
+                pdf.setFont('helvetica', 'bold');
+                pdf.setFontSize(9.5);
+                pdf.text(name, margin, y);
+                y += 11;
+                pdf.setFont('helvetica', 'normal');
+                pdf.setFontSize(8.2);
+                pdf.setTextColor(100, 116, 139);
+                pdf.text(`${regNo}  •  ID: ${originalUserId}`, margin, y);
+
+                // Bottom Approval Blocks:
+                // Row 1: Class Tutor | IEDC Nodal Officer (if applicable) | Head of Department (HoD)
+                const sigRow1Y = Math.max(y + 56, 656);
+                const approvers = [
+                    { title: "Class Tutor", sub: "Recommended / Remarks" },
+                    ...(includeNodal ? [{ title: "IEDC Nodal Officer", sub: "MET'S IEDC Seal & Sign" }] : []),
+                    { title: "Head of Department (HoD)", sub: "Department Seal & Sign" }
+                ];
+                const colGap = 22;
+                const colW = (contentW - colGap * (approvers.length - 1)) / approvers.length;
+
+                pdf.setDrawColor(100, 116, 139);
+                pdf.setLineWidth(0.8);
+                approvers.forEach((ap, idx) => {
+                    const xStart = margin + idx * (colW + colGap);
+                    const xEnd = xStart + colW;
+                    pdf.line(xStart, sigRow1Y, xEnd, sigRow1Y);
+                    pdf.setFont('helvetica', 'bold');
+                    pdf.setFontSize(9.5);
+                    pdf.setTextColor(15, 23, 42);
+                    pdf.text(ap.title, xStart, sigRow1Y + 14);
+                    pdf.setFont('helvetica', 'normal');
+                    pdf.setFontSize(8.2);
+                    pdf.setTextColor(100, 116, 139);
+                    pdf.text(ap.sub, xStart, sigRow1Y + 26);
+                });
+
+                // Row 2 (Last): Principal — Final Approving Authority
+                const sigRow2Y = Math.max(sigRow1Y + 86, 746);
+                const principalLineW = 210;
+                const pXStart = pageW / 2 - principalLineW / 2;
+                pdf.setDrawColor(15, 23, 42);
+                pdf.setLineWidth(0.9);
+                pdf.line(pXStart, sigRow2Y, pXStart + principalLineW, sigRow2Y);
+                pdf.setFont('helvetica', 'bold');
+                pdf.setFontSize(10);
+                pdf.setTextColor(15, 23, 42);
+                pdf.text("Principal", pageW / 2, sigRow2Y + 15, { align: 'center' });
+                pdf.setFont('helvetica', 'normal');
+                pdf.setFontSize(8.2);
+                pdf.setTextColor(100, 116, 139);
+                pdf.text("MET'S School of Engineering, Mala  •  Approved / Not Approved", pageW / 2, sigRow2Y + 27, { align: 'center' });
 
                 // Footer
-                pdf.setFontSize(8);
-                pdf.text("Generated via MET'S IEDC OS 1.0 Student Portal", pageW / 2, 812, { align: 'center' });
+                pdf.setFontSize(7.8);
+                pdf.setTextColor(148, 163, 184);
+                pdf.text("Generated via MET'S IEDC OS 1.0 Student Portal", pageW / 2, 818, { align: 'center' });
 
-                const safeFile = `DutyLeave_${regNo}_${dateVal || 'IEDC'}.pdf`.replace(/[^a-zA-Z0-9._-]/g, '_');
+                const prefix = isGoing ? 'Permission_DutyLeave' : 'DutyLeave';
+                const safeFile = `${prefix}_${regNo}_${dateVal || 'IEDC'}.pdf`.replace(/[^a-zA-Z0-9._-]/g, '_');
                 pdf.save(safeFile);
-                window.showToast("Official Duty Leave PDF downloaded!");
+                window.showToast(isGoing ? "Permission & Duty Leave PDF downloaded!" : "Official Duty Leave PDF downloaded!");
             } catch (err) {
                 window.showToast("Could not generate PDF: " + err.message, "error");
             }
@@ -2566,8 +2726,11 @@
                 ctx.fill();
 
                 const qrCanvas = qrHolder.querySelector('canvas');
+                const qrImg = qrHolder.querySelector('img');
                 if (qrCanvas) {
                     ctx.drawImage(qrCanvas, 703, 150, 180, 180);
+                } else if (qrImg && qrImg.complete && qrImg.naturalWidth > 0) {
+                    ctx.drawImage(qrImg, 703, 150, 180, 180);
                 }
                 ctx.fillStyle = '#0f172a';
                 ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
