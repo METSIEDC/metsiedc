@@ -1,24 +1,53 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Past Events | MET'S IEDC</title>
+    <title>Past Events Archive | MET'S IEDC • IEDC OS 1.0</title>
+
+    <!-- Early Theme Initialization (Syncs with all IEDC OS 1.0 pages) -->
+    <script>
+        (function () {
+            try {
+                const saved = localStorage.getItem('iedc-theme');
+                if (saved === 'light') document.documentElement.classList.remove('dark');
+                else document.documentElement.classList.add('dark');
+            } catch (e) {}
+        })();
+    </script>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0f1115">
-    <link rel="apple-touch-icon" href="assets/images/logos/MSEM.jpg">
+    <meta name="theme-color" content="#060916">
+    <link rel="apple-touch-icon" href="assets/images/logos/MSEM-removebg-preview.png">
+    <link rel="icon" type="image/png" href="assets/images/logos/MSEM-removebg-preview.png">
+
+    <!-- Icons & Fonts -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@300;400;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
 
+    <!-- Tailwind Config -->
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: { 
+                    fontFamily: {
                         sans: ['Inter', 'sans-serif'],
-                        display: ['Montserrat', 'sans-serif']
+                        display: ['Plus Jakarta Sans', 'sans-serif']
+                    },
+                    colors: {
+                        os: {
+                            bg: '#050816',
+                            sidebar: '#090e20',
+                            card: '#101832',
+                            blue: '#3b82f6',
+                            indigo: '#6366f1',
+                            purple: '#8b5cf6',
+                            amber: '#f59e0b',
+                            emerald: '#10b981'
+                        }
                     }
                 }
             }
@@ -26,487 +55,572 @@
     </script>
 
     <style>
-        body { 
-            background-color: #0f1115; /* Deep cinematic dark */
-            color: #ffffff; 
-            overflow-x: hidden; 
+        /* =========================================================
+           IEDC OS 1.0 — MIDNIGHT GLASS & LIGHT MODE DESIGN TOKENS
+        ========================================================= */
+        :root {
+            --bg-canvas: #eef2fb;
+            --bg-sidebar: rgba(255, 255, 255, 0.92);
+            --bg-card: rgba(255, 255, 255, 0.86);
+            --bg-card-inner: rgba(241, 245, 249, 0.88);
+            --bg-input: rgba(255, 255, 255, 0.96);
+            --border-subtle: rgba(15, 23, 42, 0.1);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --shadow-card: 0 14px 36px -10px rgba(37, 99, 235, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05);
         }
 
-        /* Monochromatic Glassmorphism */
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.02);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            border-left: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
-            border-radius: 24px;
+        html.dark {
+            --bg-canvas: #050816;
+            --bg-sidebar: rgba(9, 13, 30, 0.94);
+            --bg-card: rgba(16, 23, 48, 0.74);
+            --bg-card-inner: rgba(10, 15, 34, 0.68);
+            --bg-input: rgba(12, 18, 38, 0.88);
+            --border-subtle: rgba(129, 140, 248, 0.18);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --shadow-card: 0 18px 44px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
 
-        .glass-nav {
-            background: rgba(15, 17, 21, 0.6);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
-        .glass-menu {
-            background: rgba(10, 12, 15, 0.85);
-            backdrop-filter: blur(30px);
-            -webkit-backdrop-filter: blur(30px);
+        .os-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 76% 10%, rgba(56, 102, 230, 0.28) 0%, transparent 45%),
+                radial-gradient(circle at 22% 18%, rgba(124, 58, 237, 0.2) 0%, transparent 44%),
+                radial-gradient(circle at 86% 80%, rgba(147, 51, 234, 0.2) 0%, transparent 46%),
+                linear-gradient(180deg, #070b1c 0%, #040712 100%);
         }
 
-        /* Cinematic Hover Effects */
-        .glass-hover { transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1); }
-        .glass-hover:hover {
-            background: rgba(255, 255, 255, 0.05);
-            transform: translateY(-5px);
-            border-top: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 20px 40px 0 rgba(0, 0, 0, 0.8), 0 0 30px 0 rgba(255, 255, 255, 0.03);
+        html:not(.dark) .os-backdrop {
+            background:
+                radial-gradient(circle at 75% 10%, rgba(147, 197, 253, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 18% 18%, rgba(196, 181, 253, 0.35) 0%, transparent 45%),
+                linear-gradient(180deg, #f3f6fd 0%, #e9eef9 100%);
         }
 
-        /* Scrollbar */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #0f1115; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+        .os-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-card);
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+        .os-card:hover { border-color: rgba(139, 92, 246, 0.38); }
+
+        .sidebar-link {
+            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-radius: 1rem;
+        }
+        .sidebar-link:hover:not(.active) {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: var(--text-primary);
+        }
+        .sidebar-link.active {
+            background: linear-gradient(90deg, #2563eb 0%, #5b52f0 52%, #8b5cf6 100%);
+            color: #ffffff !important;
+            font-weight: 600;
+            box-shadow: 0 8px 24px -4px rgba(99, 102, 241, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+        }
+        .sidebar-link.active i, .sidebar-link.active svg { color: #ffffff !important; }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 55%, #3b82f6 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 24px -6px rgba(99, 102, 241, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1.5px);
+            box-shadow: 0 12px 30px -6px rgba(124, 58, 237, 0.72);
+        }
+
+        .os-input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            transition: all 0.22s ease;
+            border-radius: 0.9rem;
+        }
+        .os-input::placeholder { color: #64748b; }
+        .os-input:focus {
+            border-color: rgba(129, 140, 248, 0.68);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .archive-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .spinner {
+            border: 2px solid rgba(148, 163, 184, 0.3);
+            border-radius: 50%;
+            border-top: 2px solid #6366f1;
+            width: 20px;
+            height: 20px;
+            animation: spin 0.9s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.3); border-radius: 9999px; }
     </style>
 </head>
-<body class="font-sans antialiased relative min-h-screen flex flex-col selection:bg-white selection:text-black pb-20 md:pb-0">
 
-    <div id="pwa-update-banner" class="hidden fixed top-4 left-1/2 transform -translate-x-1/2 z-[9999] bg-[#181b21] border border-indigo-500/50 shadow-2xl shadow-black/50 rounded-full px-4 py-3 items-center gap-4 w-[90%] md:w-auto max-w-md transition-all duration-300">
-        <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-400">
-                <i class="fas fa-cloud-download-alt"></i>
-            </div>
+<body class="font-sans antialiased selection:bg-indigo-600 selection:text-white relative min-h-screen">
+
+    <!-- Deep Ambient Backdrop -->
+    <div class="os-backdrop"></div>
+
+    <!-- Custom OS Toast Notification -->
+    <div id="os-toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[10000] pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
+        <div class="os-card px-4 py-2.5 rounded-full flex items-center gap-3 shadow-2xl border border-indigo-400/35">
+            <span id="os-toast-icon" class="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            </span>
+            <div class="text-xs font-semibold text-slate-900 dark:text-white pr-2" id="os-toast-msg">Ready</div>
+        </div>
+    </div>
+
+    <!-- PWA Update Banner -->
+    <div id="pwa-update-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[9999] os-card rounded-full px-5 py-2.5 items-center gap-4 border border-indigo-400/40 shadow-2xl">
+        <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center"><i class="fas fa-cloud-download-alt text-xs"></i></span>
             <div class="flex flex-col">
-                <span class="text-white text-sm font-semibold">Update Available</span>
-                <span class="text-white/50 text-[10px] uppercase tracking-wider">New version ready</span>
+                <span class="text-xs font-bold text-slate-900 dark:text-white leading-none">Update Available</span>
+                <span class="text-[9px] text-slate-500 dark:text-slate-400 uppercase tracking-wider mt-0.5">New version ready</span>
             </div>
         </div>
-        <button id="pwa-refresh-btn" class="ml-auto bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2 rounded-full transition-colors">
-            Refresh
-        </button>
+        <button id="pwa-refresh-btn" class="btn-primary text-[11px] font-bold px-3.5 py-1.5 rounded-full">Refresh</button>
     </div>
 
-    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div class="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] rounded-full bg-white/5 filter blur-[120px]"></div>
-        <div class="absolute bottom-[-20%] right-[-10%] w-[800px] h-[800px] rounded-full bg-white/5 filter blur-[150px]"></div>
-    </div>
+    <!-- =========================================================
+         1. DESKTOP FIXED LEFT SIDEBAR (Unified IEDC OS 1.0 Shell)
+    ========================================================= -->
+    <aside class="hidden lg:flex fixed top-0 left-0 bottom-0 w-[238px] flex-col justify-between py-6 px-4 border-r border-slate-200/70 dark:border-white/[0.08] z-40" style="background: var(--bg-sidebar); backdrop-filter: blur(24px);">
+        <div class="flex flex-col gap-5 overflow-y-auto pr-1">
+            <!-- Brand Header -->
+            <a href="index.html" class="px-2 pt-1 block group">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-10 h-10 shrink-0 flex items-center justify-center">
+                        <img src="assets/images/logos/MSEM-removebg-preview.png" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" alt="MET'S IEDC" class="w-10 h-10 object-contain dark:brightness-110">
+                        <svg class="w-9 h-9 hidden" viewBox="0 0 40 40" fill="none">
+                            <circle cx="15" cy="9" r="3.6" fill="#F59E0B"/>
+                            <path d="M12 15C16 15 19.5 18 21 22.5C22.5 16 25.5 11.5 29 9.5C27 15.5 27 21 23 26.5C20 30.5 18.5 33.5 18.5 36.5C15.5 34 15.5 29 16 25C12.5 24 9.5 20.5 9.5 16.5C9.5 15.5 10.5 15 12 15Z" fill="currentColor" class="text-slate-900 dark:text-white"/>
+                        </svg>
+                    </div>
+                    <div class="leading-none">
+                        <div class="text-[11px] font-bold tracking-[0.14em] text-slate-500 dark:text-slate-300 uppercase">MET'S</div>
+                        <div class="text-[22px] font-display font-extrabold tracking-tight text-slate-900 dark:text-white leading-none mt-0.5">IEDC</div>
+                    </div>
+                </div>
+                <div class="pl-3 border-l border-slate-300 dark:border-white/15 ml-2">
+                    <p class="text-[10px] leading-[1.35] font-medium text-slate-500 dark:text-slate-400">
+                        Innovation &amp;<br>Entrepreneurship<br>Development Centre
+                    </p>
+                </div>
+            </a>
 
-    <header id="navbar" class="h-20 px-6 md:px-10 fixed top-0 w-full z-50 transition-all duration-300 py-4 glass-nav">
-        <div class="max-w-[95%] mx-auto h-full flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <a href="index.html" class="flex items-center group">
-                    <span class="text-xl font-display font-bold tracking-tight text-white group-hover:opacity-80 transition-opacity uppercase">
-                        MET'S IEDC
-                    </span>
+            <!-- Navigation Links -->
+            <nav class="flex flex-col gap-1 text-[13px]">
+                <a href="index.html" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5">
+                    <i data-lucide="home" class="w-4 h-4 shrink-0 text-slate-400"></i><span>Home Hub</span>
+                </a>
+                <a href="event.html" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5">
+                    <i data-lucide="calendar-days" class="w-4 h-4 shrink-0 text-sky-400"></i><span>Active Events</span>
+                </a>
+                <a href="past-events.html" class="sidebar-link active w-full flex items-center gap-3 px-4 py-2.5">
+                    <i data-lucide="archive" class="w-4 h-4 shrink-0"></i><span>Past Events</span>
+                </a>
+                <a href="startupcell.html" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5">
+                    <i data-lucide="rocket" class="w-4 h-4 shrink-0 text-violet-400"></i><span>Startup Cell</span>
+                </a>
+                <a href="announcement.html" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5">
+                    <i data-lucide="megaphone" class="w-4 h-4 shrink-0 text-blue-400"></i><span>Notice Board</span>
+                </a>
+                <a href="certificate.html" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5">
+                    <i data-lucide="award" class="w-4 h-4 shrink-0 text-amber-400"></i><span>Certificates</span>
+                </a>
+                <a href="about.html" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5">
+                    <i data-lucide="info" class="w-4 h-4 shrink-0 text-indigo-400"></i><span>Our Story</span>
+                </a>
+                <a href="contact.html" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5">
+                    <i data-lucide="mail" class="w-4 h-4 shrink-0 text-emerald-400"></i><span>Contact Us</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Bottom Portal Link -->
+        <div class="space-y-2.5">
+            <a id="sidebarPortalLink" href="login.html" class="btn-primary w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+                <i data-lucide="log-in" class="w-4 h-4"></i> <span id="sidebarPortalLabel">Member Portal</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- =========================================================
+         2. MOBILE SLIDE-OVER DRAWER
+    ========================================================= -->
+    <div id="mobile-sidebar-overlay" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-[100] hidden lg:hidden" onclick="toggleMobileSidebar()"></div>
+    <aside id="mobile-sidebar" class="fixed top-0 left-0 h-full w-72 bg-white/95 dark:bg-[#080d20]/96 backdrop-blur-2xl border-r border-slate-200 dark:border-white/10 z-[200] transform -translate-x-full transition-transform duration-300 lg:hidden flex flex-col shadow-2xl">
+        <div class="p-5 flex items-center justify-between border-b border-slate-200 dark:border-white/10">
+            <span class="text-base font-display font-extrabold text-slate-900 dark:text-white tracking-wider">IEDC OS <span class="text-indigo-500 dark:text-indigo-400">1.0</span></span>
+            <button onclick="toggleMobileSidebar()" aria-label="Close menu" class="w-8 h-8 rounded-full bg-slate-900/5 dark:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <nav class="flex-grow px-4 py-4 space-y-1 overflow-y-auto text-xs">
+            <a href="index.html" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3"><i data-lucide="home" class="w-4 h-4 text-slate-400"></i> Home Hub</a>
+            <a href="event.html" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3"><i data-lucide="calendar-days" class="w-4 h-4 text-sky-400"></i> Active Events</a>
+            <a href="past-events.html" class="sidebar-link active w-full flex items-center gap-3.5 px-4 py-3"><i data-lucide="archive" class="w-4 h-4"></i> Past Events Archive</a>
+            <a href="startupcell.html" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3"><i data-lucide="rocket" class="w-4 h-4 text-violet-400"></i> Startup Cell</a>
+            <a href="announcement.html" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3"><i data-lucide="megaphone" class="w-4 h-4 text-blue-400"></i> Notice Board</a>
+            <a href="certificate.html" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3"><i data-lucide="award" class="w-4 h-4 text-amber-400"></i> Certificates</a>
+            <a href="about.html" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3"><i data-lucide="info" class="w-4 h-4 text-indigo-400"></i> Our Story</a>
+            <a href="contact.html" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3"><i data-lucide="mail" class="w-4 h-4 text-emerald-400"></i> Contact Us</a>
+        </nav>
+        <div class="p-4 border-t border-slate-200 dark:border-white/10 space-y-2.5">
+            <button onclick="toggleTheme(); toggleMobileSidebar();" class="w-full py-2.5 rounded-xl bg-slate-900/5 dark:bg-white/10 text-slate-800 dark:text-white text-xs font-semibold flex items-center justify-center gap-2">
+                <i data-lucide="sun-moon" class="w-4 h-4"></i> Switch Dark / Light Mode
+            </button>
+            <a id="mobilePortalLink" href="login.html" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+                <i data-lucide="log-in" class="w-4 h-4"></i> <span id="mobilePortalLabel">Member Portal</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- =========================================================
+         3. MAIN SHELL
+    ========================================================= -->
+    <div class="lg:ml-[238px] min-h-screen flex flex-col relative pb-24 lg:pb-0">
+
+        <!-- STICKY TOP BAR -->
+        <header class="sticky top-0 z-30 px-4 sm:px-6 lg:px-8 py-4 backdrop-blur-xl bg-white/55 dark:bg-[#050816]/75 border-b border-slate-200/70 dark:border-white/[0.07] flex items-center justify-between gap-3">
+            <!-- Mobile Brand + Menu Button -->
+            <div class="flex lg:hidden items-center gap-2.5">
+                <button onclick="toggleMobileSidebar()" aria-label="Open menu" class="w-9 h-9 rounded-xl bg-white/85 dark:bg-white/10 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-800 dark:text-white">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <a href="index.html" class="flex items-center gap-2">
+                    <img src="assets/images/logos/MSEM-removebg-preview.png" onerror="this.style.display='none';" alt="MET'S IEDC" class="w-7 h-7 object-contain">
+                    <span class="font-display font-extrabold text-base text-slate-900 dark:text-white">MET'S <span class="text-indigo-500 dark:text-indigo-400">IEDC</span></span>
                 </a>
             </div>
 
-            <div class="hidden lg:flex items-center space-x-8 bg-white/5 backdrop-blur-md px-8 py-3 rounded-full border border-white/10 shadow-lg">
-                <a href="index.html" class="text-white/60 hover:text-white text-[10px] uppercase tracking-[0.2em] font-semibold transition-colors">Home</a>
-                <a href="event.html" class="text-white text-[10px] uppercase tracking-[0.2em] font-bold transition-colors">Events</a>
-                <a href="initiatives.html" class="text-white/60 hover:text-white text-[10px] uppercase tracking-[0.2em] font-semibold transition-colors">Initiatives</a>
-                <a href="report.html" class="text-white/60 hover:text-white text-[10px] uppercase tracking-[0.2em] font-semibold transition-colors">Reports</a>
-                <a href="team.html" class="text-white/60 hover:text-white text-[10px] uppercase tracking-[0.2em] font-semibold transition-colors">Ex-Com</a>
-                <a href="contact.html" class="text-white/60 hover:text-white text-[10px] uppercase tracking-[0.2em] font-semibold transition-colors">Contact</a>
+            <!-- Desktop Archive Search -->
+            <div class="hidden lg:flex items-center relative w-full max-w-md">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 pointer-events-none"></i>
+                <input id="archiveSearchDesktop" type="text" oninput="filterArchive(this.value)" placeholder="Search past workshops, hackathons, seminars..." class="w-full pl-11 pr-4 py-2.5 rounded-full bg-white/85 dark:bg-[#101832]/85 border border-slate-200 dark:border-indigo-400/20 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all">
             </div>
 
-            <div class="flex items-center gap-4">
-                <a href="login.html" class="hidden md:flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-bold text-white transition-all bg-white/5 hover:bg-white/10 border border-white/10 px-6 py-3 rounded-full">
-                    <i class="fas fa-user-circle"></i> Login
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <a href="event.html" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/85 dark:bg-[#101832]/85 border border-slate-200 dark:border-indigo-400/25 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-indigo-400/60 transition-all shadow-sm">
+                    <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-sky-500"></i> Active Events
                 </a>
-                
-                <button id="mobile-menu-button" class="lg:hidden w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white backdrop-blur-md">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                <button onclick="toggleTheme()" aria-label="Toggle Theme" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/85 dark:bg-[#101832]/85 border border-slate-200 dark:border-indigo-400/25 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-indigo-400/60 transition-all shadow-sm">
+                    <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+                </button>
+                <a id="topPortalLink" href="login.html" class="hidden sm:inline-flex btn-primary px-4 py-2 rounded-full text-xs font-bold items-center gap-1.5">
+                    <span id="topPortalLabel">Log In</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- MAIN WORKSPACE CONTENT -->
+        <main class="flex-grow px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl w-full mx-auto space-y-7">
+
+            <!-- =====================================================
+                 VIEW 1: ARCHIVE DIRECTORY
+            ===================================================== -->
+            <div id="listView" class="space-y-7">
+
+                <!-- Hero Banner -->
+                <section class="os-card rounded-[2rem] p-6 sm:p-9 relative overflow-hidden border-indigo-400/25">
+                    <div class="absolute -top-24 -right-20 w-72 h-72 rounded-full bg-violet-500/20 blur-3xl pointer-events-none"></div>
+                    <div class="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-blue-500/15 blur-3xl pointer-events-none"></div>
+
+                    <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                        <div class="max-w-2xl">
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/30 text-violet-600 dark:text-violet-300 text-[10px] font-extrabold uppercase tracking-widest mb-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span> Our Legacy &amp; Milestones
+                            </span>
+                            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+                                Past Events <span class="bg-gradient-to-r from-blue-500 via-indigo-400 to-purple-500 bg-clip-text text-transparent">Archive</span>
+                            </h1>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2.5 leading-relaxed">
+                                Explore our history of workshops, hackathons, bootcamps, and founder talks at MET'S School of Engineering. Relive the highlights and download official event reports.
+                            </p>
+                        </div>
+
+                        <!-- Active vs Past Segmented Switcher -->
+                        <div class="inline-flex p-1.5 rounded-full bg-slate-900/5 dark:bg-[#090e22]/90 border border-slate-200 dark:border-white/10 w-fit shrink-0">
+                            <a href="event.html" class="px-5 py-2 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors">
+                                Active Events
+                            </a>
+                            <a href="past-events.html" class="px-5 py-2 rounded-full text-xs font-bold btn-primary">
+                                Past Events
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Search (Mobile) & Dynamic Year Filter Bar -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div class="relative lg:hidden">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input id="archiveSearchMobile" type="text" oninput="filterArchive(this.value)" placeholder="Search past events..." class="os-input w-full pl-10 pr-4 py-2.5 text-xs">
+                    </div>
+
+                    <div id="yearFilterPills" class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                        <button onclick="setYearFilter('all')" data-year="all" class="year-pill px-4 py-2 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm whitespace-nowrap">All Years</button>
+                    </div>
+
+                    <span id="archiveCountLabel" class="text-xs font-semibold text-slate-500 dark:text-slate-400 sm:text-right shrink-0">Loading archive...</span>
+                </div>
+
+                <!-- Past Events Grid -->
+                <div id="pastEventsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="col-span-full os-card rounded-3xl p-14 text-center text-slate-500 dark:text-slate-400">
+                        <div class="spinner mb-3"></div>
+                        <p class="text-xs font-bold uppercase tracking-widest">Loading past events archive...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =====================================================
+                 VIEW 2: PAST EVENT DETAIL VIEW
+            ===================================================== -->
+            <div id="detailView" class="hidden max-w-5xl mx-auto space-y-6">
+                <button onclick="closeDetails()" class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white bg-white/80 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full transition-colors">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Archive
+                </button>
+
+                <!-- Event Hero Cover -->
+                <div class="os-card p-2.5 sm:p-3 rounded-[2rem]">
+                    <div class="relative w-full h-64 sm:h-80 md:h-[26rem] rounded-[1.5rem] overflow-hidden bg-slate-900">
+                        <img id="detailImage" src="" alt="Event Cover" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/1200x600/11183b/a5b4fc?text=MET%27S+IEDC+Archive';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#050816] via-[#050816]/45 to-transparent"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-6 sm:p-9">
+                            <span id="detailDate" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-indigo-600/80 backdrop-blur-md border border-indigo-300/35 text-white text-[10px] font-extrabold uppercase tracking-widest mb-3">--</span>
+                            <h1 id="detailTitle" class="text-2xl sm:text-4xl lg:text-5xl font-display font-extrabold text-white leading-tight tracking-tight">--</h1>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Event Overview + Gallery + Resources -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Left 8 Cols -->
+                    <div class="lg:col-span-8 space-y-6">
+                        <section class="os-card p-6 sm:p-8 rounded-[1.8rem]">
+                            <h2 class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 border-b border-slate-200 dark:border-white/10 pb-3.5 mb-5 flex items-center gap-2">
+                                <i data-lucide="align-left" class="w-4 h-4"></i> Event Overview
+                            </h2>
+                            <p id="detailDescription" class="text-slate-700 dark:text-slate-300 text-sm leading-relaxed whitespace-pre-line">--</p>
+                        </section>
+
+                        <section class="os-card p-6 sm:p-8 rounded-[1.8rem]">
+                            <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3.5 mb-5">
+                                <h2 class="text-xs font-bold uppercase tracking-widest text-violet-600 dark:text-violet-400 flex items-center gap-2">
+                                    <i data-lucide="images" class="w-4 h-4"></i> Event Gallery
+                                </h2>
+                                <span id="detailGalleryCount" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">0 Photos</span>
+                            </div>
+                            <div id="detailGallery" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
+                        </section>
+                    </div>
+
+                    <!-- Right 4 Cols (Sticky Resources & Sharing) -->
+                    <div class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
+                        <section class="os-card p-6 rounded-[1.8rem] space-y-6">
+                            <h2 class="text-xs font-bold uppercase tracking-widest text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-white/10 pb-3">Event Resources</h2>
+
+                            <!-- Official Report Download -->
+                            <a id="reportBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full p-4 rounded-2xl border border-indigo-400/30 bg-indigo-500/10 hover:bg-indigo-600 text-slate-900 dark:text-white hover:text-white flex items-center justify-between gap-3 group transition-all">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div class="w-10 h-10 rounded-xl bg-white/80 dark:bg-[#090e22] text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 shadow-sm">
+                                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <span class="block text-sm font-bold truncate">Official Report</span>
+                                        <span id="reportStatusLabel" class="block text-[10px] text-slate-500 dark:text-slate-400 group-hover:text-indigo-100 uppercase tracking-wider font-semibold mt-0.5">PDF / Document</span>
+                                    </div>
+                                </div>
+                                <i data-lucide="download" class="w-4 h-4 shrink-0 text-indigo-500 dark:text-indigo-300 group-hover:text-white"></i>
+                            </a>
+
+                            <!-- Working Share Buttons -->
+                            <div class="pt-2 border-t border-slate-200/70 dark:border-white/10">
+                                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 text-center mb-3.5">Share Archive Event</p>
+                                <div class="grid grid-cols-3 gap-2.5">
+                                    <button onclick="shareCurrentEvent('linkedin')" class="py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-600 text-sky-700 dark:text-sky-300 hover:text-white border border-sky-400/30 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                                        <i class="fab fa-linkedin-in"></i>
+                                    </button>
+                                    <button onclick="shareCurrentEvent('whatsapp')" class="py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-700 dark:text-emerald-300 hover:text-white border border-emerald-400/30 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                                        <i class="fab fa-whatsapp"></i>
+                                    </button>
+                                    <button onclick="shareCurrentEvent('copy')" class="py-2.5 rounded-xl bg-slate-900/5 dark:bg-white/10 hover:bg-indigo-600 text-slate-700 dark:text-white hover:text-white border border-slate-300/60 dark:border-white/15 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                                        <i class="fas fa-link"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- DESKTOP FOOTER -->
+        <footer class="hidden lg:flex items-center justify-between px-8 h-12 border-t border-slate-200/70 dark:border-white/[0.08] bg-white/50 dark:bg-[#060916]/85 backdrop-blur-xl text-xs text-slate-600 dark:text-slate-300/85 mt-auto">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="landmark" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span>MET'S School of Engineering, Mala</span>
+                <span class="text-slate-300 dark:text-white/20">|</span>
+                <span class="font-semibold">&copy; <span id="year">2026</span> MET'S IEDC</span>
+            </div>
+            <div class="flex items-center gap-3.5 text-slate-500 dark:text-slate-200">
+                <a href="https://www.instagram.com/metsiedc/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="hover:text-pink-500 transition-colors"><i class="fab fa-instagram"></i></a>
+                <a href="https://x.com/MetsIedc" target="_blank" rel="noopener noreferrer" aria-label="X / Twitter" class="hover:text-sky-400 transition-colors"><i class="fab fa-twitter"></i></a>
+                <a href="https://www.linkedin.com/company/mets-iedc/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="hover:text-sky-500 transition-colors"><i class="fab fa-linkedin"></i></a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- =========================================================
+         MOBILE FIXED BOTTOM TAB BAR
+    ========================================================= -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-4 pt-2 pb-3 bg-white/95 dark:bg-[#090e22]/94 backdrop-blur-2xl border-t border-slate-200 dark:border-white/10 shadow-[0_-10px_30px_rgba(0,0,0,0.12)] dark:shadow-[0_-10px_30px_rgba(0,0,0,0.55)]">
+        <div class="grid grid-cols-4 items-center max-w-md mx-auto">
+            <a href="index.html" class="flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 py-1">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Home</span>
+            </a>
+            <a href="past-events.html" class="flex flex-col items-center gap-1 text-indigo-600 dark:text-indigo-300 py-1">
+                <i data-lucide="archive" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">Archive</span>
+                <span class="w-8 h-[3px] rounded-full bg-gradient-to-r from-violet-500 to-sky-400 mt-0.5"></span>
+            </a>
+            <a href="event.html" class="flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 py-1">
+                <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Events</span>
+            </a>
+            <a id="mobPortalLink" href="login.html" class="flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 py-1">
+                <i data-lucide="user" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Portal</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- =========================================================
+         PHOTO GALLERY LIGHTBOX MODAL
+    ========================================================= -->
+    <div id="lightboxModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-xl z-[250] hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeLightbox()">
+        <div class="relative w-full max-w-4xl flex flex-col items-center gap-4">
+            <div class="w-full flex items-center justify-between text-white">
+                <span id="lightboxCounter" class="text-xs font-mono font-bold text-slate-300">1 / 1</span>
+                <div class="flex items-center gap-2">
+                    <a id="lightboxOpenRaw" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold inline-flex items-center gap-1.5">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Open Full
+                    </a>
+                    <button onclick="closeLightbox()" aria-label="Close" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="relative w-full flex items-center justify-center">
+                <button onclick="stepLightbox(-1)" aria-label="Previous photo" class="w-10 h-10 rounded-full bg-white/10 hover:bg-indigo-600 text-white flex items-center justify-center shrink-0 mr-2 sm:mr-4 transition-colors">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                </button>
+                <img id="lightboxImg" src="" alt="Gallery Photo" class="max-h-[75vh] max-w-[78vw] rounded-2xl object-contain border border-white/15 shadow-2xl bg-black/40">
+                <button onclick="stepLightbox(1)" aria-label="Next photo" class="w-10 h-10 rounded-full bg-white/10 hover:bg-indigo-600 text-white flex items-center justify-center shrink-0 ml-2 sm:ml-4 transition-colors">
+                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
                 </button>
             </div>
         </div>
-    </header>
-
-    <div id="mobile-menu" class="fixed top-0 right-0 w-full h-screen glass-menu z-[200] overflow-y-auto transform translate-x-full transition-transform duration-500 ease-in-out">
-        <div class="flex justify-between items-center p-8">
-            <span class="text-xl font-display font-bold text-white tracking-widest">MENU</span>
-            <button id="close-mobile-menu" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/70 hover:text-white">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-        </div>
-        <nav class="flex flex-col space-y-8 px-8 py-12 text-center">
-            <a href="index.html" class="text-2xl font-display font-light text-white/50 hover:text-white tracking-[0.2em] uppercase transition-colors">Home</a>
-            <a href="announcement.html" class="text-2xl font-display font-light text-white/50 hover:text-white tracking-[0.2em] uppercase transition-colors">Announcement</a>
-            <a href="event.html" class="text-2xl font-display font-bold text-white tracking-[0.2em] uppercase transition-colors">Events</a>
-            <a href="initiatives.html" class="text-2xl font-display font-light text-white/50 hover:text-white tracking-[0.2em] uppercase transition-colors">Initiatives</a>
-            <a href="report.html" class="text-2xl font-display font-light text-white/50 hover:text-white tracking-[0.2em] uppercase transition-colors">Reports</a>
-            <a href="team.html" class="text-2xl font-display font-light text-white/50 hover:text-white tracking-[0.2em] uppercase transition-colors">Ex-Com</a>
-            <a href="contact.html" class="text-2xl font-display font-light text-white/50 hover:text-white tracking-[0.2em] uppercase transition-colors">Contact</a>
-            <div class="pt-8 mt-8 border-t border-white/10">
-                <a href="login.html" class="text-sm font-display font-bold text-white tracking-[0.2em] uppercase flex items-center justify-center gap-3 py-4 rounded-xl bg-white/5 border border-white/10">
-                    <i class="fas fa-user-circle"></i> Portal Login
-                </a>
-            </div>
-        </nav>
     </div>
 
-    <main class="flex-grow pt-40 pb-24 relative z-10">
-        
-        <div id="listView">
-            <div class="text-center px-4 mb-24">
-                <div class="inline-flex items-center px-5 py-2 rounded-full glass-panel text-[10px] uppercase tracking-[0.2em] font-bold text-white/70 mb-8">
-                    <span class="w-1.5 h-1.5 rounded-full bg-white mr-3"></span> Our Legacy
-                </div>
-                <h1 class="text-5xl md:text-7xl lg:text-8xl font-display font-black mb-6 text-white tracking-tighter uppercase drop-shadow-2xl">
-                    Archive
-                </h1>
-                <div class="h-[1px] w-24 bg-white/20 mx-auto mb-8"></div>
-                <p class="text-sm md:text-base text-white/50 max-w-2xl mx-auto font-light leading-relaxed tracking-wide">
-                    Explore our history of workshops, hackathons, and seminars. Relive the moments and access detailed event reports.
-                </p>
-                
-                <div class="flex justify-center mt-12 gap-4">
-                    <a href="event.html" class="px-6 py-3 rounded-full text-[10px] uppercase tracking-[0.2em] font-bold text-white/50 hover:text-white transition-colors border border-transparent hover:border-white/10">Active Events</a>
-                    <a href="past-events.html" class="px-6 py-3 rounded-full text-[10px] uppercase tracking-[0.2em] font-bold text-white bg-white/10 border border-white/20">Past Events</a>
-                </div>
-            </div>
-
-            <div id="pastEventsGrid" class="px-4 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <div class="col-span-full text-center py-20 text-white/40 uppercase tracking-widest text-sm animate-pulse">Loading archive...</div>
-            </div>
-        </div>
-
-        <div id="detailView" class="hidden px-4 max-w-5xl mx-auto">
-            <button onclick="closeDetails()" class="mb-10 flex items-center gap-3 text-xs uppercase tracking-widest text-white/50 hover:text-white transition group">
-                <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i> Back to Archive
-            </button>
-
-            <div class="glass-panel p-2 md:p-3 mb-10">
-                <div class="relative w-full h-72 md:h-[28rem] rounded-2xl overflow-hidden bg-[#0a0c0f]">
-                    <img id="detailImage" src="" alt="Event Cover" class="w-full h-full object-cover opacity-80 mix-blend-lighten">
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#0a0c0f] via-transparent to-transparent"></div>
-                    <div class="absolute bottom-0 left-0 p-8 md:p-12 w-full">
-                        <span id="detailDate" class="bg-white/10 backdrop-blur-md border border-white/20 text-white text-[10px] uppercase tracking-widest font-bold px-4 py-2 rounded mb-4 inline-block">--</span>
-                        <h1 id="detailTitle" class="text-3xl md:text-5xl lg:text-6xl font-display font-black text-white leading-tight uppercase tracking-tighter">--</h1>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div class="lg:col-span-2 space-y-8">
-                    <div class="glass-panel p-8 md:p-10">
-                        <h3 class="text-sm font-display font-bold text-white mb-6 uppercase tracking-[0.2em] border-b border-white/10 pb-4">Event Overview</h3>
-                        <p id="detailDescription" class="text-white/50 font-light leading-relaxed tracking-wide whitespace-pre-line text-sm">--</p>
-                    </div>
-
-                    <div class="glass-panel p-8 md:p-10">
-                        <h3 class="text-sm font-display font-bold text-white mb-6 uppercase tracking-[0.2em] border-b border-white/10 pb-4 flex items-center justify-between">
-                            Event Gallery <i data-lucide="image" class="w-4 h-4 text-white/50"></i>
-                        </h3>
-                        <div id="detailGallery" class="grid grid-cols-2 gap-4">
-                            </div>
-                    </div>
-                </div>
-
-                <div class="space-y-6">
-                    <div class="glass-panel p-8 sticky top-32">
-                        <h3 class="text-sm font-display font-bold text-white mb-6 uppercase tracking-[0.2em] border-b border-white/10 pb-4">Resources</h3>
-                        
-                        <a id="reportBtn" href="#" target="_blank" class="w-full bg-white/5 hover:bg-white/10 border border-white/10 text-white p-5 rounded-xl flex items-center justify-between group transition-all mb-8">
-                            <div class="flex items-center gap-4">
-                                <div class="w-10 h-10 rounded border border-white/10 bg-[#0a0c0f] flex items-center justify-center text-white/70 group-hover:text-white transition-colors">
-                                    <i data-lucide="file-text" class="w-4 h-4"></i>
-                                </div>
-                                <div class="text-left">
-                                    <span class="block text-sm font-bold tracking-wide uppercase">Report</span>
-                                    <span class="block text-[10px] text-white/40 tracking-widest uppercase mt-1">PDF Format</span>
-                                </div>
-                            </div>
-                            <i data-lucide="download" class="w-4 h-4 text-white/30 group-hover:text-white transition-colors"></i>
-                        </a>
-
-                        <h4 class="text-[10px] font-bold text-white/50 uppercase tracking-[0.2em] mb-4 text-center">Share Event</h4>
-                        <div class="flex gap-3 justify-center">
-                            <button class="w-10 h-10 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 text-white/70 hover:text-white transition flex items-center justify-center"><i class="fab fa-linkedin-in text-sm"></i></button>
-                            <button class="w-10 h-10 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 text-white/70 hover:text-white transition flex items-center justify-center"><i class="fab fa-whatsapp text-sm"></i></button>
-                            <button class="w-10 h-10 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 text-white/70 hover:text-white transition flex items-center justify-center"><i class="fas fa-link text-sm"></i></button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </main>
-
-    <footer class="glass-panel rounded-none border-x-0 border-b-0 pt-20 pb-10 relative z-10 mt-10">
-        <div class="max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-12 mb-16">
-                <div class="md:col-span-5">
-                    <div class="flex items-center gap-4 mb-6">
-                        <span class="text-3xl font-display font-bold text-white tracking-tight uppercase">MET'S IEDC.</span>
-                    </div>
-                    <p class="text-white/50 text-sm leading-relaxed max-w-md font-light tracking-wide">
-                        Fostering a culture of innovation and entrepreneurship among students at MET'S School of Engineering. Supported by Kerala Startup Mission.
-                    </p>
-                </div>
-                
-                <div class="md:col-span-3">
-                    <h3 class="text-[10px] font-bold text-white mb-6 uppercase tracking-[0.2em]">Navigation</h3>
-                    <ul class="space-y-4 text-sm font-light text-white/50 tracking-wide">
-                        <li><a href="about.html" class="hover:text-white transition-colors">About Story</a></li>
-                        <li><a href="event.html" class="text-white transition-colors">Latest Events</a></li>
-                        <li><a href="initiatives.html" class="hover:text-white transition-colors">Our Initiatives</a></li>
-                        <li><a href="https://startupmission.kerala.gov.in/" target="_blank" class="hover:text-white transition-colors">Kerala Startup Mission</a></li>
-                    </ul>
-                </div>
-                
-                <div class="md:col-span-4">
-                    <h3 class="text-[10px] font-bold text-white mb-6 uppercase tracking-[0.2em]">Connect</h3>
-                    <div class="space-y-4 text-sm font-light text-white/50 tracking-wide mb-8">
-                        <p>MET'S School of Engineering,<br>Mala, Thrissur, Kerala</p>
-                        <p class="hover:text-white transition-colors cursor-pointer">+91 7306226875</p>
-                        <p class="hover:text-white transition-colors cursor-pointer">metsenggiedc@gmail.com</p>
-                    </div>
-                    <div class="flex space-x-4">
-                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-all"><i class="fab fa-instagram"></i></a>
-                        <a href="https://x.com/MetsIedc" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-all"><i class="fab fa-twitter"></i></a>
-                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-all"><i class="fab fa-linkedin-in"></i></a>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-light text-white/40 tracking-widest uppercase">
-                <p>© <span id="year">2026</span> MET'S IEDC. All rights reserved.</p>
-                <div class="flex space-x-6">
-                    <a href="#" class="hover:text-white transition-colors">Privacy</a>
-                    <a href="#" class="hover:text-white transition-colors">Terms</a>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <div class="fixed bottom-0 left-0 w-full bg-[#0a0c0f]/90 backdrop-blur-lg border-t border-white/10 z-[100] md:hidden pb-safe">
-        <div class="flex justify-around items-center px-2 py-3">
-            <a href="index.html" class="flex flex-col items-center gap-1 text-white/40 hover:text-white transition-colors">
-                <i class="fas fa-home text-lg"></i>
-                <span class="text-[9px] uppercase tracking-wider font-medium">Home</span>
-            </a>
-            <a href="event.html" class="flex flex-col items-center gap-1 text-white">
-                <i class="far fa-calendar-alt text-lg"></i>
-                <span class="text-[9px] uppercase tracking-wider font-medium">Events</span>
-            </a>
-            <a href="initiatives.html" class="flex flex-col items-center gap-1 text-white/40 hover:text-white transition-colors">
-                <i class="fas fa-rocket text-lg"></i>
-                <span class="text-[9px] uppercase tracking-wider font-medium">Initiatives</span>
-            </a>
-            <a href="login.html" class="flex flex-col items-center gap-1 text-white/40 hover:text-white transition-colors">
-                <i class="far fa-user text-lg"></i>
-                <span class="text-[9px] uppercase tracking-wider font-medium">Profile</span>
-            </a>
-        </div>
-    </div>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        lucide.createIcons();
-
-        // Mobile Menu Logic
-        const btn = document.getElementById('mobile-menu-button');
-        const menu = document.getElementById('mobile-menu');
-        const closeBtn = document.getElementById('close-mobile-menu');
-
-        function toggleMobileMenu() {
-            if(menu.classList.contains('translate-x-full')) {
-                menu.classList.remove('translate-x-full');
-                menu.classList.add('translate-x-0');
-                document.body.style.overflow = 'hidden';
-            } else {
-                menu.classList.add('translate-x-full');
-                menu.classList.remove('translate-x-0');
-                document.body.style.overflow = '';
-            }
-        }
-        
-        if(btn) btn.addEventListener('click', toggleMobileMenu);
-        if(closeBtn) closeBtn.addEventListener('click', toggleMobileMenu);
-
-        const menuLinks = menu.querySelectorAll('#mobile-menu a');
-        menuLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                if (!menu.classList.contains('translate-x-full')) {
-                    toggleMobileMenu();
-                }
-            });
-        });
-
-        // Navbar Scroll Effect
-        window.addEventListener('scroll', () => {
-            const nav = document.getElementById('navbar');
-            if (window.scrollY > 50) { 
-                nav.classList.add('scrolled-nav');
-                nav.classList.remove('py-4');
-            } else { 
-                nav.classList.remove('scrolled-nav');
-                nav.classList.add('py-4');
-            }
-        });
-
-        const firebaseConfig = {
-          apiKey: "AIzaSyAIn9hB7Hx4Nwwk5Ar9bE3tFuo40VkBcc8",
-          authDomain: "metsiedc-3010e.firebaseapp.com",
-          databaseURL: "https://metsiedc-3010e-default-rtdb.firebaseio.com",
-          projectId: "metsiedc-3010e",
-          storageBucket: "metsiedc-3010e.firebasestorage.app",
-          messagingSenderId: "954403413150",
-          appId: "1:954403413150:web:2523a3377f15a3d6002f8f",
-          measurementId: "G-6E7EK0D7JG"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-
-        // --- THE MAGIC FIXER FUNCTION ---
-        function getDirectDriveLink(url) {
-            if (!url) return 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=2000'; // Default Fallback
-            
-            let fileId = null;
-
-            if (url.includes('/file/d/')) {
-                fileId = url.split('/file/d/')[1].split('/')[0];
-            } 
-            else if (url.includes('id=')) {
-                fileId = url.split('id=')[1].split('&')[0];
-            }
-
-            if (fileId) {
-                return `https://lh3.googleusercontent.com/d/${fileId}`;
-            }
-            
-            return url;
-        }
-
-        // --- FETCH AND RENDER ---
-        async function loadPastEvents() {
-            const grid = document.getElementById('pastEventsGrid');
-            grid.innerHTML = '<div class="col-span-full text-center py-20 text-white/40 uppercase tracking-widest text-sm animate-pulse">Loading archive...</div>';
-
-            try {
-                const q = query(collection(db, "past_events"), orderBy("date", "desc"));
-                const snap = await getDocs(q);
-
-                if (snap.empty) {
-                    grid.innerHTML = `
-                        <div class="col-span-full text-center py-20">
-                            <div class="inline-flex glass-panel p-6 rounded-full mb-6"><i data-lucide="archive" class="w-8 h-8 text-white/30"></i></div>
-                            <p class="text-white/50 text-sm tracking-widest uppercase font-bold">No past events found in the archive.</p>
-                        </div>`;
-                    lucide.createIcons();
-                    return;
-                }
-
-                grid.innerHTML = '';
-                snap.forEach(doc => {
-                    const data = doc.data();
-                    const fixedImage = getDirectDriveLink(data.coverImage);
-
-                    const card = document.createElement('div');
-                    card.className = "glass-panel overflow-hidden group cursor-pointer h-full flex flex-col glass-hover p-0";
-                    card.onclick = () => showEventDetails(data);
-
-                    card.innerHTML = `
-                        <div class="relative h-56 overflow-hidden border-b border-white/5">
-                            <img src="${fixedImage}" 
-                                 alt="${data.title}" 
-                                 class="w-full h-full object-cover group-hover:scale-105 opacity-80 mix-blend-lighten transition duration-700" 
-                                 loading="lazy"
-                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1517245386807-bb43f82c33c4';">
-                            
-                            <div class="absolute inset-0 bg-black/40 group-hover:bg-transparent transition duration-700"></div>
-                            <div class="absolute top-4 left-4 bg-[#0a0c0f]/80 backdrop-blur-md px-3 py-1.5 rounded text-[10px] uppercase tracking-widest font-bold text-white border border-white/10 shadow-lg">
-                                ${new Date(data.date).toLocaleDateString()}
-                            </div>
-                        </div>
-                        <div class="p-8 flex-grow flex flex-col">
-                            <h3 class="text-xl md:text-2xl font-display font-bold text-white mb-3 uppercase tracking-tight line-clamp-2">${data.title}</h3>
-                            <p class="text-white/50 text-sm mb-6 line-clamp-3 flex-grow font-light leading-relaxed tracking-wide">${data.description}</p>
-                            <div class="flex items-center text-white/70 text-[10px] tracking-[0.2em] uppercase font-bold mt-auto group-hover:text-white transition-colors">
-                                View Details <i data-lucide="arrow-right" class="w-4 h-4 ml-3 group-hover:translate-x-2 transition-transform duration-300"></i>
-                            </div>
-                        </div>
-                    `;
-                    grid.appendChild(card);
-                });
-                lucide.createIcons();
-
-            } catch (e) {
-                console.error("Error:", e);
-                grid.innerHTML = `<div class="col-span-full text-center text-red-400">Error loading events: ${e.message}</div>`;
-            }
-        }
-
-        // --- DETAIL VIEW LOGIC ---
-        window.showEventDetails = (data) => {
-            const fixedDetailImage = getDirectDriveLink(data.coverImage);
-            document.getElementById('detailImage').src = fixedDetailImage;
-            
-            document.getElementById('detailTitle').textContent = data.title;
-            document.getElementById('detailDate').textContent = new Date(data.date).toDateString();
-            document.getElementById('detailDescription').textContent = data.description;
-            
-            // Handle Report Button
-            const reportBtn = document.getElementById('reportBtn');
-            if (data.reportUrl && data.reportUrl.trim() !== "") {
-                reportBtn.href = data.reportUrl;
-                reportBtn.classList.remove('opacity-50', 'pointer-events-none');
-                reportBtn.querySelector('span.text-\\[10px\\]').textContent = "Click to Download";
-            } else {
-                reportBtn.href = "#";
-                reportBtn.classList.add('opacity-50', 'pointer-events-none');
-                reportBtn.querySelector('span.text-\\[10px\\]').textContent = "Not Available";
-            }
-
-            // Handle Gallery Images
-            const galleryGrid = document.getElementById('detailGallery');
-            galleryGrid.innerHTML = '';
-            
-            if (data.gallery && data.gallery.length > 0) {
-                data.gallery.forEach(imgUrl => {
-                    const fixedGalleryUrl = getDirectDriveLink(imgUrl);
-                    
-                    const imgContainer = document.createElement('div');
-                    imgContainer.className = "overflow-hidden rounded-xl border border-white/10 bg-[#0a0c0f] aspect-[4/3]";
-                    
-                    const img = document.createElement('img');
-                    img.src = fixedGalleryUrl;
-                    img.className = "w-full h-full object-cover opacity-80 hover:opacity-100 hover:scale-110 transition duration-500 cursor-pointer mix-blend-lighten";
-                    img.onclick = () => window.open(fixedGalleryUrl, '_blank');
-                    img.onerror = function() { imgContainer.style.display = 'none'; }; 
-                    
-                    imgContainer.appendChild(img);
-                    galleryGrid.appendChild(imgContainer);
-                });
-            } else {
-                galleryGrid.innerHTML = '<p class="text-white/30 text-xs tracking-widest uppercase col-span-2 italic pt-2">No additional photos.</p>';
-            }
-
-            // Switch View
-            document.getElementById('listView').classList.add('hidden');
-            document.getElementById('detailView').classList.remove('hidden');
-            window.scrollTo(0, 0);
-        };
-
-        window.closeDetails = () => {
-            document.getElementById('detailView').classList.add('hidden');
-            document.getElementById('listView').classList.remove('hidden');
-            window.scrollTo(0, 0);
-        };
-
-        // Load on start
-        loadPastEvents();
-    </script>
-
+    <!-- =========================================================
+         UI HELPERS, THEME SYNC & PWA SERVICE WORKER
+    ========================================================= -->
     <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        let toastTimer = null;
+        window.showToast = function(msg, type = 'info') {
+            const toast = document.getElementById('os-toast');
+            const msgEl = document.getElementById('os-toast-msg');
+            const iconWrap = document.getElementById('os-toast-icon');
+            if (!toast || !msgEl) return;
+            msgEl.textContent = msg;
+            if (iconWrap) {
+                iconWrap.className = type === 'error'
+                    ? 'w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center shrink-0'
+                    : 'w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white flex items-center justify-center shrink-0';
+            }
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, 3200);
+        };
+
+        window.syncThemeUI = function() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', isDark ? '#060916' : '#eef2fb');
+            const icon = document.getElementById('theme-icon');
+            if (icon) {
+                icon.setAttribute('data-lucide', isDark ? 'moon' : 'sun');
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+        };
+
+        window.toggleTheme = function() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('iedc-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+            window.syncThemeUI();
+        };
+
+        window.toggleMobileSidebar = function() {
+            const menu = document.getElementById('mobile-sidebar');
+            const overlay = document.getElementById('mobile-sidebar-overlay');
+            if (!menu || !overlay) return;
+            if (menu.classList.contains('-translate-x-full')) {
+                menu.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                menu.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            window.syncThemeUI();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+
+        // PWA Service Worker Update Handler (Preserved)
         let newWorker;
         const updateBanner = document.getElementById('pwa-update-banner');
         const refreshBtn = document.getElementById('pwa-refresh-btn');
@@ -514,20 +628,18 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').then(registration => {
-                    console.log('ServiceWorker registered');
-
                     registration.addEventListener('updatefound', () => {
                         newWorker = registration.installing;
                         newWorker.addEventListener('statechange', () => {
                             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                updateBanner.classList.remove('hidden');
-                                updateBanner.classList.add('flex');
+                                updateBanner?.classList.remove('hidden');
+                                updateBanner?.classList.add('flex');
                             }
                         });
                     });
-                });
+                }).catch(() => {});
 
-                let refreshing;
+                let refreshing = false;
                 navigator.serviceWorker.addEventListener('controllerchange', () => {
                     if (refreshing) return;
                     refreshing = true;
@@ -536,14 +648,369 @@
             });
         }
 
-        if (refreshBtn) {
-            refreshBtn.addEventListener('click', () => {
-                if (newWorker) {
-                    newWorker.postMessage({ action: 'skipWaiting' });
-                }
-                updateBanner.classList.add('hidden'); 
-            });
+        refreshBtn?.addEventListener('click', () => {
+            if (newWorker) newWorker.postMessage({ action: 'skipWaiting' });
+            updateBanner?.classList.add('hidden');
+        });
+    </script>
+
+    <!-- =========================================================
+         FIREBASE ARCHIVE SYNC, DRIVE RESOLVER & LIGHTBOX ENGINE
+    ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { initializeFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAIn9hB7Hx4Nwwk5Ar9bE3tFuo40VkBcc8",
+            authDomain: "metsiedc-3010e.firebaseapp.com",
+            databaseURL: "https://metsiedc-3010e-default-rtdb.firebaseio.com",
+            projectId: "metsiedc-3010e",
+            storageBucket: "metsiedc-3010e.firebasestorage.app",
+            messagingSenderId: "954403413150",
+            appId: "1:954403413150:web:2523a3377f15a3d6002f8f"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = initializeFirestore(app, { experimentalForceLongPolling: true });
+
+        const FALLBACK_COVER = 'https://placehold.co/800x500/101832/a5b4fc?text=MET%27S+IEDC+Archive';
+        const esc = (s) => (s || '').toString().replace(/[&<>'"]/g, t => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[t] || t));
+
+        function safeUrl(url) {
+            if (!url || typeof url !== 'string') return '#';
+            try {
+                const parsed = new URL(url.trim(), window.location.origin);
+                return ['https:', 'http:'].includes(parsed.protocol) ? parsed.href : '#';
+            } catch { return '#'; }
         }
+
+        /**
+         * Converts Google Drive share URLs into direct renderable image URLs
+         * while rejecting unsafe protocols.
+         */
+        function getDirectDriveLink(url) {
+            if (!url || typeof url !== 'string') return FALLBACK_COVER;
+            const trimmed = url.trim();
+            if (!trimmed) return FALLBACK_COVER;
+            let fileId = null;
+            if (trimmed.includes('/file/d/')) {
+                fileId = trimmed.split('/file/d/')[1].split('/')[0];
+            } else if (trimmed.includes('id=')) {
+                fileId = trimmed.split('id=')[1].split('&')[0];
+            }
+            if (fileId) {
+                return `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}`;
+            }
+            const verified = safeUrl(trimmed);
+            return verified !== '#' ? verified : FALLBACK_COVER;
+        }
+
+        function parseEventTimestamp(dateVal) {
+            if (!dateVal) return 0;
+            const t = new Date(dateVal).getTime();
+            return Number.isFinite(t) ? t : 0;
+        }
+
+        function formatEventDate(dateVal) {
+            if (!dateVal) return 'Archived';
+            const d = new Date(dateVal);
+            if (isNaN(d.getTime())) return String(dateVal);
+            return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        // State
+        let allPastEvents = [];
+        let activeYearFilter = 'all';
+        let activeSearchQuery = '';
+        let activeDetailEvent = null;
+        let lightboxUrls = [];
+        let lightboxIdx = 0;
+        let deepLinkHandled = false;
+
+        // Auth state updates portal buttons seamlessly
+        onAuthStateChanged(auth, (user) => {
+            if (user && !user.isAnonymous) {
+                ['sidebarPortalLink', 'mobilePortalLink', 'topPortalLink', 'mobPortalLink'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.href = 'student-dashboard.html';
+                });
+                ['sidebarPortalLabel', 'mobilePortalLabel', 'topPortalLabel'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = 'Dashboard';
+                });
+            }
+        });
+
+        // Live Firestore Sync for `past_events`
+        onSnapshot(collection(db, "past_events"), (snap) => {
+            const list = [];
+            snap.forEach(d => {
+                const raw = d.data();
+                const ts = parseEventTimestamp(raw.date || raw.timestamp);
+                const yr = ts ? String(new Date(ts).getFullYear()) : 'Archive';
+                list.push({ id: d.id, ...raw, _ts: ts, _year: yr });
+            });
+            list.sort((a, b) => b._ts - a._ts);
+            allPastEvents = list;
+
+            renderYearFilterPills();
+            renderArchiveGrid();
+
+            // Support deep link ?event=DOC_ID
+            if (!deepLinkHandled) {
+                deepLinkHandled = true;
+                const reqId = new URLSearchParams(window.location.search).get('event');
+                if (reqId) {
+                    const target = allPastEvents.find(e => e.id === reqId);
+                    if (target) window.showEventDetails(target);
+                }
+            }
+        }, (err) => {
+            console.error("Archive Sync Error:", err);
+            const grid = document.getElementById('pastEventsGrid');
+            if (grid) grid.innerHTML = `<div class="col-span-full os-card rounded-3xl p-10 text-center text-rose-500 text-xs font-bold">Error loading archive: ${esc(err.message)}</div>`;
+        });
+
+        function renderYearFilterPills() {
+            const wrap = document.getElementById('yearFilterPills');
+            if (!wrap) return;
+            const years = [...new Set(allPastEvents.map(e => e._year).filter(y => y && y !== 'Archive'))].sort((a, b) => b.localeCompare(a));
+            const allOptions = ['all', ...years];
+            wrap.innerHTML = allOptions.map(y => {
+                const isSelected = activeYearFilter === y;
+                const label = y === 'all' ? 'All Years' : y;
+                const cls = isSelected
+                    ? 'year-pill px-4 py-2 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm whitespace-nowrap'
+                    : 'year-pill px-4 py-2 rounded-full text-xs font-bold bg-white/80 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-indigo-400/50 whitespace-nowrap';
+                return `<button type="button" onclick="setYearFilter('${esc(y)}')" data-year="${esc(y)}" class="${cls}">${esc(label)}</button>`;
+            }).join('');
+        }
+
+        window.setYearFilter = (year) => {
+            activeYearFilter = year;
+            renderYearFilterPills();
+            renderArchiveGrid();
+        };
+
+        window.filterArchive = (q) => {
+            activeSearchQuery = (q || '').trim().toLowerCase();
+            renderArchiveGrid();
+        };
+
+        function renderArchiveGrid() {
+            const grid = document.getElementById('pastEventsGrid');
+            const countLabel = document.getElementById('archiveCountLabel');
+            if (!grid) return;
+
+            const filtered = allPastEvents.filter(ev => {
+                if (activeYearFilter !== 'all' && ev._year !== activeYearFilter) return false;
+                if (activeSearchQuery) {
+                    const hay = `${ev.title || ''} ${ev.description || ''} ${ev._year || ''}`.toLowerCase();
+                    if (!hay.includes(activeSearchQuery)) return false;
+                }
+                return true;
+            });
+
+            if (countLabel) {
+                countLabel.textContent = `${filtered.length} Archived Event${filtered.length === 1 ? '' : 's'}`;
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full os-card rounded-3xl p-14 text-center space-y-2.5 border-dashed">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 text-indigo-500 dark:text-indigo-400 flex items-center justify-center mx-auto">
+                            <i data-lucide="archive" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-800 dark:text-white">No past events found</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Try clearing your search or selecting another year.</p>
+                    </div>`;
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = '';
+            filtered.forEach(ev => {
+                const fixedImg = getDirectDriveLink(ev.coverImage);
+                const photoCnt = Array.isArray(ev.gallery) ? ev.gallery.length : 0;
+                const hasReport = ev.reportUrl && safeUrl(ev.reportUrl) !== '#';
+
+                const card = document.createElement('article');
+                card.className = 'os-card archive-card rounded-[1.8rem] overflow-hidden flex flex-col cursor-pointer group';
+                card.onclick = () => window.showEventDetails(ev);
+                card.innerHTML = `
+                    <div class="relative h-52 overflow-hidden bg-slate-900 border-b border-slate-200/70 dark:border-white/10">
+                        <img src="${fixedImg}" alt="${esc(ev.title || 'Past Event')}" loading="lazy"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                             onerror="this.onerror=null; this.src='${FALLBACK_COVER}';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#050816]/80 via-transparent to-transparent"></div>
+                        <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#070b1e]/80 backdrop-blur-md border border-white/15 text-[10px] font-bold text-white font-mono">
+                            ${esc(formatEventDate(ev.date))}
+                        </span>
+                        ${hasReport ? `<span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-emerald-500/85 text-white text-[9px] font-extrabold uppercase tracking-wider shadow-sm">Report PDF</span>` : ''}
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <h3 class="text-lg font-display font-extrabold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors line-clamp-2 leading-snug mb-2">
+                            ${esc(ev.title || 'Untitled Event')}
+                        </h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed flex-grow mb-5">
+                            ${esc(ev.description || 'Highlights and report from this MET\'S IEDC event.')}
+                        </p>
+                        <div class="flex items-center justify-between pt-3.5 border-t border-slate-200/70 dark:border-white/10 text-[11px] font-bold">
+                            <span class="text-slate-500 dark:text-slate-400 inline-flex items-center gap-1.5">
+                                <i data-lucide="image" class="w-3.5 h-3.5 text-violet-500 dark:text-violet-400"></i> ${photoCnt} Photo${photoCnt === 1 ? '' : 's'}
+                            </span>
+                            <span class="text-indigo-600 dark:text-indigo-300 inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                                View Details <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </span>
+                        </div>
+                    </div>`;
+                grid.appendChild(card);
+            });
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        // --- DETAIL VIEW ---
+        window.showEventDetails = (data) => {
+            activeDetailEvent = data;
+            document.getElementById('detailImage').src = getDirectDriveLink(data.coverImage);
+            document.getElementById('detailTitle').textContent = data.title || 'Archived Event';
+            document.getElementById('detailDate').textContent = formatEventDate(data.date);
+            document.getElementById('detailDescription').textContent = data.description || 'No overview description provided.';
+
+            // Update URL query cleanly for direct sharing without reload
+            try {
+                const url = new URL(window.location.href);
+                if (data.id) url.searchParams.set('event', data.id);
+                window.history.replaceState({}, '', url.toString());
+            } catch {}
+
+            // Report Download Button
+            const reportBtn = document.getElementById('reportBtn');
+            const reportStatus = document.getElementById('reportStatusLabel');
+            const safeReport = safeUrl(data.reportUrl);
+            if (safeReport !== '#') {
+                reportBtn.href = safeReport;
+                reportBtn.classList.remove('opacity-50', 'pointer-events-none');
+                if (reportStatus) reportStatus.textContent = 'Click to Download';
+            } else {
+                reportBtn.href = '#';
+                reportBtn.classList.add('opacity-50', 'pointer-events-none');
+                if (reportStatus) reportStatus.textContent = 'Not Available';
+            }
+
+            // Gallery Photos + Lightbox Binding
+            const galleryGrid = document.getElementById('detailGallery');
+            const galleryCount = document.getElementById('detailGalleryCount');
+            galleryGrid.innerHTML = '';
+
+            const rawGallery = Array.isArray(data.gallery) ? data.gallery.filter(Boolean) : [];
+            lightboxUrls = rawGallery.map(u => getDirectDriveLink(u));
+            if (galleryCount) galleryCount.textContent = `${lightboxUrls.length} Photo${lightboxUrls.length === 1 ? '' : 's'}`;
+
+            if (lightboxUrls.length > 0) {
+                lightboxUrls.forEach((imgUrl, idx) => {
+                    const wrap = document.createElement('button');
+                    wrap.type = 'button';
+                    wrap.className = 'overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-900 aspect-[4/3] group relative focus:outline-none';
+                    wrap.onclick = () => openLightbox(idx);
+
+                    const img = document.createElement('img');
+                    img.src = imgUrl;
+                    img.alt = `${data.title || 'Event'} photo ${idx + 1}`;
+                    img.loading = 'lazy';
+                    img.className = 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500';
+                    img.onerror = () => { wrap.style.display = 'none'; };
+
+                    wrap.appendChild(img);
+                    galleryGrid.appendChild(wrap);
+                });
+            } else {
+                galleryGrid.innerHTML = '<p class="col-span-full text-slate-500 dark:text-slate-400 text-xs italic py-4">No additional photos uploaded for this event.</p>';
+            }
+
+            document.getElementById('listView').classList.add('hidden');
+            document.getElementById('detailView').classList.remove('hidden');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.closeDetails = () => {
+            activeDetailEvent = null;
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('event');
+                window.history.replaceState({}, '', url.toString());
+            } catch {}
+            document.getElementById('detailView').classList.add('hidden');
+            document.getElementById('listView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // --- WORKING SHARE HANDLERS (LinkedIn, WhatsApp, Copy Link) ---
+        window.shareCurrentEvent = (platform) => {
+            const shareUrl = window.location.href;
+            const title = activeDetailEvent?.title || "MET'S IEDC Past Event";
+            const text = `Check out "${title}" in the MET'S IEDC Past Events Archive: ${shareUrl}`;
+
+            if (platform === 'linkedin') {
+                window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`, '_blank', 'noopener,noreferrer');
+            } else if (platform === 'whatsapp') {
+                window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+            } else {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = shareUrl;
+                    ta.setAttribute('readonly', '');
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    window.showToast('Archive event link copied to clipboard!');
+                } catch {
+                    window.showToast('Unable to copy link.', 'error');
+                }
+            }
+        };
+
+        // --- GALLERY LIGHTBOX CONTROLS ---
+        function renderLightboxFrame() {
+            if (lightboxUrls.length === 0) return;
+            const url = lightboxUrls[lightboxIdx];
+            document.getElementById('lightboxImg').src = url;
+            document.getElementById('lightboxOpenRaw').href = url;
+            document.getElementById('lightboxCounter').textContent = `${lightboxIdx + 1} / ${lightboxUrls.length}`;
+        }
+
+        window.openLightbox = (idx) => {
+            if (lightboxUrls.length === 0) return;
+            lightboxIdx = idx;
+            renderLightboxFrame();
+            document.getElementById('lightboxModal').classList.remove('hidden');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        };
+
+        window.closeLightbox = () => {
+            document.getElementById('lightboxModal')?.classList.add('hidden');
+        };
+
+        window.stepLightbox = (delta) => {
+            if (lightboxUrls.length === 0) return;
+            lightboxIdx = (lightboxIdx + delta + lightboxUrls.length) % lightboxUrls.length;
+            renderLightboxFrame();
+        };
+
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('lightboxModal');
+            if (!modal || modal.classList.contains('hidden')) return;
+            if (e.key === 'Escape') window.closeLightbox();
+            if (e.key === 'ArrowLeft') window.stepLightbox(-1);
+            if (e.key === 'ArrowRight') window.stepLightbox(1);
+        });
     </script>
 </body>
 </html>
