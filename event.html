@@ -1,52 +1,64 @@
-
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Event Registration | MET'S IEDC</title>
-    <link rel="icon" type="image/jpeg" href="assets/images/logos/MSEM-removebg-preview.png">
+    <title>Events &amp; Registration | MET'S IEDC • IEDC OS 1.0</title>
+
+    <!-- Early Theme Initialization (Syncs with all IEDC OS 1.0 pages) -->
+    <script>
+        (function () {
+            try {
+                const saved = localStorage.getItem('iedc-theme');
+                if (saved === 'light') document.documentElement.classList.remove('dark');
+                else document.documentElement.classList.add('dark');
+            } catch (e) {}
+        })();
+    </script>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#050505">
+    <meta name="theme-color" content="#060916">
     <link rel="apple-touch-icon" href="assets/images/logos/MSEM-removebg-preview.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="icon" type="image/png" href="assets/images/logos/MSEM-removebg-preview.png">
 
+    <!-- Icons & Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- External Libraries -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- Tailwind Config -->
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: { 
+                    fontFamily: {
                         sans: ['Inter', 'sans-serif'],
                         display: ['Plus Jakarta Sans', 'sans-serif']
                     },
                     colors: {
-                        dark: {
-                            base: '#050505',
-                            panel: 'rgba(20, 20, 25, 0.6)',
-                            border: 'rgba(255, 255, 255, 0.08)'
-                        },
-                        glow: {
-                            purple: '#9333ea',
-                            orange: '#ea580c',
-                            blue: '#2563eb'
+                        os: {
+                            bg: '#050816',
+                            sidebar: '#090e20',
+                            card: '#101832',
+                            blue: '#3b82f6',
+                            indigo: '#6366f1',
+                            purple: '#8b5cf6',
+                            amber: '#f59e0b',
+                            emerald: '#10b981'
                         }
                     },
                     animation: {
                         'float': 'float 6s ease-in-out infinite',
-                        'pulse-glow': 'pulseGlow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'pulse-glow': 'pulseGlow 5s ease-in-out infinite'
                     },
                     keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-10px)' },
-                        },
-                        pulseGlow: {
-                            '0%, 100%': { opacity: '0.3' },
-                            '50%': { opacity: '0.6' },
-                        }
+                        float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-6px)' } },
+                        pulseGlow: { '0%, 100%': { opacity: '0.35' }, '50%': { opacity: '0.7' } }
                     }
                 }
             }
@@ -54,609 +66,1221 @@
     </script>
 
     <style>
-        body { background-color: #050505; color: #e2e8f0; overflow-x: hidden; }
-
-        .glass-nav {
-            background: rgba(15, 15, 20, 0.4); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.05); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        /* =========================================================
+           IEDC OS 1.0 — MIDNIGHT GLASS & LIGHT MODE DESIGN TOKENS
+        ========================================================= */
+        :root {
+            --bg-canvas: #eef2fb;
+            --bg-sidebar: rgba(255, 255, 255, 0.92);
+            --bg-card: rgba(255, 255, 255, 0.86);
+            --bg-card-inner: rgba(241, 245, 249, 0.88);
+            --bg-input: rgba(255, 255, 255, 0.96);
+            --border-subtle: rgba(15, 23, 42, 0.1);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --shadow-card: 0 14px 36px -10px rgba(37, 99, 235, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05);
         }
 
-        .glass-panel {
-            background: linear-gradient(145deg, rgba(30, 30, 35, 0.8) 0%, rgba(15, 15, 20, 0.6) 100%); backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.02), 0 20px 40px rgba(0,0,0,0.4); position: relative; overflow: hidden; transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        html.dark {
+            --bg-canvas: #050816;
+            --bg-sidebar: rgba(9, 13, 30, 0.94);
+            --bg-card: rgba(16, 23, 48, 0.74);
+            --bg-card-inner: rgba(10, 15, 34, 0.68);
+            --bg-input: rgba(12, 18, 38, 0.88);
+            --border-subtle: rgba(129, 140, 248, 0.18);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --shadow-card: 0 18px 44px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
-        .glass-panel::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); z-index: 1; }
 
-        .glass-badge { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); }
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
 
-        .glass-input { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); color: white; transition: all 0.3s ease; backdrop-filter: blur(10px); }
-        .glass-input:focus { border-color: rgba(37, 99, 235, 0.5); outline: none; box-shadow: 0 0 15px rgba(37, 99, 235, 0.2); }
-        
-        .text-gradient-blue { background: linear-gradient(to right, #93c5fd, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .os-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 76% 10%, rgba(56, 102, 230, 0.28) 0%, transparent 45%),
+                radial-gradient(circle at 22% 18%, rgba(124, 58, 237, 0.2) 0%, transparent 44%),
+                radial-gradient(circle at 86% 80%, rgba(147, 51, 234, 0.2) 0%, transparent 46%),
+                linear-gradient(180deg, #070b1c 0%, #040712 100%);
+        }
 
-        .btn-light { background: #ffffff; color: #000000; transition: all 0.3s ease; }
-        .btn-light:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(255,255,255,0.2); }
-        
-        .btn-primary { background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%); color: #ffffff; transition: all 0.3s ease; }
-        .btn-primary:hover { box-shadow: 0 0 20px rgba(37, 99, 235, 0.5); transform: translateY(-2px); }
+        html:not(.dark) .os-backdrop {
+            background:
+                radial-gradient(circle at 75% 10%, rgba(147, 197, 253, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 18% 18%, rgba(196, 181, 253, 0.35) 0%, transparent 45%),
+                linear-gradient(180deg, #f3f6fd 0%, #e9eef9 100%);
+        }
 
-        .mobile-menu { transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
-        .mobile-menu.open { transform: translateX(0); }
+        .os-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-card);
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+        .os-card:hover { border-color: rgba(139, 92, 246, 0.38); }
 
-        .ticket-cut { border-top: 1px dashed rgba(0,0,0,0.2); position: relative; }
-        .ticket-cut::before, .ticket-cut::after { content: ''; position: absolute; top: -10px; width: 20px; height: 20px; background-color: #050505; border-radius: 50%; }
-        .ticket-cut::before { left: -10px; }
-        .ticket-cut::after { right: -10px; }
+        .sidebar-link {
+            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-radius: 1rem;
+        }
+        .sidebar-link:hover:not(.active) {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: var(--text-primary);
+        }
+        .sidebar-link.active {
+            background: linear-gradient(90deg, #2563eb 0%, #5b52f0 52%, #8b5cf6 100%);
+            color: #ffffff !important;
+            font-weight: 600;
+            box-shadow: 0 8px 24px -4px rgba(99, 102, 241, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+        }
+        .sidebar-link.active i, .sidebar-link.active svg { color: #ffffff !important; }
 
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #050505; }
-        ::-webkit-scrollbar-thumb { background: #222; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #444; }
+        .btn-primary {
+            background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 55%, #3b82f6 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 24px -6px rgba(99, 102, 241, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1.5px);
+            box-shadow: 0 12px 30px -6px rgba(124, 58, 237, 0.72);
+        }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .os-input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            transition: all 0.22s ease;
+            border-radius: 0.9rem;
+        }
+        .os-input::placeholder { color: #64748b; }
+        .os-input:focus {
+            border-color: rgba(129, 140, 248, 0.68);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+        html.dark select.os-input option { background: #0c1229; color: #f8fafc; }
+        html:not(.dark) select.os-input option { background: #ffffff; color: #0f172a; }
+
+        /* Ticket Perforation Cut */
+        .ticket-cut {
+            border-top: 2px dashed rgba(15, 23, 42, 0.14);
+            position: relative;
+        }
+        .ticket-cut::before, .ticket-cut::after {
+            content: '';
+            position: absolute;
+            top: -12px;
+            width: 24px;
+            height: 24px;
+            background-color: var(--bg-canvas);
+            border-radius: 50%;
+        }
+        .ticket-cut::before { left: -12px; }
+        .ticket-cut::after { right: -12px; }
+
+        /* QR Centering */
+        #ticketQRBox img, #ticketQRBox canvas,
+        #upiQRCodeBox img, #upiQRCodeBox canvas {
+            margin: 0 auto;
+            display: block;
+            border-radius: 6px;
+        }
+
+        .spinner {
+            border: 2px solid rgba(148, 163, 184, 0.3);
+            border-radius: 50%;
+            border-top: 2px solid #6366f1;
+            width: 18px;
+            height: 18px;
+            animation: spin 0.9s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.3); border-radius: 9999px; }
 
         @media print {
-            body * { visibility: hidden; background: white !important; }
-            #ticketView, #ticketView * { visibility: visible; }
-            #ticketView { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0; }
+            body { background: #ffffff !important; color: #000000 !important; }
+            body * { visibility: hidden; }
+            #ticketPrintCard, #ticketPrintCard * { visibility: visible; }
+            #ticketPrintCard {
+                position: fixed !important;
+                left: 50%;
+                top: 24px;
+                transform: translateX(-50%);
+                width: 380px;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+            .ticket-cut::before, .ticket-cut::after {
+                background-color: #ffffff !important;
+                border: 1px solid #cbd5e1;
+            }
             .no-print { display: none !important; }
-            .ticket-cut::before, .ticket-cut::after { background-color: white !important; border: 1px solid black; }
-            .ambient-glow { display: none !important; }
         }
     </style>
 </head>
 
-<body class="font-sans antialiased relative min-h-screen flex flex-col selection:bg-glow-blue selection:text-white pb-20 md:pb-0">
+<body class="font-sans antialiased selection:bg-indigo-600 selection:text-white relative min-h-screen">
 
-    <div class="ambient-glow fixed top-[10%] right-[-10%] w-[40vw] h-[40vw] bg-glow-blue/10 blur-[150px] rounded-full mix-blend-screen pointer-events-none z-0 animate-pulse-glow"></div>
-    <div class="ambient-glow fixed bottom-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-glow-purple/10 blur-[150px] rounded-full mix-blend-screen pointer-events-none z-0 animate-pulse-glow" style="animation-delay: 2s;"></div>
-    <div class="ambient-glow fixed inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjIiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wMykiLz48L3N2Zz4=')] opacity-50 z-0 pointer-events-none"></div>
+    <!-- Deep Midnight / Soft Light Ambient Canvas -->
+    <div class="os-backdrop no-print"></div>
 
-    <div id="pwa-update-banner" class="hidden fixed top-24 left-1/2 transform -translate-x-1/2 z-[9999] glass-panel rounded-full px-5 py-3 items-center gap-4 w-[90%] md:w-auto max-w-md transition-all duration-300 border border-glow-blue/50 shadow-[0_0_20px_rgba(37,99,235,0.3)] no-print">
-        <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full bg-glow-blue/20 flex items-center justify-center text-glow-blue"><i class="fas fa-cloud-download-alt"></i></div>
-            <div class="flex flex-col">
-                <span class="text-white text-sm font-semibold">Update Available</span>
-                <span class="text-white/50 text-[10px] uppercase tracking-wider">New version ready</span>
-            </div>
+    <!-- =========================================================
+         CUSTOM TOAST NOTIFICATION (Zero native alert/confirm)
+    ========================================================= -->
+    <div id="os-toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[10000] pointer-events-none opacity-0 -translate-y-4 transition-all duration-300 no-print">
+        <div class="os-card px-4 py-2.5 rounded-full flex items-center gap-3 shadow-2xl border border-indigo-400/35">
+            <span id="os-toast-icon" class="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            </span>
+            <div class="text-xs font-semibold text-slate-900 dark:text-white pr-2" id="os-toast-msg">Ready</div>
         </div>
-        <button id="pwa-refresh-btn" class="ml-auto bg-white text-black text-xs font-bold px-4 py-2 rounded-full transition-colors hover:bg-gray-200">Refresh</button>
     </div>
 
-    <nav class="fixed top-6 left-1/2 -translate-x-1/2 w-[90%] max-w-4xl z-50 glass-nav rounded-full px-2 py-2 flex justify-between items-center transition-all duration-300 no-print" id="navbar">
-        <a href="index.html" class="flex items-center pl-4 group"><span class="text-base font-display font-bold tracking-wider text-white">MET'S IEDC</span></a>
-        
-        <div class="hidden md:flex items-center space-x-1 bg-white/5 rounded-full px-2 py-1">
-            <a href="index.html" class="px-4 py-2 rounded-full text-white/60 hover:text-white hover:bg-white/5 text-xs font-medium transition-colors">Home</a>
-            <a href="event.html" class="px-4 py-2 rounded-full bg-white/10 text-white text-xs font-semibold transition-colors">Events</a>
-            <a href="report.html" class="px-4 py-2 rounded-full text-white/60 hover:text-white hover:bg-white/5 text-xs font-medium transition-colors">Report</a>
-            <a href="initiatives.html" class="px-4 py-2 rounded-full text-white/60 hover:text-white hover:bg-white/5 text-xs font-medium transition-colors">Initiatives</a>
-            <a href="about.html" class="px-4 py-2 rounded-full text-white/60 hover:text-white hover:bg-white/5 text-xs font-medium transition-colors">Story</a>
+    <!-- PWA Update Banner -->
+    <div id="pwa-update-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[9999] os-card rounded-full px-5 py-2.5 items-center gap-4 border border-indigo-400/40 shadow-2xl no-print">
+        <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center"><i class="fas fa-cloud-download-alt text-xs"></i></span>
+            <div class="text-xs font-bold text-slate-900 dark:text-white">Update Available</div>
+        </div>
+        <button id="pwa-refresh-btn" class="btn-primary text-[11px] font-bold px-3.5 py-1.5 rounded-full">Refresh</button>
+    </div>
+
+    <!-- =========================================================
+         1. DESKTOP FIXED LEFT SIDEBAR (Unified IEDC OS 1.0 Shell)
+    ========================================================= -->
+    <aside class="hidden lg:flex fixed top-0 left-0 bottom-0 w-[238px] flex-col justify-between py-6 px-4 border-r border-slate-200/70 dark:border-white/[0.08] z-40 no-print" style="background: var(--bg-sidebar); backdrop-filter: blur(24px);">
+        <div class="flex flex-col gap-5 overflow-y-auto pr-1">
+            <!-- Brand Header -->
+            <a href="index.html" class="px-2 pt-1 block group">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-10 h-10 shrink-0 flex items-center justify-center">
+                        <img src="assets/images/logos/MSEM-removebg-preview.png" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" alt="MET'S IEDC" class="w-10 h-10 object-contain dark:brightness-110">
+                        <svg class="w-9 h-9 hidden" viewBox="0 0 40 40" fill="none">
+                            <circle cx="15" cy="9" r="3.6" fill="#F59E0B"/>
+                            <path d="M12 15C16 15 19.5 18 21 22.5C22.5 16 25.5 11.5 29 9.5C27 15.5 27 21 23 26.5C20 30.5 18.5 33.5 18.5 36.5C15.5 34 15.5 29 16 25C12.5 24 9.5 20.5 9.5 16.5C9.5 15.5 10.5 15 12 15Z" fill="currentColor" class="text-slate-900 dark:text-white"/>
+                        </svg>
+                    </div>
+                    <div class="leading-none">
+                        <div class="text-[11px] font-bold tracking-[0.14em] text-slate-500 dark:text-slate-300 uppercase">MET'S</div>
+                        <div class="text-[22px] font-display font-extrabold tracking-tight text-slate-900 dark:text-white leading-none mt-0.5">IEDC</div>
+                    </div>
+                </div>
+                <div class="pl-3 border-l border-slate-300 dark:border-white/15 ml-2">
+                    <p class="text-[10px] leading-[1.35] font-medium text-slate-500 dark:text-slate-400">
+                        Innovation &amp;<br>Entrepreneurship<br>Development Centre
+                    </p>
+                </div>
+            </a>
+
+            <!-- Navigation Links -->
+            <nav class="flex flex-col gap-1 text-[13px]">
+                <a href="index.html" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5">
+                    <i data-lucide="home" class="w-4 h-4 shrink-0 text-slate-400"></i><span>Home Hub</span>
+                </a>
+                <a href="event.html" class="sidebar-link active w-full flex items-center gap-3 px-4 py-2.5">
+                    <i data-lucide="calendar-days" class="w-4 h-4 shrink-0"></i><span>Events</span>
+                </a>
+                <a href="startupcell.html" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5">
+                    <i data-lucide="rocket" class="w-4 h-4 shrink-0 text-violet-400"></i><span>Startup Cell</span>
+                </a>
+                <a href="announcement.html" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5">
+                    <i data-lucide="megaphone" class="w-4 h-4 shrink-0 text-sky-400"></i><span>Notice Board</span>
+                </a>
+                <a href="certificate.html" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5">
+                    <i data-lucide="award" class="w-4 h-4 shrink-0 text-amber-400"></i><span>Certificates</span>
+                </a>
+                <a href="about.html" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5">
+                    <i data-lucide="info" class="w-4 h-4 shrink-0 text-indigo-400"></i><span>Our Story</span>
+                </a>
+                <a href="contact.html" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5">
+                    <i data-lucide="mail" class="w-4 h-4 shrink-0 text-emerald-400"></i><span>Contact Us</span>
+                </a>
+                <div class="pt-3 mt-2 border-t border-slate-200/70 dark:border-white/10">
+                    <button onclick="toggleHistoryModal()" class="sidebar-link w-full flex items-center justify-between px-4 py-2.5 text-left">
+                        <span class="flex items-center gap-3"><i data-lucide="ticket" class="w-4 h-4 text-purple-400"></i><span>My Tickets</span></span>
+                        <span id="sidebarTicketCount" class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-500 dark:text-indigo-300 text-[10px] font-extrabold">0</span>
+                    </button>
+                </div>
+            </nav>
         </div>
 
-        <div class="hidden md:flex items-center gap-3 pr-2">
-            <button onclick="toggleHistoryModal()" class="text-white/70 hover:text-white text-xs font-semibold px-4 py-2 flex items-center gap-2 transition-colors border border-transparent hover:border-white/10 rounded-full bg-white/5">
-                <i data-lucide="ticket" class="w-4 h-4"></i> My Tickets
+        <!-- Portal CTA -->
+        <div class="space-y-2.5">
+            <a id="sidebarPortalLink" href="login.html" class="btn-primary w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+                <i data-lucide="log-in" class="w-4 h-4"></i> <span id="sidebarPortalLabel">Member Portal</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- =========================================================
+         2. MOBILE SLIDE-OVER DRAWER (Fixed open/close state)
+    ========================================================= -->
+    <div id="mobile-sidebar-overlay" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-[100] hidden lg:hidden no-print" onclick="toggleMobileSidebar()"></div>
+    <aside id="mobile-sidebar" class="fixed top-0 left-0 h-full w-72 bg-white/95 dark:bg-[#080d20]/96 backdrop-blur-2xl border-r border-slate-200 dark:border-white/10 z-[200] transform -translate-x-full transition-transform duration-300 lg:hidden flex flex-col shadow-2xl no-print">
+        <div class="p-5 flex items-center justify-between border-b border-slate-200 dark:border-white/10">
+            <span class="text-base font-display font-extrabold text-slate-900 dark:text-white tracking-wider">IEDC OS <span class="text-indigo-500 dark:text-indigo-400">1.0</span></span>
+            <button onclick="toggleMobileSidebar()" aria-label="Close menu" class="w-8 h-8 rounded-full bg-slate-900/5 dark:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+                <i data-lucide="x" class="w-4 h-4"></i>
             </button>
-            <a href="login.html" class="btn-light px-5 py-2 rounded-full text-xs font-bold tracking-wide">Log In</a>
         </div>
+        <nav class="flex-grow px-4 py-4 space-y-1 overflow-y-auto text-xs">
+            <a href="index.html" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3"><i data-lucide="home" class="w-4 h-4 text-slate-400"></i> Home Hub</a>
+            <a href="event.html" class="sidebar-link active w-full flex items-center gap-3.5 px-4 py-3"><i data-lucide="calendar-days" class="w-4 h-4"></i> Events &amp; Registration</a>
+            <a href="startupcell.html" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3"><i data-lucide="rocket" class="w-4 h-4 text-violet-400"></i> Startup Cell</a>
+            <a href="announcement.html" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3"><i data-lucide="megaphone" class="w-4 h-4 text-sky-400"></i> Notice Board</a>
+            <a href="certificate.html" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3"><i data-lucide="award" class="w-4 h-4 text-amber-400"></i> Certificates</a>
+            <a href="about.html" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3"><i data-lucide="info" class="w-4 h-4 text-indigo-400"></i> Our Story</a>
+            <a href="contact.html" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3"><i data-lucide="mail" class="w-4 h-4 text-emerald-400"></i> Contact Us</a>
+            <button onclick="toggleMobileSidebar(); toggleHistoryModal();" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3 text-left"><i data-lucide="ticket" class="w-4 h-4 text-purple-400"></i> My Event Tickets</button>
+        </nav>
+        <div class="p-4 border-t border-slate-200 dark:border-white/10 space-y-2.5">
+            <button onclick="toggleTheme(); toggleMobileSidebar();" class="w-full py-2.5 rounded-xl bg-slate-900/5 dark:bg-white/10 text-slate-800 dark:text-white text-xs font-semibold flex items-center justify-center gap-2">
+                <i data-lucide="sun-moon" class="w-4 h-4"></i> Switch Dark / Light Mode
+            </button>
+            <a id="mobilePortalLink" href="login.html" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+                <i data-lucide="log-in" class="w-4 h-4"></i> <span id="mobilePortalLabel">Member Portal</span>
+            </a>
+        </div>
+    </aside>
 
-        <div class="md:hidden flex items-center gap-2 pr-2">
-            <button onclick="toggleHistoryModal()" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white"><i data-lucide="ticket" class="w-4 h-4"></i></button>
-            <button id="mobile-menu-button" class="text-white p-2"><i class="fas fa-bars text-xl"></i></button>
+    <!-- =========================================================
+         3. MAIN SHELL
+    ========================================================= -->
+    <div class="lg:ml-[238px] min-h-screen flex flex-col relative pb-24 lg:pb-0">
+
+        <!-- TOP BAR -->
+        <header class="sticky top-0 z-30 px-4 sm:px-6 lg:px-8 py-4 backdrop-blur-xl bg-white/55 dark:bg-[#050816]/75 border-b border-slate-200/70 dark:border-white/[0.07] flex items-center justify-between gap-3 no-print">
+            <!-- Mobile Brand + Drawer Trigger -->
+            <div class="flex lg:hidden items-center gap-2.5">
+                <button onclick="toggleMobileSidebar()" aria-label="Open menu" class="w-9 h-9 rounded-xl bg-white/85 dark:bg-white/10 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-800 dark:text-white">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <a href="index.html" class="flex items-center gap-2">
+                    <img src="assets/images/logos/MSEM-removebg-preview.png" onerror="this.style.display='none';" alt="MET'S IEDC" class="w-7 h-7 object-contain">
+                    <span class="font-display font-extrabold text-base text-slate-900 dark:text-white">MET'S <span class="text-indigo-500 dark:text-indigo-400">IEDC</span></span>
+                </a>
+            </div>
+
+            <!-- Desktop Search Input -->
+            <div class="hidden lg:flex items-center relative w-full max-w-md">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 pointer-events-none"></i>
+                <input id="eventSearchDesktop" type="text" oninput="filterEventsList(this.value)" placeholder="Search workshops, hackathons, tech talks..." class="w-full pl-11 pr-4 py-2.5 rounded-full bg-white/85 dark:bg-[#101832]/85 border border-slate-200 dark:border-indigo-400/20 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20 transition-all">
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <button onclick="toggleHistoryModal()" class="px-3.5 py-2 rounded-full bg-white/85 dark:bg-[#101832]/85 border border-slate-200 dark:border-indigo-400/25 text-xs font-bold text-slate-700 dark:text-slate-100 hover:border-indigo-400/60 flex items-center gap-2 transition-all shadow-sm">
+                    <i data-lucide="ticket" class="w-4 h-4 text-indigo-500 dark:text-indigo-400"></i>
+                    <span class="hidden sm:inline">My Tickets</span>
+                    <span id="topTicketCount" class="px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-[10px] font-extrabold">0</span>
+                </button>
+
+                <button onclick="toggleTheme()" aria-label="Toggle Theme" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/85 dark:bg-[#101832]/85 border border-slate-200 dark:border-indigo-400/25 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-indigo-400/60 transition-all shadow-sm">
+                    <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+                </button>
+
+                <a id="topPortalLink" href="login.html" class="hidden sm:inline-flex btn-primary px-4 py-2 rounded-full text-xs font-bold items-center gap-1.5">
+                    <span id="topPortalLabel">Log In</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-grow px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-6xl w-full mx-auto space-y-8">
+
+            <!-- =====================================================
+                 VIEW 1: EVENTS DIRECTORY
+            ===================================================== -->
+            <div id="eventListView" class="space-y-7">
+
+                <!-- Hero Banner -->
+                <section class="os-card rounded-[2rem] p-6 sm:p-9 relative overflow-hidden border-indigo-400/25">
+                    <div class="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+                    <div class="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-violet-500/15 blur-3xl pointer-events-none"></div>
+                    <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div class="max-w-xl">
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-600 dark:text-indigo-300 text-[10px] font-extrabold uppercase tracking-widest mb-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live Registrations
+                            </span>
+                            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+                                Upcoming <span class="bg-gradient-to-r from-blue-500 via-indigo-400 to-purple-500 bg-clip-text text-transparent">IEDC Events</span>
+                            </h1>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2.5 leading-relaxed">
+                                Discover workshops, hackathons, pitch sprints, and founder talks hosted by MET'S IEDC. Register in seconds and get your instant QR Entry Pass.
+                            </p>
+                        </div>
+
+                        <!-- Live Featured Event Spotlight (Synced from Admin OS public/latestEvent) -->
+                        <div id="featuredSpotlight" class="hidden md:flex items-center gap-4 p-4 rounded-2xl border border-indigo-400/30 bg-slate-900/[0.04] dark:bg-white/[0.04] max-w-sm shrink-0">
+                            <img id="spotImg" src="" alt="Featured Event" class="w-20 h-20 rounded-xl object-cover border border-white/15 shrink-0 hidden">
+                            <div class="min-w-0">
+                                <span id="spotTag" class="text-[9px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">Featured</span>
+                                <h3 id="spotTitle" class="text-sm font-bold text-slate-900 dark:text-white truncate mt-0.5">Loading...</h3>
+                                <p id="spotMeta" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate"></p>
+                                <a id="spotLink" href="#eventsGrid" class="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline mt-1.5">
+                                    Details <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Search (Mobile) & Filter Bar -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div class="relative lg:hidden">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input id="eventSearchMobile" type="text" oninput="filterEventsList(this.value)" placeholder="Search events..." class="os-input w-full pl-10 pr-4 py-2.5 text-xs">
+                    </div>
+                    <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                        <button onclick="setPriceFilter('all')" data-filter="all" class="filter-pill px-4 py-2 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm whitespace-nowrap">All Events</button>
+                        <button onclick="setPriceFilter('free')" data-filter="free" class="filter-pill px-4 py-2 rounded-full text-xs font-bold bg-white/80 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 whitespace-nowrap">Free Entry</button>
+                        <button onclick="setPriceFilter('paid')" data-filter="paid" class="filter-pill px-4 py-2 rounded-full text-xs font-bold bg-white/80 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 whitespace-nowrap">Paid Passes</button>
+                    </div>
+                    <span id="eventsCountLabel" class="text-xs font-semibold text-slate-500 dark:text-slate-400 sm:text-right">Loading events...</span>
+                </div>
+
+                <!-- Events Grid -->
+                <div id="eventsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div class="col-span-full os-card rounded-3xl p-14 text-center text-slate-500 dark:text-slate-400">
+                        <div class="spinner mb-3"></div>
+                        <p class="text-xs font-bold uppercase tracking-widest">Loading active registrations...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =====================================================
+                 VIEW 2: DYNAMIC EVENT REGISTRATION FORM
+            ===================================================== -->
+            <div id="formView" class="hidden max-w-2xl mx-auto no-print space-y-5">
+                <button onclick="goBack()" class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white bg-white/80 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full transition-colors">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Events
+                </button>
+
+                <div class="os-card p-6 sm:p-9 rounded-[2rem] space-y-6">
+                    <div class="text-center border-b border-slate-200 dark:border-white/10 pb-6">
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400 mx-auto mb-4 shadow-md">
+                            <i data-lucide="file-text" class="w-7 h-7"></i>
+                        </div>
+                        <div class="flex items-center justify-center gap-2 mb-2">
+                            <span id="formPriceBadge" class="px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/30">Free Entry</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight" id="formTitleDisplay">Event Name</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed" id="formDescDisplay">Please fill in the details below to claim your pass.</p>
+                    </div>
+
+                    <form id="dynamicForm" class="space-y-5"></form>
+                </div>
+            </div>
+
+            <!-- =====================================================
+                 VIEW 3: OFFICIAL DIGITAL ENTRY PASS (PRINT-READY)
+            ===================================================== -->
+            <div id="ticketView" class="hidden max-w-md mx-auto space-y-6">
+                <div id="ticketPrintCard" class="bg-white text-slate-900 rounded-[2rem] overflow-hidden shadow-2xl border border-slate-200 relative">
+                    <!-- Pass Top Header -->
+                    <div class="bg-gradient-to-r from-[#090e24] via-[#1b2250] to-[#311761] p-7 text-white text-center relative overflow-hidden">
+                        <div class="absolute -top-10 -right-10 w-32 h-32 bg-indigo-500/30 blur-2xl rounded-full"></div>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.26em] text-indigo-200/85 relative z-10">MET'S IEDC • IEDC OS 1.0</p>
+                        <h2 class="text-2xl font-display font-black uppercase tracking-[0.22em] mt-1 relative z-10">Official Pass</h2>
+                    </div>
+
+                    <!-- Pass Body -->
+                    <div class="p-7 text-center bg-white relative">
+                        <div id="ticketBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-4"></div>
+
+                        <h1 class="text-2xl font-display font-extrabold leading-tight text-slate-900" id="ticketEventName">Event Name</h1>
+                        <p class="text-xs font-semibold text-slate-500 mt-1 mb-6" id="ticketDate">Date: --</p>
+
+                        <!-- Local Same-Origin QR Code (Never fails to print) -->
+                        <div class="w-48 h-48 bg-white mx-auto mb-6 flex items-center justify-center border-2 border-slate-100 rounded-2xl p-3 shadow-inner">
+                            <div id="ticketQRBox"></div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 text-left bg-slate-50 border border-slate-200/80 rounded-2xl p-4 mb-4">
+                            <div>
+                                <p class="text-[9px] uppercase tracking-widest text-slate-400 font-bold">Attendee</p>
+                                <p class="text-sm font-display font-bold text-slate-900 truncate mt-0.5" id="ticketAttendee">Guest</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[9px] uppercase tracking-widest text-slate-400 font-bold">Ticket ID</p>
+                                <p class="font-mono text-sm font-extrabold text-indigo-700 mt-0.5" id="ticketID">#IEDC-0000</p>
+                            </div>
+                        </div>
+
+                        <p id="ticketUtrDisplay" class="text-[10px] text-slate-500 font-mono tracking-wider"></p>
+                    </div>
+
+                    <!-- Perforated Footer -->
+                    <div class="px-7 py-5 bg-slate-50 ticket-cut flex justify-between items-center text-[9px] uppercase tracking-[0.18em] text-slate-400 font-bold">
+                        <span>Admit One</span>
+                        <span>Non-Transferable</span>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 no-print">
+                    <button onclick="window.print()" class="flex-1 btn-primary font-bold py-3.5 rounded-full text-xs uppercase tracking-widest flex justify-center items-center gap-2">
+                        <i data-lucide="printer" class="w-4 h-4"></i> Save / Print Pass
+                    </button>
+                    <button onclick="closeTicket()" class="flex-1 bg-white/85 dark:bg-white/10 border border-slate-200 dark:border-white/15 text-slate-800 dark:text-white font-bold py-3.5 rounded-full text-xs uppercase tracking-widest hover:bg-slate-900/5 dark:hover:bg-white/15 transition-colors">
+                        Done
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- DESKTOP FOOTER -->
+        <footer class="hidden lg:flex items-center justify-between px-8 h-12 border-t border-slate-200/70 dark:border-white/[0.08] bg-white/50 dark:bg-[#060916]/85 backdrop-blur-xl text-xs text-slate-600 dark:text-slate-300/85 mt-auto no-print">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="landmark" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span>MET'S School of Engineering, Mala</span>
+                <span class="text-slate-300 dark:text-white/20">|</span>
+                <span class="font-semibold">#IEDC</span>
+            </div>
+            <div class="flex items-center gap-3.5 text-slate-500 dark:text-slate-200">
+                <a href="https://www.instagram.com/metsiedc/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="hover:text-pink-500 transition-colors"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.youtube.com/@metsiedc" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="hover:text-rose-500 transition-colors"><i class="fab fa-youtube"></i></a>
+                <a href="https://www.linkedin.com/company/mets-iedc/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="hover:text-sky-500 transition-colors"><i class="fab fa-linkedin"></i></a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- =========================================================
+         MOBILE FIXED BOTTOM TAB BAR
+    ========================================================= -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-4 pt-2 pb-3 bg-white/95 dark:bg-[#090e22]/94 backdrop-blur-2xl border-t border-slate-200 dark:border-white/10 shadow-[0_-10px_30px_rgba(0,0,0,0.12)] dark:shadow-[0_-10px_30px_rgba(0,0,0,0.55)] no-print">
+        <div class="grid grid-cols-4 items-center max-w-md mx-auto">
+            <a href="index.html" class="flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 py-1">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Home</span>
+            </a>
+            <a href="event.html" class="flex flex-col items-center gap-1 text-indigo-600 dark:text-indigo-300 py-1">
+                <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">Events</span>
+                <span class="w-8 h-[3px] rounded-full bg-gradient-to-r from-violet-500 to-sky-400 mt-0.5"></span>
+            </a>
+            <button onclick="toggleHistoryModal()" class="flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 py-1">
+                <i data-lucide="ticket" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Tickets</span>
+            </button>
+            <a id="mobPortalLink" href="login.html" class="flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 py-1">
+                <i data-lucide="user" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Portal</span>
+            </a>
         </div>
     </nav>
 
-    <div id="mobile-menu" class="mobile-menu fixed top-0 right-0 w-full h-screen bg-[#050505]/95 backdrop-blur-2xl z-[200] overflow-y-auto border-l border-white/10 no-print">
-        <div class="flex justify-between items-center p-8 border-b border-white/10">
-            <span class="text-xl font-display font-bold text-white tracking-widest">NAVIGATION</span>
-            <button id="close-mobile-menu" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:text-white transition-colors"><i class="fas fa-times text-lg"></i></button>
-        </div>
-        <nav class="flex flex-col space-y-6 px-8 py-10 text-left">
-            <a href="index.html" class="text-3xl font-display font-medium text-white/60 hover:text-white transition-colors flex items-center gap-4"><i class="fas fa-home w-8 text-white/40"></i> Home</a>
-            <a href="event.html" class="text-3xl font-display font-medium text-white flex items-center gap-4"><i class="far fa-calendar-alt w-8 text-glow-blue"></i> Events</a>
-            <a href="initiatives.html" class="text-3xl font-display font-medium text-white/60 hover:text-white transition-colors flex items-center gap-4"><i class="fas fa-rocket w-8 text-white/40"></i> Initiatives</a>
-            <a href="report.html" class="text-3xl font-display font-medium text-white/60 hover:text-white transition-colors flex items-center gap-4"><i class="fas fa-chart-bar w-8 text-white/40"></i> Reports</a>
-            <a href="team.html" class="text-3xl font-display font-medium text-white/60 hover:text-white transition-colors flex items-center gap-4"><i class="fas fa-users w-8 text-white/40"></i> Ex-Com</a>
-            <a href="announcement.html" class="text-3xl font-display font-medium text-white/60 hover:text-white transition-colors flex items-center gap-4"><i class="fas fa-bullhorn w-8 text-white/40"></i> Notices</a>
-            
-            <div class="pt-8 mt-8 border-t border-white/10 flex flex-col gap-4">
-                <button onclick="toggleHistoryModal(); document.getElementById('close-mobile-menu').click();" class="text-sm font-display font-bold text-white tracking-[0.2em] uppercase flex items-center justify-center gap-3 py-4 rounded-xl bg-white/5 border border-white/10">
-                    <i data-lucide="ticket"></i> View My Tickets
-                </button>
-                <a href="login.html" class="btn-light text-center py-4 rounded-xl text-sm font-bold uppercase tracking-widest">Portal Login</a>
-            </div>
-        </nav>
-    </div>
-
-    <main class="flex-grow container mx-auto px-4 pt-40 pb-16 relative z-10">
-        
-        <div id="eventListView" class="max-w-6xl mx-auto">
-            <div class="text-center mb-16 relative">
-                <div class="glass-badge inline-flex items-center px-4 py-1.5 rounded-full text-[10px] uppercase tracking-widest font-bold text-white mb-6">
-                    <span class="w-1.5 h-1.5 rounded-full bg-glow-blue mr-2 animate-pulse"></span> Live Registrations
-                </div>
-                <h1 class="text-5xl md:text-7xl font-display font-bold mb-6 text-white tracking-tight uppercase">
-                    Upcoming <span class="text-gradient-blue">Events</span>
-                </h1>
-                <p class="text-sm md:text-base text-white/50 max-w-2xl mx-auto font-light leading-relaxed tracking-wide">
-                    Discover and secure your spot at our latest workshops, hackathons, and tech talks.
-                </p>
-            </div>
-            
-            <div id="eventsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-                <div class="col-span-full text-center py-20 text-white/40 uppercase tracking-widest text-sm animate-pulse">Loading active events...</div>
-            </div>
-        </div>
-
-        <div id="formView" class="hidden max-w-2xl mx-auto no-print relative">
-            <button onclick="goBack()" class="mb-8 flex items-center gap-3 text-xs uppercase tracking-widest text-white/50 hover:text-white transition-all group w-fit bg-white/5 px-4 py-2 rounded-full border border-white/10">
-                <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i> Back to Events
-            </button>
-            
-            <div class="glass-panel p-8 md:p-12 rounded-3xl">
-                <div class="mb-10 text-center relative z-10">
-                    <div class="w-16 h-16 rounded-full bg-glow-blue/20 border border-glow-blue/30 flex items-center justify-center text-glow-blue mx-auto mb-6 shadow-[0_0_20px_rgba(37,99,235,0.3)]">
-                        <i data-lucide="file-text" class="w-8 h-8"></i>
-                    </div>
-                    <h2 class="text-3xl md:text-4xl font-display font-bold text-white mb-3 uppercase tracking-tight" id="formTitleDisplay">Event Name</h2>
-                    <p class="text-sm text-white/50 font-light">Please fill in the details below to secure your entry.</p>
-                </div>
-                
-                <form id="dynamicForm" class="space-y-6 relative z-10">
-                    </form>
-            </div>
-        </div>
-
-        <div id="paymentModal" class="fixed inset-0 bg-[#050505]/95 backdrop-blur-xl z-[200] hidden flex items-center justify-center p-4 transition-opacity no-print">
-            <div class="glass-panel w-full max-w-md p-8 rounded-3xl relative shadow-[0_0_50px_rgba(37,99,235,0.2)] border-glow-blue/30">
-                <button onclick="closePaymentModal()" class="absolute top-6 right-6 w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/50 hover:text-white transition-colors">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-                
-                <div class="text-center mb-6">
-                    <h2 class="text-xl font-display font-bold text-white uppercase tracking-widest">Registration Fee</h2>
-                    <div class="text-4xl font-display font-bold text-white mt-2">₹<span id="paymentAmount">199</span></div>
-                </div>
-
-                <div class="bg-white p-3 rounded-2xl mx-auto w-48 h-48 mb-6 shadow-[0_0_20px_rgba(255,255,255,0.1)] relative group">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=metsiedc@oksbi&pn=METSIEDC&am=199&cu=INR" alt="Pay via UPI" class="w-full h-full object-cover rounded-xl" id="upiQRCodeImage">
-                    <div class="absolute inset-0 bg-black/50 hidden group-hover:flex items-center justify-center rounded-2xl transition-all">
-                        <span class="text-[10px] uppercase font-bold tracking-widest text-white">Scan with GPay/PhonePe</span>
-                    </div>
-                </div>
-
-                <div class="space-y-4 mb-8">
-                    <p class="text-center text-xs text-white/60 leading-relaxed px-4">Scan the QR code above to pay the registration fee. Once paid, strictly enter the <strong class="text-white">12-digit UTR / Reference ID</strong> below to claim your ticket.</p>
-                    
-                    <div>
-                        <label class="block text-[10px] font-bold text-white/50 mb-2 uppercase tracking-widest text-center">Transaction ID (UTR)</label>
-                        <input type="text" id="utrInput" placeholder="e.g. 312345678901" class="glass-input w-full rounded-xl py-4 px-4 text-center font-mono tracking-widest text-sm" maxlength="12" minlength="12" required>
-                    </div>
-                    
-                    <div id="utrError" class="hidden text-red-400 text-[10px] uppercase font-bold text-center tracking-widest mt-2 flex justify-center items-center gap-1">
-                        <i data-lucide="alert-circle" class="w-3 h-3"></i> Invalid UTR Length
-                    </div>
-                </div>
-
-                <button id="processPaymentBtn" onclick="submitUtrPayment()" class="w-full btn-primary py-4 rounded-xl text-xs uppercase tracking-widest font-bold flex justify-center items-center gap-2 shadow-[0_0_20px_rgba(37,99,235,0.4)]">
-                    Submit UTR & Get Ticket
-                </button>
-            </div>
-        </div>
-
-        <div id="ticketView" class="hidden max-w-md mx-auto transform transition-all mt-8 relative z-20">
-            <div class="bg-[#f8fafc] text-black rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)] border border-white/20 relative">
-                <div class="bg-gradient-to-r from-[#0a0c0f] to-[#1a1c23] p-8 text-white text-center border-b border-white/10 relative overflow-hidden">
-                    <div class="absolute top-0 right-0 w-32 h-32 bg-glow-blue/20 blur-2xl rounded-full"></div>
-                    <h2 class="text-2xl font-display font-bold uppercase tracking-[0.3em] relative z-10">Pass</h2>
-                    <p class="text-[9px] uppercase tracking-[0.2em] text-white/50 mt-2 relative z-10">MET'S IEDC OFFICIAL ENTRY</p>
-                </div>
-                
-                <div class="p-8 text-center bg-white relative">
-                    <div id="ticketBadge" class="absolute top-4 right-4 flex flex-col items-center opacity-90 p-2 rounded-lg">
-                        </div>
-
-                    <h1 class="text-2xl font-display font-bold mb-2 leading-tight uppercase tracking-tight text-[#050505]" id="ticketEventName">Event Name</h1>
-                    <p class="text-xs uppercase tracking-widest text-gray-500 mb-8 font-semibold" id="ticketDate">Date: --</p>
-                    
-                    <div class="w-48 h-48 bg-white mx-auto mb-8 flex items-center justify-center border-2 border-gray-100 rounded-xl p-2 shadow-sm relative z-10">
-                        <img id="ticketQR" src="" alt="QR Code" class="w-full h-full object-contain">
-                    </div>
-
-                    <div class="space-y-1 mb-6">
-                        <p class="text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold">Attendee</p>
-                        <p class="text-xl font-display font-bold uppercase tracking-wide text-[#050505]" id="ticketAttendee">Guest User</p>
-                    </div>
-
-                    <div class="space-y-1">
-                        <p class="text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold">Ticket ID</p>
-                        <p class="font-mono text-[#050505] font-bold tracking-widest text-lg" id="ticketID">#IEDC-0000</p>
-                    </div>
-                    
-                    <p id="ticketUtrDisplay" class="mt-4 text-[9px] text-gray-400 font-mono tracking-widest"></p>
-                </div>
-
-                <div class="p-6 bg-gray-50 ticket-cut flex justify-between items-center border-t border-gray-200">
-                    <span class="text-[9px] uppercase tracking-[0.2em] text-gray-400 font-bold">Admit One</span>
-                    <span class="text-[9px] uppercase tracking-[0.2em] text-gray-400 font-bold">Non-Transferable</span>
-                </div>
-            </div>
-
-            <div class="mt-8 flex gap-4 no-print">
-                <button onclick="window.print()" class="flex-1 btn-light font-bold py-4 rounded-xl text-xs uppercase tracking-widest flex justify-center items-center gap-2 shadow-[0_0_20px_rgba(255,255,255,0.2)]">
-                    <i data-lucide="printer" class="w-4 h-4"></i> Save Ticket
-                </button>
-                <button onclick="closeTicket()" class="flex-1 border border-white/20 text-white font-bold py-4 rounded-xl text-xs uppercase tracking-widest hover:bg-white/10 transition-colors">
-                    Close
-                </button>
-            </div>
-        </div>
-
-    </main>
-
-    <div id="historyModal" class="fixed inset-0 bg-[#050505]/95 backdrop-blur-xl z-[100] hidden flex items-center justify-center p-4 no-print transition-opacity">
-        <div class="glass-panel w-full max-w-md p-8 rounded-3xl relative shadow-[0_0_50px_rgba(0,0,0,0.8)] border border-glow-blue/20">
-            <button onclick="toggleHistoryModal()" class="absolute top-6 right-6 w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/50 hover:text-white transition-colors">
+    <!-- =========================================================
+         UPI PAYMENT MODAL (Only shown for Paid Events > ₹0)
+    ========================================================= -->
+    <div id="paymentModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[220] hidden flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closePaymentModal()">
+        <div class="os-card w-full max-w-md p-7 rounded-[2rem] relative border border-indigo-400/35 shadow-2xl space-y-5">
+            <button onclick="closePaymentModal()" aria-label="Close" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-900/5 dark:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
-            <div class="flex items-center gap-3 mb-8">
-                <div class="w-10 h-10 rounded-full bg-glow-blue/20 flex items-center justify-center text-glow-blue border border-glow-blue/30">
-                    <i data-lucide="ticket" class="w-5 h-5"></i>
+
+            <div class="text-center">
+                <span class="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">Registration Fee</span>
+                <div class="text-4xl font-display font-black text-slate-900 dark:text-white mt-1">₹<span id="paymentAmount">0</span></div>
+            </div>
+
+            <div class="bg-white p-3.5 rounded-2xl mx-auto w-48 h-48 flex items-center justify-center border border-slate-200 shadow-lg">
+                <div id="upiQRCodeBox"></div>
+            </div>
+
+            <div class="space-y-3">
+                <p class="text-center text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Scan using GPay / PhonePe / Paytm to pay <strong class="text-slate-900 dark:text-white" id="upiPayeeLabel">metsiedc@oksbi</strong>, then enter your <strong class="text-slate-900 dark:text-white">12-digit UTR / Reference ID</strong> below.
+                </p>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-widest text-center">Transaction ID (12-Digit UTR)</label>
+                    <input type="text" id="utrInput" inputmode="numeric" placeholder="e.g. 312345678901" class="os-input w-full py-3 px-4 text-center font-mono tracking-widest text-sm" maxlength="18">
                 </div>
-                <h2 class="text-xl font-display font-bold text-white tracking-wide uppercase">My Bookings</h2>
+                <div id="utrError" class="hidden text-rose-500 text-[11px] font-bold text-center flex justify-center items-center gap-1">
+                    <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Please enter a valid 12+ character UTR / Reference ID.
+                </div>
             </div>
-            
-            <div id="historyList" class="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
-                <p class="text-center text-white/40 text-xs tracking-widest uppercase py-8">No tickets found on this device.</p>
+
+            <button id="processPaymentBtn" onclick="submitUtrPayment()" class="w-full btn-primary py-3.5 rounded-full text-xs uppercase tracking-widest font-bold flex justify-center items-center gap-2">
+                Submit UTR &amp; Get Pass
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MY TICKETS / BOOKINGS HISTORY MODAL
+    ========================================================= -->
+    <div id="historyModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[210] hidden flex items-center justify-center p-4 no-print" onclick="if(event.target===this) toggleHistoryModal()">
+        <div class="os-card w-full max-w-md p-6 sm:p-7 rounded-[2rem] relative border border-indigo-400/30 max-h-[82vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-4 mb-4 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center"><i data-lucide="ticket" class="w-4 h-4"></i></span>
+                    <div>
+                        <h2 class="text-base font-display font-bold text-slate-900 dark:text-white">My Event Passes</h2>
+                        <p class="text-[10px] text-slate-500 dark:text-slate-400">Saved on this device &amp; account</p>
+                    </div>
+                </div>
+                <button onclick="toggleHistoryModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-900/5 dark:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="historyList" class="space-y-3 overflow-y-auto pr-1 flex-grow">
+                <p class="text-center text-slate-500 dark:text-slate-400 text-xs py-8">No tickets found on this device.</p>
             </div>
         </div>
     </div>
 
-    <div class="fixed bottom-0 left-0 w-full bg-[#050505]/95 backdrop-blur-xl border-t border-white/10 z-[100] md:hidden pb-safe no-print">
-        <div class="flex justify-around items-center px-2 py-3">
-            <a href="index.html" class="flex flex-col items-center gap-1 text-white/40 hover:text-white transition-colors">
-                <i class="fas fa-home text-lg"></i>
-                <span class="text-[9px] uppercase tracking-wider font-medium">Home</span>
-            </a>
-            <a href="event.html" class="flex flex-col items-center gap-1 text-glow-blue">
-                <i class="far fa-calendar-alt text-lg"></i>
-                <span class="text-[9px] uppercase tracking-wider font-bold">Events</span>
-            </a>
-            <a href="initiatives.html" class="flex flex-col items-center gap-1 text-white/40 hover:text-white transition-colors">
-                <i class="fas fa-rocket text-lg"></i>
-                <span class="text-[9px] uppercase tracking-wider font-medium">Initiatives</span>
-            </a>
-            <a href="login.html" class="flex flex-col items-center gap-1 text-white/40 hover:text-white transition-colors">
-                <i class="far fa-user text-lg"></i>
-                <span class="text-[9px] uppercase tracking-wider font-medium">Profile</span>
-            </a>
-        </div>
-    </div>
+    <!-- =========================================================
+         UI HELPERS & THEME SYNC
+    ========================================================= -->
+    <script>
+        let toastTimer = null;
+        window.showToast = function(msg, type = 'info') {
+            const toast = document.getElementById('os-toast');
+            const msgEl = document.getElementById('os-toast-msg');
+            const iconWrap = document.getElementById('os-toast-icon');
+            if (!toast || !msgEl) return;
+            msgEl.textContent = msg;
+            if (iconWrap) {
+                iconWrap.className = type === 'error'
+                    ? 'w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center shrink-0'
+                    : 'w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white flex items-center justify-center shrink-0';
+            }
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, 3400);
+        };
 
+        window.syncThemeUI = function() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', isDark ? '#060916' : '#eef2fb');
+            const icon = document.getElementById('theme-icon');
+            if (icon) {
+                icon.setAttribute('data-lucide', isDark ? 'moon' : 'sun');
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+        };
+
+        window.toggleTheme = function() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('iedc-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+            window.syncThemeUI();
+        };
+
+        window.toggleMobileSidebar = function() {
+            const menu = document.getElementById('mobile-sidebar');
+            const overlay = document.getElementById('mobile-sidebar-overlay');
+            if (!menu || !overlay) return;
+            if (menu.classList.contains('-translate-x-full')) {
+                menu.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                menu.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            window.syncThemeUI();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+    </script>
+
+    <!-- =========================================================
+         FIREBASE & DYNAMIC EVENT REGISTRATION ENGINE
+    ========================================================= -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        lucide.createIcons();
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import {
+            initializeFirestore, collection, doc, getDoc, getDocs, addDoc, onSnapshot
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
-          apiKey: "AIzaSyAIn9hB7Hx4Nwwk5Ar9bE3tFuo40VkBcc8",
-          authDomain: "metsiedc-3010e.firebaseapp.com",
-          projectId: "metsiedc-3010e",
-          storageBucket: "metsiedc-3010e.firebasestorage.app",
-          messagingSenderId: "954403413150",
-          appId: "1:954403413150:web:2523a3377f15a3d6002f8f",
+            apiKey: "AIzaSyAIn9hB7Hx4Nwwk5Ar9bE3tFuo40VkBcc8",
+            authDomain: "metsiedc-3010e.firebaseapp.com",
+            projectId: "metsiedc-3010e",
+            storageBucket: "metsiedc-3010e.firebasestorage.app",
+            messagingSenderId: "954403413150",
+            appId: "1:954403413150:web:2523a3377f15a3d6002f8f"
         };
 
         const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        
-        let currentEventData = null;
-        let pendingFormTarget = null; 
+        const auth = getAuth(app);
+        const db = initializeFirestore(app, { experimentalForceLongPolling: true });
 
-        // 1. Fetch Events
-        async function loadEvents() {
-            const grid = document.getElementById('eventsGrid');
+        const esc = (s) => (s || '').toString().replace(/[&<>'"]/g, t => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[t] || t));
+        function safeUrl(url) {
+            if (!url || typeof url !== 'string') return '#';
             try {
-                const q = query(collection(db, "eventForms"), orderBy("createdAt", "desc"));
-                const snap = await getDocs(q);
-
-                if (snap.empty) {
-                    grid.innerHTML = '<div class="col-span-full text-center py-20 text-white/40 uppercase tracking-widest text-sm">No active events.</div>';
-                    return;
-                }
-
-                grid.innerHTML = '';
-                snap.forEach(doc => {
-                    const data = doc.data();
-                    const card = document.createElement('div');
-                    card.className = "glass-panel p-8 rounded-3xl flex flex-col justify-between min-h-[200px] group hover:border-glow-blue/50";
-                    card.innerHTML = `
-                        <div class="absolute -right-10 -top-10 w-32 h-32 bg-glow-blue/20 blur-3xl rounded-full pointer-events-none transition-opacity group-hover:opacity-100 opacity-0"></div>
-                        <div class="relative z-10">
-                            <div class="flex justify-between items-start mb-6">
-                                <div class="w-10 h-10 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center text-white/70 group-hover:text-glow-blue transition-colors shadow-sm"><i data-lucide="calendar" class="w-4 h-4"></i></div>
-                                <span class="text-[10px] uppercase tracking-widest text-white/40 font-semibold bg-black/50 px-2 py-1 rounded">${new Date(data.createdAt).toLocaleDateString()}</span>
-                            </div>
-                            <h3 class="text-2xl font-display font-bold text-white mb-3 uppercase tracking-tight leading-tight">${data.title}</h3>
-                            <p class="text-xs font-light tracking-wide text-white/50 line-clamp-2">Secure your spot for this event.</p>
-                        </div>
-                        <button class="mt-8 w-full py-3.5 bg-white/5 hover:bg-white text-white hover:text-black font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 rounded-xl border border-white/10 relative z-10 group-hover:shadow-[0_0_20px_rgba(255,255,255,0.2)]">
-                            Register <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                        </button>
-                    `;
-                    card.querySelector('button').onclick = () => openEventForm(data);
-                    grid.appendChild(card);
-                });
-                lucide.createIcons();
-            } catch (e) {
-                console.error(e);
-                grid.innerHTML = '<div class="col-span-full text-center text-red-400">Error loading events.</div>';
-            }
+                const parsed = new URL(url.trim(), window.location.origin);
+                return ['https:', 'http:'].includes(parsed.protocol) ? parsed.href : '#';
+            } catch { return '#'; }
         }
 
-        // 2. Open Form
-        window.openEventForm = (data) => {
+        let allEvents = [];
+        let activePriceFilter = 'all';
+        let activeSearchQuery = '';
+        let currentEventData = null;
+        let pendingFormElement = null;
+        let signedInUser = null;
+        let signedInProfile = null;
+
+        // Track logged-in student to prefill registration forms & link to student-dashboard.html
+        onAuthStateChanged(auth, async (user) => {
+            signedInUser = user || null;
+            if (user) {
+                ['sidebarPortalLink', 'mobilePortalLink', 'topPortalLink', 'mobPortalLink'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.href = 'student-dashboard.html';
+                });
+                ['sidebarPortalLabel', 'mobilePortalLabel', 'topPortalLabel'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = 'Dashboard';
+                });
+                try {
+                    const snap = await getDoc(doc(db, "users", user.uid));
+                    if (snap.exists()) signedInProfile = snap.data();
+                } catch {}
+            }
+        });
+
+        // Sync Featured Event Spotlight from Admin OS `public/latestEvent`
+        onSnapshot(doc(db, "public", "latestEvent"), (snap) => {
+            if (!snap.exists()) return;
+            const d = snap.data();
+            const spot = document.getElementById('featuredSpotlight');
+            if (!spot || !d.title) return;
+            document.getElementById('spotTag').textContent = d.tag || 'Featured Event';
+            document.getElementById('spotTitle').textContent = d.title;
+            document.getElementById('spotMeta').textContent = [d.date, d.venue].filter(Boolean).join(' • ') || (d.description || d.desc || '');
+            const img = document.getElementById('spotImg');
+            const imgSafe = safeUrl(d.imageUrl);
+            if (img && imgSafe !== '#') {
+                img.src = imgSafe;
+                img.classList.remove('hidden');
+            }
+            const link = document.getElementById('spotLink');
+            const linkSafe = safeUrl(d.registrationLink || d.link);
+            if (link && linkSafe !== '#') {
+                link.href = linkSafe;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+            }
+            spot.classList.remove('hidden');
+            spot.classList.add('md:flex');
+        }, () => {});
+
+        function updateTicketCounters() {
+            const history = JSON.parse(localStorage.getItem('iedc_bookings') || '[]');
+            const cnt = String(history.length);
+            const topEl = document.getElementById('topTicketCount');
+            const sideEl = document.getElementById('sidebarTicketCount');
+            if (topEl) topEl.textContent = cnt;
+            if (sideEl) sideEl.textContent = cnt;
+        }
+        updateTicketCounters();
+
+        // 1. Live-Sync Events from `eventForms` (Compatible with BOTH `timestamp` & `createdAt` + `fields` & `questions`)
+        onSnapshot(collection(db, "eventForms"), (snap) => {
+            const list = [];
+            snap.forEach(d => {
+                const raw = d.data();
+                const sortTs = Number(raw.timestamp || raw.createdAt || 0);
+                list.push({ id: d.id, ...raw, _ts: sortTs });
+            });
+            list.sort((a, b) => b._ts - a._ts);
+            allEvents = list;
+            renderEventsGrid();
+        }, (err) => {
+            console.error(err);
+            const grid = document.getElementById('eventsGrid');
+            if (grid) grid.innerHTML = '<div class="col-span-full os-card rounded-3xl p-10 text-center text-rose-500 text-xs font-bold">Error loading events. Please check your internet connection.</div>';
+        });
+
+        window.setPriceFilter = function(filter) {
+            activePriceFilter = filter;
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                const isSelected = btn.getAttribute('data-filter') === filter;
+                btn.className = isSelected
+                    ? 'filter-pill px-4 py-2 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm whitespace-nowrap'
+                    : 'filter-pill px-4 py-2 rounded-full text-xs font-bold bg-white/80 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 whitespace-nowrap';
+            });
+            renderEventsGrid();
+        };
+
+        window.filterEventsList = function(query) {
+            activeSearchQuery = (query || '').trim().toLowerCase();
+            renderEventsGrid();
+        };
+
+        function renderEventsGrid() {
+            const grid = document.getElementById('eventsGrid');
+            const countLabel = document.getElementById('eventsCountLabel');
+            if (!grid) return;
+
+            const filtered = allEvents.filter(ev => {
+                const price = Number(ev.price || 0);
+                if (activePriceFilter === 'free' && price > 0) return false;
+                if (activePriceFilter === 'paid' && price <= 0) return false;
+                if (activeSearchQuery) {
+                    const hay = `${ev.title || ''} ${ev.description || ''}`.toLowerCase();
+                    if (!hay.includes(activeSearchQuery)) return false;
+                }
+                return true;
+            });
+
+            if (countLabel) {
+                countLabel.textContent = `${filtered.length} Active Event${filtered.length === 1 ? '' : 's'}`;
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full os-card rounded-3xl p-12 text-center space-y-2 border-dashed">
+                        <i data-lucide="calendar-x" class="w-9 h-9 text-slate-400 mx-auto"></i>
+                        <p class="text-sm font-bold text-slate-700 dark:text-slate-200">No matching events right now</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Check back soon or visit our Notice Board for upcoming MET'S IEDC schedules.</p>
+                    </div>`;
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = '';
+            filtered.forEach(ev => {
+                const price = Number(ev.price || 0);
+                const dateStr = ev._ts ? new Date(ev._ts).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Open Now';
+                const fieldCount = (ev.fields || ev.questions || []).length;
+                const priceBadge = price > 0
+                    ? `<span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/30 text-[10px] font-extrabold">₹${price}</span>`
+                    : `<span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/30 text-[10px] font-extrabold uppercase">Free</span>`;
+
+                const card = document.createElement('div');
+                card.className = 'os-card p-6 rounded-[1.8rem] flex flex-col justify-between gap-6 group';
+                card.innerHTML = `
+                    <div class="space-y-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                                <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                ${priceBadge}
+                                <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400">${esc(dateStr)}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-display font-extrabold text-slate-900 dark:text-white leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">${esc(ev.title || 'Untitled Event')}</h3>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 line-clamp-3 leading-relaxed">${esc(ev.description || 'Secure your spot and receive an instant digital QR entry pass.')}</p>
+                        </div>
+                    </div>
+                    <div class="space-y-3 pt-3 border-t border-slate-200/70 dark:border-white/10">
+                        <div class="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 font-semibold">
+                            <span>${fieldCount} Form Field${fieldCount === 1 ? '' : 's'}</span>
+                            <span class="text-indigo-600 dark:text-indigo-300">Instant QR Pass</span>
+                        </div>
+                        <button type="button" class="w-full btn-primary py-3 rounded-full text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2">
+                            Register Now <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>`;
+                card.querySelector('button').onclick = () => openEventForm(ev);
+                grid.appendChild(card);
+            });
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        // 2. Open Dynamic Registration Form (Supports all 8 Admin Form Builder field types!)
+        window.openEventForm = function(data) {
             currentEventData = data;
             document.getElementById('eventListView').classList.add('hidden');
-            document.getElementById('formView').classList.remove('hidden');
             document.getElementById('ticketView').classList.add('hidden');
-            document.getElementById('formTitleDisplay').textContent = data.title;
-            
+            document.getElementById('formView').classList.remove('hidden');
+
+            const price = Number(data.price || 0);
+            const priceBadge = document.getElementById('formPriceBadge');
+            if (priceBadge) {
+                priceBadge.textContent = price > 0 ? `Registration Fee: ₹${price}` : 'Free Entry';
+                priceBadge.className = price > 0
+                    ? 'px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/30'
+                    : 'px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/30';
+            }
+
+            document.getElementById('formTitleDisplay').textContent = data.title || 'Event Registration';
+            document.getElementById('formDescDisplay').textContent = data.description || 'Please fill in the details below to secure your entry pass.';
+
             const form = document.getElementById('dynamicForm');
-            form.innerHTML = ''; 
-            data.questions.forEach((q) => {
-                const div = document.createElement('div');
-                const label = document.createElement('label');
-                label.className = "block text-[10px] font-bold text-white/50 tracking-[0.2em] mb-2 uppercase";
-                label.innerText = q.label;
-                
-                let input = document.createElement(q.type === 'textarea' ? 'textarea' : 'input');
-                if(q.type !== 'textarea') input.type = q.type || 'text'; else input.rows = 4;
-                input.className = "glass-input w-full rounded-xl py-3.5 px-4 text-sm font-light";
-                input.required = true;
-                input.dataset.label = q.label; 
-                
-                div.appendChild(label); div.appendChild(input); form.appendChild(div);
+            form.innerHTML = '';
+
+            // Support BOTH Admin OS `data.fields` AND legacy `data.questions`
+            const fields = Array.isArray(data.fields) && data.fields.length > 0
+                ? data.fields
+                : (Array.isArray(data.questions) && data.questions.length > 0
+                    ? data.questions
+                    : [
+                        { id: 'name', label: 'Full Name', type: 'text', required: true },
+                        { id: 'email', label: 'Email Address', type: 'email', required: true },
+                        { id: 'phone', label: 'Mobile Number', type: 'tel', required: true }
+                    ]);
+
+            fields.forEach((q, idx) => {
+                const fieldKey = `field_${idx}`;
+                const labelText = q.label || `Question ${idx + 1}`;
+                const isReq = q.required !== false;
+                const wrap = document.createElement('div');
+                wrap.className = 'space-y-1.5';
+
+                const labelEl = document.createElement('label');
+                labelEl.className = 'block text-[10px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-widest';
+                labelEl.textContent = labelText + (isReq ? ' *' : '');
+                wrap.appendChild(labelEl);
+
+                // Prefill value if student is logged in
+                let defaultVal = '';
+                const low = labelText.toLowerCase();
+                if (signedInProfile) {
+                    if (low.includes('name')) defaultVal = signedInProfile.name || '';
+                    else if (low.includes('email')) defaultVal = signedInUser?.email || signedInProfile.email || '';
+                    else if (low.includes('phone') || low.includes('mobile') || low.includes('whatsapp')) defaultVal = signedInProfile.phone || '';
+                }
+
+                if (q.type === 'textarea') {
+                    const ta = document.createElement('textarea');
+                    ta.rows = 3;
+                    ta.className = 'os-input w-full py-3 px-4 text-sm leading-relaxed';
+                    ta.required = isReq;
+                    ta.dataset.label = labelText;
+                    ta.dataset.fieldType = 'textarea';
+                    ta.placeholder = `Enter ${labelText.toLowerCase()}...`;
+                    wrap.appendChild(ta);
+                } else if (q.type === 'select') {
+                    const sel = document.createElement('select');
+                    sel.className = 'os-input w-full py-3 px-4 text-sm';
+                    sel.required = isReq;
+                    sel.dataset.label = labelText;
+                    sel.dataset.fieldType = 'select';
+                    const ph = document.createElement('option');
+                    ph.value = '';
+                    ph.textContent = '-- Select an option --';
+                    ph.disabled = true;
+                    ph.selected = true;
+                    sel.appendChild(ph);
+                    (q.options || []).forEach(opt => {
+                        const o = document.createElement('option');
+                        o.value = opt;
+                        o.textContent = opt;
+                        sel.appendChild(o);
+                    });
+                    wrap.appendChild(sel);
+                } else if (q.type === 'radio' || q.type === 'checkbox') {
+                    const group = document.createElement('div');
+                    group.className = 'space-y-2 pt-1';
+                    group.dataset.groupLabel = labelText;
+                    group.dataset.groupType = q.type;
+                    group.dataset.groupRequired = String(isReq);
+
+                    (q.options || ['Option 1']).forEach((opt, optIdx) => {
+                        const row = document.createElement('label');
+                        row.className = 'flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900/[0.02] dark:bg-white/[0.03] cursor-pointer hover:border-indigo-400/50 transition-colors';
+                        const inp = document.createElement('input');
+                        inp.type = q.type;
+                        inp.name = fieldKey;
+                        inp.value = opt;
+                        if (q.type === 'radio' && isReq && optIdx === 0) inp.required = true;
+                        inp.className = 'accent-indigo-600 w-4 h-4';
+                        const span = document.createElement('span');
+                        span.className = 'text-xs font-medium text-slate-800 dark:text-slate-200';
+                        span.textContent = opt;
+                        row.appendChild(inp);
+                        row.appendChild(span);
+                        group.appendChild(row);
+                    });
+                    wrap.appendChild(group);
+                } else {
+                    const inp = document.createElement('input');
+                    inp.type = ['text', 'email', 'tel', 'date', 'number', 'url'].includes(q.type) ? q.type : 'text';
+                    inp.className = 'os-input w-full py-3 px-4 text-sm';
+                    inp.required = isReq;
+                    inp.value = defaultVal;
+                    inp.dataset.label = labelText;
+                    inp.dataset.fieldType = inp.type;
+                    inp.placeholder = `Enter ${labelText.toLowerCase()}...`;
+                    wrap.appendChild(inp);
+                }
+
+                form.appendChild(wrap);
             });
 
             const submitBtn = document.createElement('button');
-            submitBtn.type = "submit";
-            submitBtn.id = "formSubmitBtn";
-            submitBtn.className = "w-full btn-light font-bold py-4 rounded-xl text-xs uppercase tracking-widest transition-all mt-8 flex items-center justify-center gap-3";
-            submitBtn.innerHTML = `Proceed to Payment <i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+            submitBtn.type = 'submit';
+            submitBtn.id = 'formSubmitBtn';
+            submitBtn.className = 'w-full btn-primary py-4 rounded-full text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2 mt-4';
+            submitBtn.innerHTML = price > 0
+                ? `Proceed to Payment (₹${price}) <i data-lucide="arrow-right" class="w-4 h-4"></i>`
+                : `Complete Registration &amp; Get Pass <i data-lucide="ticket" class="w-4 h-4"></i>`;
             form.appendChild(submitBtn);
-            lucide.createIcons();
-            window.scrollTo(0,0);
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
-        // 3. Intercept Form Submission -> Open Payment Modal
-        document.getElementById('dynamicForm').addEventListener('submit', (e) => {
+        // 3. Form Submit — Branch cleanly between Free Registration vs Paid UPI Modal
+        document.getElementById('dynamicForm')?.addEventListener('submit', (e) => {
             e.preventDefault();
-            pendingFormTarget = e.target;
-            
-            const amount = currentEventData.price || 199;
-            document.getElementById('paymentAmount').textContent = amount;
-            
-            // Generate UPI QR dynamically based on amount (You should replace the root UPI ID later)
-            const upiUrl = `upi://pay?pa=metsiedc@oksbi&pn=METSIEDC&am=${amount}&cu=INR`;
-            document.getElementById('upiQRCodeImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
-            
-            // Reset UTR input & hide errors
-            document.getElementById('utrInput').value = '';
-            document.getElementById('utrError').classList.add('hidden');
-            
-            document.getElementById('paymentModal').classList.remove('hidden');
+            pendingFormElement = e.target;
+
+            // Validate required checkbox groups
+            const checkboxGroups = pendingFormElement.querySelectorAll('[data-group-type="checkbox"][data-group-required="true"]');
+            for (const grp of checkboxGroups) {
+                if (grp.querySelectorAll('input[type="checkbox"]:checked').length === 0) {
+                    return window.showToast(`Please select at least one option for "${grp.dataset.groupLabel}".`, 'error');
+                }
+            }
+
+            const price = Number(currentEventData?.price || 0);
+            if (price > 0) {
+                const upiId = currentEventData.upiId || 'metsiedc@oksbi';
+                document.getElementById('paymentAmount').textContent = price;
+                document.getElementById('upiPayeeLabel').textContent = upiId;
+
+                const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent("MET'S IEDC")}&am=${price}&cu=INR`;
+                const qrBox = document.getElementById('upiQRCodeBox');
+                if (qrBox && typeof QRCode !== 'undefined') {
+                    qrBox.innerHTML = '';
+                    new QRCode(qrBox, { text: upiUrl, width: 164, height: 164, colorDark: '#050816', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+                }
+                document.getElementById('utrInput').value = '';
+                document.getElementById('utrError').classList.add('hidden');
+                document.getElementById('paymentModal').classList.remove('hidden');
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            } else {
+                executeRegistration(null);
+            }
         });
 
-        window.closePaymentModal = () => {
-            document.getElementById('paymentModal').classList.add('hidden');
-        };
+        window.closePaymentModal = () => document.getElementById('paymentModal')?.classList.add('hidden');
 
-        // 4. Validate and Process UTR
+        // 4. Validate UTR for Paid Events
         window.submitUtrPayment = () => {
             const utrVal = document.getElementById('utrInput').value.trim();
-            const errorLabel = document.getElementById('utrError');
-            
-            // Strict length check for Indian UTRs
-            if(utrVal.length < 12) {
-                errorLabel.classList.remove('hidden');
+            const errEl = document.getElementById('utrError');
+            if (utrVal.length < 12) {
+                errEl.classList.remove('hidden');
                 return;
             }
-            errorLabel.classList.add('hidden');
-
-            const btn = document.getElementById('processPaymentBtn');
-            btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Processing...`;
-            lucide.createIcons();
-            
-            // Fire backend submission with UTR
-            setTimeout(() => {
-                document.getElementById('paymentModal').classList.add('hidden');
-                btn.disabled = false;
-                btn.innerHTML = `Submit UTR & Get Ticket`;
-                
-                executeActualSubmission(utrVal);
-            }, 800);
+            errEl.classList.add('hidden');
+            closePaymentModal();
+            executeRegistration(utrVal);
         };
 
-        // 5. Execute Actual Backend Submission
-        async function executeActualSubmission(utrCode) {
+        // 5. Execute Registration (Saves to Firestore `event_registrations` + Optional Sheet URL)
+        async function executeRegistration(utrCode) {
             const btn = document.getElementById('formSubmitBtn');
-            if(!currentEventData || !currentEventData.sheetUrl) return alert("Configuration Error: No Sheet URL.");
+            if (!currentEventData || !pendingFormElement) return;
 
             const responses = [];
-            let userName = "Guest";
-            const inputs = pendingFormTarget.querySelectorAll('input, textarea, select');
-            
-            inputs.forEach(input => {
-                if(input.dataset.label) {
-                    responses.push({ label: input.dataset.label, answer: input.value });
-                    if(input.dataset.label.toLowerCase().includes('name')) userName = input.value;
-                }
+            let userName = signedInProfile?.name || 'Guest';
+            let userEmail = signedInUser?.email || signedInProfile?.email || '';
+
+            pendingFormElement.querySelectorAll('input[data-label], textarea[data-label], select[data-label]').forEach(el => {
+                const label = el.dataset.label;
+                const val = el.value.trim();
+                responses.push({ label, answer: val });
+                if (label.toLowerCase().includes('name') && val) userName = val;
+                if (label.toLowerCase().includes('email') && val) userEmail = val;
             });
 
-            // Add the UTR code to the backend payload so Admin can verify it
-            responses.push({ label: "UTR / Transaction ID", answer: utrCode });
-            responses.push({ label: "Payment Status", answer: "Pending Verification" });
+            pendingFormElement.querySelectorAll('[data-group-label]').forEach(grp => {
+                const label = grp.dataset.groupLabel;
+                const checked = Array.from(grp.querySelectorAll('input:checked')).map(i => i.value);
+                responses.push({ label, answer: checked.join(', ') });
+            });
 
-            const ticketID = 'IEDC-' + Math.floor(1000 + Math.random() * 9000);
-            const payload = { eventName: currentEventData.title, userName: userName, userEmail: "Guest", responses: responses, ticketID: ticketID };
+            const price = Number(currentEventData.price || 0);
+            const paymentStatus = price > 0 ? 'Pending Verification' : 'Confirmed (Free)';
+            if (utrCode) {
+                responses.push({ label: 'UTR / Transaction ID', answer: utrCode });
+                responses.push({ label: 'Payment Status', answer: paymentStatus });
+            }
 
-            btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> GENERATING TICKET`;
-            lucide.createIcons();
+            const ticketID = 'IEDC-' + Math.random().toString(36).substring(2, 6).toUpperCase() + Math.floor(100 + Math.random() * 900);
+            const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+            const payload = {
+                eventId: currentEventData.id || '',
+                eventName: currentEventData.title || 'IEDC Event',
+                uid: signedInUser ? signedInUser.uid : null,
+                userName,
+                userEmail,
+                responses,
+                ticketID,
+                price,
+                utr: utrCode || '',
+                status: price > 0 ? 'pending' : 'confirmed',
+                paymentStatus,
+                timestamp: Date.now()
+            };
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<div class="spinner mr-2"></div> Generating Entry Pass...`;
+            }
 
             try {
-                // Post to Google Sheet
-                await fetch(currentEventData.sheetUrl, { method: 'POST', body: JSON.stringify(payload) });
-                
-                // Save to Local History as "Pending"
+                // Always persist to Firestore so Admin OS & records never depend on an external sheetUrl
+                await addDoc(collection(db, "event_registrations"), payload);
+
+                // Also forward to optional Google Sheet Webhook if configured on the event
+                if (currentEventData.sheetUrl && safeUrl(currentEventData.sheetUrl) !== '#') {
+                    fetch(currentEventData.sheetUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    }).catch(() => {});
+                }
+
                 saveBookingToHistory({
-                    eventName: currentEventData.title,
+                    eventName: payload.eventName,
                     attendee: userName,
-                    date: new Date().toLocaleDateString(),
-                    ticketID: ticketID,
-                    status: 'pending'
+                    date: dateStr,
+                    ticketID,
+                    utr: utrCode || '',
+                    status: payload.status
                 });
 
-                showTicket(currentEventData.title, userName, ticketID, new Date().toLocaleDateString(), utrCode);
-
-            } catch (error) {
-                console.error(error);
-                saveBookingToHistory({ eventName: currentEventData.title, attendee: userName, date: new Date().toLocaleDateString(), ticketID: ticketID, status: 'pending' });
-                showTicket(currentEventData.title, userName, ticketID, new Date().toLocaleDateString(), utrCode);
+                window.showToast("Registration successful! Your QR Entry Pass is ready.");
+                showTicket(payload.eventName, userName, ticketID, dateStr, utrCode, payload.status);
+            } catch (err) {
+                console.error(err);
+                window.showToast("Unable to complete registration: " + err.message, 'error');
             } finally {
-                btn.disabled = false;
-                btn.innerHTML = `Proceed to Payment <i data-lucide="arrow-right" class="w-4 h-4"></i>`;
-                lucide.createIcons();
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = price > 0
+                        ? `Proceed to Payment (₹${price}) <i data-lucide="arrow-right" class="w-4 h-4"></i>`
+                        : `Complete Registration &amp; Get Pass <i data-lucide="ticket" class="w-4 h-4"></i>`;
+                    if (typeof lucide !== 'undefined') lucide.createIcons();
+                }
             }
         }
 
-        // 6. Ticket Display Logic
-        function showTicket(event, name, id, date, utr = null) {
+        // 6. Display Digital Pass with Local QR Code
+        function showTicket(eventName, attendee, id, dateStr, utr = '', status = 'confirmed') {
+            document.getElementById('eventListView').classList.add('hidden');
             document.getElementById('formView').classList.add('hidden');
             document.getElementById('ticketView').classList.remove('hidden');
-            
-            document.getElementById('ticketEventName').textContent = event;
-            document.getElementById('ticketAttendee').textContent = name;
+
+            document.getElementById('ticketEventName').textContent = eventName;
+            document.getElementById('ticketAttendee').textContent = attendee;
             document.getElementById('ticketID').textContent = `#${id}`;
-            document.getElementById('ticketDate').textContent = `Date: ${date}`;
-            
-            if(utr) {
-                document.getElementById('ticketUtrDisplay').textContent = `UTR: ${utr}`;
+            document.getElementById('ticketDate').textContent = `Issued: ${dateStr}`;
+            document.getElementById('ticketUtrDisplay').textContent = utr ? `UTR Reference: ${utr}` : 'Verified via MET\'S IEDC OS 1.0';
+
+            const badge = document.getElementById('ticketBadge');
+            if (status === 'pending') {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-4 bg-amber-100 text-amber-700 border border-amber-300';
+                badge.innerHTML = `<i class="fas fa-clock"></i> Pending UTR Verification`;
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-4 bg-emerald-100 text-emerald-700 border border-emerald-300';
+                badge.innerHTML = `<i class="fas fa-check-circle"></i> Confirmed Entry Pass`;
             }
 
-            // Set Yellow "Pending" Badge
-            const badge = document.getElementById('ticketBadge');
-            badge.className = "absolute top-4 right-4 text-yellow-500 flex flex-col items-center opacity-90 border border-yellow-200 p-2 rounded-lg bg-yellow-50";
-            badge.innerHTML = `
-                <i class="fas fa-clock text-lg mb-1"></i>
-                <span class="text-[8px] font-bold uppercase tracking-wider">Pending</span>
-            `;
-            
-            document.getElementById('ticketQR').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${id}`;
-            window.scrollTo(0,0);
+            const qrBox = document.getElementById('ticketQRBox');
+            if (qrBox && typeof QRCode !== 'undefined') {
+                qrBox.innerHTML = '';
+                new QRCode(qrBox, { text: id, width: 164, height: 164, colorDark: '#050816', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         window.closeTicket = () => {
             document.getElementById('ticketView').classList.add('hidden');
             document.getElementById('eventListView').classList.remove('hidden');
-            document.getElementById('dynamicForm').reset();
-            window.scrollTo(0,0);
+            document.getElementById('dynamicForm')?.reset();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
         window.goBack = () => {
             document.getElementById('formView').classList.add('hidden');
             document.getElementById('eventListView').classList.remove('hidden');
-            document.getElementById('dynamicForm').reset();
-            window.scrollTo(0,0);
+            document.getElementById('dynamicForm')?.reset();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
-        // 7. Local Storage History Logic
+        // 7. Local Storage Ticket History (XSS-safe)
         function saveBookingToHistory(ticketData) {
-            const history = JSON.parse(localStorage.getItem('iedc_bookings') || '[]');
-            history.unshift(ticketData); 
-            localStorage.setItem('iedc_bookings', JSON.stringify(history));
+            try {
+                const history = JSON.parse(localStorage.getItem('iedc_bookings') || '[]');
+                history.unshift(ticketData);
+                localStorage.setItem('iedc_bookings', JSON.stringify(history));
+                updateTicketCounters();
+            } catch {}
         }
 
         window.toggleHistoryModal = () => {
             const modal = document.getElementById('historyModal');
             const list = document.getElementById('historyList');
-            
+            if (!modal || !list) return;
+
             if (modal.classList.contains('hidden')) {
                 modal.classList.remove('hidden');
-                setTimeout(() => modal.classList.remove('opacity-0'), 10);
-                
                 const history = JSON.parse(localStorage.getItem('iedc_bookings') || '[]');
-                
+
                 if (history.length === 0) {
-                    list.innerHTML = '<p class="text-center text-white/40 text-xs tracking-widest uppercase py-8">No tickets found on this device.</p>';
+                    list.innerHTML = '<p class="text-center text-slate-500 dark:text-slate-400 text-xs py-8">No tickets saved on this device yet.</p>';
                 } else {
                     list.innerHTML = '';
                     history.forEach(t => {
-                        const div = document.createElement('div');
-                        div.className = "border border-white/10 bg-white/5 p-4 rounded-xl cursor-pointer hover:bg-white/10 hover:border-white/30 transition-all flex justify-between items-center group";
-                        
-                        let badgeHtml = '';
-                        if(t.status === 'pending') {
-                            badgeHtml = '<span class="px-1.5 py-0.5 bg-yellow-500/20 text-yellow-500 border border-yellow-500/30 text-[8px] rounded uppercase font-bold tracking-widest">Pending</span>';
-                        } else if(t.paid) {
-                            badgeHtml = '<span class="px-1.5 py-0.5 bg-green-500/20 text-green-500 border border-green-500/30 text-[8px] rounded uppercase font-bold tracking-widest">Paid</span>';
-                        }
+                        const div = document.createElement('button');
+                        div.type = 'button';
+                        div.className = 'w-full text-left border border-slate-200 dark:border-white/10 bg-slate-900/[0.03] dark:bg-white/[0.04] hover:border-indigo-400/50 p-4 rounded-2xl transition-all flex justify-between items-center gap-3 group';
+                        const statusPill = t.status === 'pending'
+                            ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-400/30 text-[9px] uppercase font-bold">Pending</span>'
+                            : '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-400/30 text-[9px] uppercase font-bold">Confirmed</span>';
 
                         div.innerHTML = `
-                            <div>
-                                <h4 class="font-display font-bold text-white text-sm uppercase tracking-wide mb-1">${t.eventName}</h4>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-[10px] text-white/40 tracking-widest uppercase font-mono">${t.ticketID} • ${t.date}</span>
-                                    ${badgeHtml}
+                            <div class="min-w-0">
+                                <h4 class="font-display font-bold text-slate-900 dark:text-white text-sm truncate">${esc(t.eventName)}</h4>
+                                <div class="flex flex-wrap items-center gap-2 mt-1">
+                                    <span class="text-[10px] text-slate-500 dark:text-slate-400 font-mono">${esc(t.ticketID)} • ${esc(t.date)}</span>
+                                    ${statusPill}
                                 </div>
                             </div>
-                            <i data-lucide="chevron-right" class="w-4 h-4 text-white/30 group-hover:text-white transition-colors"></i>
-                        `;
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-indigo-500 shrink-0"></i>`;
                         div.onclick = () => {
-                            toggleHistoryModal(); 
-                            showTicket(t.eventName, t.attendee, t.ticketID, t.date); 
+                            toggleHistoryModal();
+                            showTicket(t.eventName, t.attendee, t.ticketID, t.date, t.utr || '', t.status || 'confirmed');
                         };
                         list.appendChild(div);
                     });
-                    lucide.createIcons();
+                    if (typeof lucide !== 'undefined') lucide.createIcons();
                 }
             } else {
                 modal.classList.add('hidden');
             }
         };
-
-        loadEvents();
-
-        // Mobile Menu & Scroll
-        const btn = document.getElementById('mobile-menu-button');
-        const menu = document.getElementById('mobile-menu');
-        const closeBtn = document.getElementById('close-mobile-menu');
-        
-        function toggleMobileMenu() {
-            if(menu.classList.contains('translate-x-full')) {
-                menu.classList.remove('translate-x-full');
-                menu.classList.add('translate-x-0');
-                document.body.style.overflow = 'hidden';
-            } else {
-                menu.classList.add('translate-x-full');
-                menu.classList.remove('translate-x-0');
-                document.body.style.overflow = '';
-            }
-        }
-        if(btn) btn.addEventListener('click', toggleMobileMenu);
-        if(closeBtn) closeBtn.addEventListener('click', toggleMobileMenu);
-
-        window.addEventListener('scroll', () => {
-            const nav = document.getElementById('navbar');
-            if (window.scrollY > 20) { 
-                nav.classList.add('scrolled-nav'); nav.classList.remove('py-4');
-            } else { 
-                nav.classList.remove('scrolled-nav'); nav.classList.add('py-4');
-            }
-        });
     </script>
 </body>
 </html>
-
-
-```
