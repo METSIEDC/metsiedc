@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExCom Directory &amp; Export | MET'S IEDC • IEDC OS 1.0</title>
+    <link rel="icon" type="image/png" href="assets/images/logos/MSEM-removebg-preview.png">
+
+    <!-- Early Theme Sync (Prevents Dark/Light Flash across IEDC OS 1.0) -->
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('iedc-theme') === 'light') {
+                    document.documentElement.classList.remove('dark');
+                } else {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#060916">
+    <link rel="apple-touch-icon" href="assets/images/logos/MSEM-removebg-preview.png">
+
+    <!-- Icons & Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- PDF & DOCX Export Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif']
+                    },
+                    colors: {
+                        os: {
+                            bg: '#060a16',
+                            sidebar: '#0b1124',
+                            card: '#10182f',
+                            blue: '#3b82f6',
+                            indigo: '#6366f1',
+                            purple: '#8b5cf6',
+                            emerald: '#10b981'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* =========================================================
+           IEDC OS 1.0 — EXCOM DIRECTORY DESIGN TOKENS
+        ========================================================= */
+        :root {
+            --bg-canvas: #eef2fb;
+            --bg-sidebar: rgba(255, 255, 255, 0.92);
+            --bg-card: rgba(255, 255, 255, 0.86);
+            --bg-card-inner: rgba(241, 245, 249, 0.88);
+            --bg-input: rgba(255, 255, 255, 0.96);
+            --border-subtle: rgba(15, 23, 42, 0.09);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --shadow-card: 0 14px 36px -10px rgba(37, 99, 235, 0.12), 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        html.dark {
+            --bg-canvas: #060914;
+            --bg-sidebar: rgba(11, 16, 33, 0.94);
+            --bg-card: rgba(17, 24, 46, 0.78);
+            --bg-card-inner: rgba(10, 15, 32, 0.68);
+            --bg-input: rgba(11, 17, 36, 0.88);
+            --border-subtle: rgba(148, 163, 184, 0.15);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --shadow-card: 0 18px 42px -12px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            transition: background-color 0.25s ease, color 0.25s ease;
+            overflow-x: hidden;
+        }
+
+        .os-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 80% 10%, rgba(56, 102, 230, 0.25) 0%, transparent 45%),
+                radial-gradient(circle at 18% 22%, rgba(124, 58, 237, 0.2) 0%, transparent 44%),
+                radial-gradient(circle at 85% 86%, rgba(139, 92, 246, 0.16) 0%, transparent 45%),
+                linear-gradient(180deg, #070c1b 0%, #050812 100%);
+        }
+
+        html:not(.dark) .os-backdrop {
+            background:
+                radial-gradient(circle at 75% 10%, rgba(147, 197, 253, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 18% 18%, rgba(196, 181, 253, 0.35) 0%, transparent 45%),
+                linear-gradient(180deg, #f3f6fd 0%, #e9eef9 100%);
+        }
+
+        .os-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-card);
+            border-radius: 1.5rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .os-card:hover { border-color: rgba(129, 140, 248, 0.34); }
+
+        .os-input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+        .os-input::placeholder { color: #64748b; }
+        .os-input:focus {
+            border-color: rgba(129, 140, 248, 0.72);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+        html.dark select.os-input option { background: #0c1229; color: #f8fafc; }
+        html:not(.dark) select.os-input option { background: #ffffff; color: #0f172a; }
+
+        .sidebar-link {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-radius: 0.95rem;
+        }
+        .sidebar-link:hover:not(.active) {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: var(--text-primary);
+        }
+        .sidebar-link.active {
+            background: linear-gradient(90deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%);
+            color: #ffffff !important;
+            font-weight: 600;
+            box-shadow: 0 8px 22px -4px rgba(79, 70, 229, 0.55);
+        }
+        .sidebar-link.active i, .sidebar-link.active svg { color: #ffffff !important; }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #2563eb 0%, #6366f1 55%, #8b5cf6 100%);
+            color: #ffffff;
+            border-radius: 0.9rem;
+            box-shadow: 0 8px 22px -6px rgba(99, 102, 241, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+            transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+        }
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(1.07);
+            transform: translateY(-1px);
+            box-shadow: 0 12px 28px -6px rgba(99, 102, 241, 0.7);
+        }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-glass {
+            background: var(--bg-card-inner);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.9rem;
+            transition: all 0.18s ease;
+        }
+        .btn-glass:hover {
+            border-color: rgba(129, 140, 248, 0.45);
+            background: rgba(99, 102, 241, 0.12);
+        }
+
+        .spinner {
+            border: 2px solid rgba(148, 163, 184, 0.3);
+            border-radius: 50%;
+            border-top: 2px solid #6366f1;
+            width: 16px;
+            height: 16px;
+            animation: spin 0.9s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.28); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.5); }
+
+        /* =========================================================
+           PRINT LAYOUT — STRICTLY 1 EXCOM MEMBER PER A4 PAGE
+           (252mm height inside 273mm printable box prevents blank pages)
+        ========================================================= */
+        #printSheetsArea { display: none; }
+        @media print {
+            @page { size: A4 portrait; margin: 12mm; }
+            html, body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                height: auto !important;
+                overflow: visible !important;
+                display: block !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            body > *:not(#printSheetsArea) { display: none !important; }
+            #printSheetsArea {
+                display: block !important;
+                width: 100%;
+                background: #ffffff;
+                color: #0f172a;
+                font-family: 'Inter', 'Plus Jakarta Sans', Arial, sans-serif;
+            }
+            .print-member-page {
+                page-break-after: always;
+                break-after: page;
+                page-break-inside: avoid;
+                break-inside: avoid;
+                height: 252mm;
+                max-height: 262mm;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                box-sizing: border-box;
+                padding: 2mm 1mm;
+            }
+            .print-member-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+        }
+    </style>
+</head>
+
+<body class="font-sans antialiased relative flex h-screen w-full overflow-hidden selection:bg-indigo-600 selection:text-white">
+    <div class="os-backdrop"></div>
+
+    <!-- System Toast -->
+    <div id="customToast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[10000] px-5 py-2.5 rounded-full text-xs font-bold shadow-2xl transition-all duration-300 hidden border border-white/15 backdrop-blur-xl"></div>
+
+    <!-- Custom Confirm Modal (Zero native alert/confirm) -->
+    <div id="customConfirmModal" class="fixed inset-0 bg-[#040714]/75 backdrop-blur-md z-[10000] hidden flex items-center justify-center p-4">
+        <div class="os-card w-full max-w-sm p-7 text-center shadow-2xl border border-indigo-400/25">
+            <div class="w-12 h-12 mx-auto mb-4 rounded-2xl bg-rose-500/15 border border-rose-400/30 text-rose-400 flex items-center justify-center">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white mb-2" id="customConfirmTitle">Confirm Action</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-300 mb-6 leading-relaxed" id="customConfirmMsg">Are you sure?</p>
+            <div class="flex gap-3">
+                <button id="customConfirmCancel" class="flex-1 btn-glass py-2.5 text-[11px] uppercase font-bold tracking-wider">Cancel</button>
+                <button id="customConfirmOk" class="flex-1 btn-primary py-2.5 text-[11px] uppercase font-bold tracking-wider">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         1. DESKTOP FIXED LEFT SIDEBAR
+    ========================================================= -->
+    <aside class="w-[258px] flex-shrink-0 hidden md:flex flex-col h-full z-20 border-r border-slate-200/70 dark:border-white/[0.08] py-5 px-4" style="background: var(--bg-sidebar); backdrop-filter: blur(24px);">
+        <a href="admin.html" class="px-2 pb-4 mb-4 border-b border-slate-200/60 dark:border-white/[0.08] flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center text-white font-extrabold shadow-lg shrink-0">
+                <img src="assets/images/logos/MSEM-removebg-preview.png" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" alt="" class="w-7 h-7 object-contain">
+                <span class="hidden text-sm">M</span>
+            </div>
+            <div class="leading-tight min-w-0">
+                <div class="text-sm font-display font-extrabold text-slate-900 dark:text-white truncate">ExCom <span class="text-indigo-500 dark:text-indigo-400">Directory</span></div>
+                <div class="text-[9px] font-bold uppercase tracking-widest text-slate-400">MET'S IEDC • OS 1.0</div>
+            </div>
+        </a>
+
+        <nav class="flex-grow overflow-y-auto space-y-1 text-[13px] pr-1">
+            <button onclick="resetMemberForm(); document.getElementById('fieldFullName').focus();" class="sidebar-link active w-full flex items-center gap-3 px-3.5 py-2.5 text-left">
+                <i data-lucide="user-plus" class="w-4 h-4 shrink-0"></i><span>Add ExCom Member</span>
+            </button>
+
+            <div class="pt-4 pb-1.5 px-3 text-[10px] font-bold text-indigo-400/80 uppercase tracking-widest">Official Exports</div>
+            <button onclick="printExcomSheets()" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 text-left">
+                <i data-lucide="printer" class="w-4 h-4 shrink-0 text-emerald-400"></i><span>Print (1 Per Page)</span>
+            </button>
+            <button onclick="exportExcomPDF()" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 text-left">
+                <i data-lucide="file-down" class="w-4 h-4 shrink-0 text-rose-400"></i><span>Export as PDF</span>
+            </button>
+            <button onclick="exportExcomDOCX()" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 text-left">
+                <i data-lucide="file-text" class="w-4 h-4 shrink-0 text-sky-400"></i><span>Export as DOCX</span>
+            </button>
+
+            <div class="pt-4 pb-1.5 px-3 text-[10px] font-bold text-indigo-400/80 uppercase tracking-widest">Portals</div>
+            <a href="admin.html" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5">
+                <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0 text-indigo-400"></i><span>Admin OS</span>
+            </a>
+            <a href="excom-dashboard.html" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5">
+                <i data-lucide="shield" class="w-4 h-4 shrink-0 text-violet-400"></i><span>ExeCom OS</span>
+            </a>
+            <a href="team.html" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5">
+                <i data-lucide="users" class="w-4 h-4 shrink-0 text-emerald-400"></i><span>Public Team Page</span>
+            </a>
+        </nav>
+
+        <!-- Summary Stats Pill -->
+        <div class="mt-3 p-4 rounded-2xl border border-slate-200/70 dark:border-white/10 space-y-2" style="background: var(--bg-card-inner);">
+            <div class="flex items-center justify-between text-xs font-bold">
+                <span class="text-slate-500 dark:text-slate-400">Stored Members</span>
+                <span id="sidebarTotalCount" class="text-indigo-500 dark:text-indigo-300 font-mono">0</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+                <span class="text-slate-500 dark:text-slate-400">Sync Status</span>
+                <span id="syncStatusPill" class="inline-flex items-center gap-1.5 text-emerald-500 font-bold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Connecting</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- =========================================================
+         2. MOBILE SLIDE-OVER SIDEBAR
+    ========================================================= -->
+    <div id="mobile-sidebar-overlay" class="fixed inset-0 bg-[#040714]/70 backdrop-blur-sm z-[100] hidden md:hidden" onclick="toggleMobileSidebar()"></div>
+    <aside id="mobile-sidebar" class="fixed top-0 left-0 h-full w-72 bg-white/95 dark:bg-[#0a1024]/96 backdrop-blur-2xl z-[200] transform -translate-x-full transition-transform duration-300 md:hidden flex flex-col shadow-2xl border-r border-slate-200 dark:border-white/10">
+        <div class="p-5 flex items-center justify-between border-b border-slate-200 dark:border-white/10">
+            <span class="text-base font-display font-extrabold text-slate-900 dark:text-white">ExCom <span class="text-indigo-500 dark:text-indigo-400">Directory</span></span>
+            <button onclick="toggleMobileSidebar()" class="w-8 h-8 rounded-full bg-slate-900/5 dark:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <nav class="flex-grow px-4 py-4 space-y-1.5 text-xs">
+            <button onclick="toggleMobileSidebar(); printExcomSheets();" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 text-left"><i data-lucide="printer" class="w-4 h-4 text-emerald-400"></i> Print (1 Per Page)</button>
+            <button onclick="toggleMobileSidebar(); exportExcomPDF();" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 text-left"><i data-lucide="file-down" class="w-4 h-4 text-rose-400"></i> Export as PDF</button>
+            <button onclick="toggleMobileSidebar(); exportExcomDOCX();" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 text-left"><i data-lucide="file-text" class="w-4 h-4 text-sky-400"></i> Export as DOCX</button>
+            <a href="admin.html" class="sidebar-link w-full flex items-center gap-3 px-4 py-3"><i data-lucide="layout-dashboard" class="w-4 h-4 text-indigo-400"></i> Admin OS</a>
+            <a href="excom-dashboard.html" class="sidebar-link w-full flex items-center gap-3 px-4 py-3"><i data-lucide="shield" class="w-4 h-4 text-violet-400"></i> ExeCom OS</a>
+        </nav>
+    </aside>
+
+    <!-- =========================================================
+         3. MAIN WORKSPACE
+    ========================================================= -->
+    <div class="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
+
+        <!-- Top Header Bar -->
+        <header class="h-20 flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 shrink-0 border-b border-slate-200/60 dark:border-white/[0.07] z-10 backdrop-blur-xl bg-white/50 dark:bg-[#080d1e]/65">
+            <div class="flex items-center gap-3 min-w-0">
+                <button onclick="toggleMobileSidebar()" aria-label="Open Navigation" class="md:hidden w-9 h-9 rounded-xl bg-white/80 dark:bg-white/[0.08] border border-slate-200 dark:border-white/10 flex items-center justify-center shrink-0">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-indigo-500 dark:text-indigo-400">MET'S IEDC Official Registry</p>
+                    <h1 class="text-lg sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight truncate">ExCom Member Details &amp; Export</h1>
+                </div>
+            </div>
+
+            <!-- Export & Theme Actions -->
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <button id="btnPrintTop" onclick="printExcomSheets()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-600 dark:text-emerald-300 hover:text-white border border-emerald-500/30 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="printer" class="w-4 h-4"></i> <span class="hidden sm:inline">Print</span>
+                </button>
+                <button id="btnExportPdfTop" onclick="exportExcomPDF()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-600 dark:text-rose-300 hover:text-white border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="file-down" class="w-4 h-4"></i> <span class="hidden sm:inline">Export PDF</span><span class="sm:hidden">PDF</span>
+                </button>
+                <button id="btnExportDocxTop" onclick="exportExcomDOCX()" class="btn-primary px-3.5 py-2 text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="file-text" class="w-4 h-4"></i> <span class="hidden sm:inline">Export DOCX</span><span class="sm:hidden">DOCX</span>
+                </button>
+                <button onclick="toggleTheme()" aria-label="Toggle Theme" class="w-9 h-9 rounded-full bg-white/85 dark:bg-[#101832]/90 border border-slate-200 dark:border-indigo-400/25 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-indigo-400/60 transition-all">
+                    <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Scrollable Content -->
+        <main class="flex-1 min-w-0 overflow-y-auto p-4 sm:p-6 lg:p-8 pb-24">
+            <div class="max-w-7xl mx-auto space-y-6">
+
+                <!-- Sync Status Banner (Shown only in local fallback mode) -->
+                <div id="localModeBanner" class="hidden os-card p-3.5 px-5 border-amber-400/35 bg-amber-500/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-2">
+                        <i data-lucide="info" class="w-4 h-4"></i> Offline / Local Preview Mode — Changes are cached locally in this browser and ready for PDF/DOCX export.
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+                    <!-- =================================================
+                         LEFT PANEL: ADD / EDIT EXCOM MEMBER FORM (5 COLS)
+                    ================================================= -->
+                    <section class="xl:col-span-5 os-card p-6 sm:p-7">
+                        <div class="flex items-center justify-between border-b border-slate-200/70 dark:border-white/10 pb-4 mb-5">
+                            <div>
+                                <h2 id="formHeading" class="text-base font-display font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                                    <i data-lucide="user-plus" class="w-4 h-4 text-indigo-500 dark:text-indigo-400"></i> Add ExCom Member
+                                </h2>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Stored securely for official directory &amp; PDF/DOCX export.</p>
+                            </div>
+                            <button type="button" onclick="resetMemberForm()" class="btn-glass px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">Reset</button>
+                        </div>
+
+                        <form id="excomDirectoryForm" class="space-y-4">
+                            <input type="hidden" id="editMemberId">
+                            <input type="hidden" id="existingPhotoData">
+                            <input type="hidden" id="existingPhotoUrl">
+
+                            <!-- Photo Upload + Live Preview -->
+                            <div class="p-4 rounded-2xl border border-slate-200/70 dark:border-white/10 flex items-center gap-4" style="background: var(--bg-card-inner);">
+                                <div class="w-20 h-20 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center overflow-hidden shrink-0 relative">
+                                    <img id="photoPreviewImg" src="" alt="Preview" class="hidden w-full h-full object-cover">
+                                    <div id="photoPreviewPlaceholder" class="text-center text-indigo-400">
+                                        <i data-lucide="camera" class="w-6 h-6 mx-auto"></i>
+                                        <span class="block text-[9px] font-bold uppercase mt-1">Photo</span>
+                                    </div>
+                                </div>
+                                <div class="flex-1 min-w-0 space-y-2">
+                                    <label class="block text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Member Photo</label>
+                                    <div class="flex flex-wrap gap-2">
+                                        <label class="btn-primary px-3.5 py-2 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5">
+                                            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Choose Photo
+                                            <input type="file" id="fieldPhoto" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)">
+                                        </label>
+                                        <button type="button" id="btnRemovePhoto" onclick="removeSelectedPhoto()" class="hidden btn-glass px-3 py-2 text-[11px] font-bold text-rose-400">Remove</button>
+                                    </div>
+                                    <p id="photoFileLabel" class="text-[10px] text-slate-400 truncate">Auto-cropped square for crisp PDF &amp; DOCX export.</p>
+                                </div>
+                            </div>
+
+                            <!-- Full Name -->
+                            <div>
+                                <label for="fieldFullName" class="block text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1.5">Full Name *</label>
+                                <input type="text" id="fieldFullName" required placeholder="e.g. Azeem Mohammed" class="os-input w-full px-4 py-2.5 rounded-xl text-xs sm:text-sm">
+                            </div>
+
+                            <!-- Designation + Display Order -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="sm:col-span-2">
+                                    <label for="fieldDesignation" class="block text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1.5">Designation *</label>
+                                    <input type="text" id="fieldDesignation" list="designationSuggestions" required placeholder="e.g. Chief Executive Officer (CEO)" class="os-input w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm">
+                                    <datalist id="designationSuggestions">
+                                        <option value="Nodal Officer"></option>
+                                        <option value="Chief Executive Officer (CEO)"></option>
+                                        <option value="Chief Operating Officer (COO)"></option>
+                                        <option value="Chief Technical Officer (CTO)"></option>
+                                        <option value="Chief Financial Officer (CFO)"></option>
+                                        <option value="Chief Marketing Officer (CMO)"></option>
+                                        <option value="Chief Creative Officer (CCO)"></option>
+                                        <option value="Women Entrepreneurship Lead"></option>
+                                        <option value="Community Lead"></option>
+                                        <option value="IPR &amp; Research Lead"></option>
+                                        <option value="Quality &amp; Operations Lead"></option>
+                                    </datalist>
+                                </div>
+                                <div>
+                                    <label for="fieldOrder" class="block text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1.5">Order #</label>
+                                    <input type="number" id="fieldOrder" min="1" value="1" class="os-input w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-mono">
+                                </div>
+                            </div>
+
+                            <!-- Semester & Department + Batch -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <label for="fieldSemDept" class="block text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Semester &amp; Dept *</label>
+                                        <span class="text-[9px] text-indigo-400 font-bold">S1–S8 Ready</span>
+                                    </div>
+                                    <input type="text" id="fieldSemDept" list="semDeptSuggestions" required placeholder="e.g. S5 CSE / S3 ECE" class="os-input w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm">
+                                    <!-- Quick-Tap Semester Chips (Includes S3, S5 & all S1–S8) -->
+                                    <div class="flex flex-wrap gap-1 mt-2">
+                                        <button type="button" onclick="quickSetSemester('S1')" class="px-2 py-0.5 rounded-md bg-slate-900/5 dark:bg-white/[0.06] hover:bg-indigo-500/20 text-[10px] font-bold text-slate-600 dark:text-slate-300">S1</button>
+                                        <button type="button" onclick="quickSetSemester('S2')" class="px-2 py-0.5 rounded-md bg-slate-900/5 dark:bg-white/[0.06] hover:bg-indigo-500/20 text-[10px] font-bold text-slate-600 dark:text-slate-300">S2</button>
+                                        <button type="button" onclick="quickSetSemester('S3')" class="px-2 py-0.5 rounded-md bg-indigo-500/15 hover:bg-indigo-500 text-indigo-600 dark:text-indigo-300 hover:text-white border border-indigo-400/30 text-[10px] font-extrabold">S3</button>
+                                        <button type="button" onclick="quickSetSemester('S4')" class="px-2 py-0.5 rounded-md bg-slate-900/5 dark:bg-white/[0.06] hover:bg-indigo-500/20 text-[10px] font-bold text-slate-600 dark:text-slate-300">S4</button>
+                                        <button type="button" onclick="quickSetSemester('S5')" class="px-2 py-0.5 rounded-md bg-indigo-500/15 hover:bg-indigo-500 text-indigo-600 dark:text-indigo-300 hover:text-white border border-indigo-400/30 text-[10px] font-extrabold">S5</button>
+                                        <button type="button" onclick="quickSetSemester('S6')" class="px-2 py-0.5 rounded-md bg-slate-900/5 dark:bg-white/[0.06] hover:bg-indigo-500/20 text-[10px] font-bold text-slate-600 dark:text-slate-300">S6</button>
+                                        <button type="button" onclick="quickSetSemester('S7')" class="px-2 py-0.5 rounded-md bg-slate-900/5 dark:bg-white/[0.06] hover:bg-indigo-500/20 text-[10px] font-bold text-slate-600 dark:text-slate-300">S7</button>
+                                        <button type="button" onclick="quickSetSemester('S8')" class="px-2 py-0.5 rounded-md bg-slate-900/5 dark:bg-white/[0.06] hover:bg-indigo-500/20 text-[10px] font-bold text-slate-600 dark:text-slate-300">S8</button>
+                                    </div>
+                                    <datalist id="semDeptSuggestions">
+                                        <option value="S1 CSE"></option><option value="S2 CSE"></option><option value="S3 CSE"></option><option value="S4 CSE"></option><option value="S5 CSE"></option><option value="S6 CSE"></option><option value="S7 CSE"></option><option value="S8 CSE"></option>
+                                        <option value="S1 ECE"></option><option value="S2 ECE"></option><option value="S3 ECE"></option><option value="S4 ECE"></option><option value="S5 ECE"></option><option value="S6 ECE"></option><option value="S7 ECE"></option><option value="S8 ECE"></option>
+                                        <option value="S1 ME"></option><option value="S2 ME"></option><option value="S3 ME"></option><option value="S4 ME"></option><option value="S5 ME"></option><option value="S6 ME"></option><option value="S7 ME"></option><option value="S8 ME"></option>
+                                        <option value="S1 CE"></option><option value="S2 CE"></option><option value="S3 CE"></option><option value="S4 CE"></option><option value="S5 CE"></option><option value="S6 CE"></option><option value="S7 CE"></option><option value="S8 CE"></option>
+                                        <option value="S1 EEE"></option><option value="S2 EEE"></option><option value="S3 EEE"></option><option value="S4 EEE"></option><option value="S5 EEE"></option><option value="S6 EEE"></option><option value="S7 EEE"></option><option value="S8 EEE"></option>
+                                        <option value="S1 BT"></option><option value="S2 BT"></option><option value="S3 BT"></option><option value="S4 BT"></option><option value="S5 BT"></option><option value="S6 BT"></option><option value="S7 BT"></option><option value="S8 BT"></option>
+                                        <option value="S1 AI"></option><option value="S2 AI"></option><option value="S3 AI"></option><option value="S4 AI"></option><option value="S5 AI"></option><option value="S6 AI"></option><option value="S7 AI"></option><option value="S8 AI"></option>
+                                        <option value="Faculty / Nodal Officer"></option>
+                                    </datalist>
+                                </div>
+                                <div>
+                                    <label for="fieldBatch" class="block text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1.5">Batch *</label>
+                                    <input type="text" id="fieldBatch" list="batchSuggestions" required placeholder="e.g. 2026-27" class="os-input w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm">
+                                    <datalist id="batchSuggestions">
+                                        <option value="2026-27"></option>
+                                        <option value="2025-26"></option>
+                                        <option value="2024-25"></option>
+                                        <option value="2023-24"></option>
+                                    </datalist>
+                                </div>
+                            </div>
+
+                            <!-- Mobile Number + Email ID -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="fieldMobile" class="block text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1.5">Mobile Number *</label>
+                                    <input type="tel" id="fieldMobile" required placeholder="+91 9876543210" class="os-input w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-mono">
+                                </div>
+                                <div>
+                                    <label for="fieldEmail" class="block text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1.5">Email ID *</label>
+                                    <input type="email" id="fieldEmail" required placeholder="name@metsiedc.in" class="os-input w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm">
+                                </div>
+                            </div>
+
+                            <button type="submit" id="btnSaveMember" class="w-full btn-primary py-3.5 text-xs font-extrabold uppercase tracking-widest flex items-center justify-center gap-2 mt-2">
+                                <i data-lucide="save" class="w-4 h-4"></i> <span id="btnSaveLabel">Save ExCom Member</span>
+                            </button>
+                        </form>
+                    </section>
+
+                    <!-- =================================================
+                         RIGHT PANEL: STORED EXCOM DIRECTORY & EXPORT (7 COLS)
+                    ================================================= -->
+                    <section class="xl:col-span-7 space-y-4">
+
+                        <!-- Filter, Search, Layout & Export Controls -->
+                        <div class="os-card p-4 sm:p-5 space-y-3">
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <div class="relative flex-1">
+                                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                    <input type="text" id="searchDirectoryInput" oninput="renderDirectory()" placeholder="Search name, designation, dept, mobile, email..." class="os-input w-full pl-10 pr-4 py-2.5 rounded-xl text-xs">
+                                </div>
+                                <select id="filterBatchSelect" onchange="renderDirectory()" class="os-input px-3.5 py-2.5 rounded-xl text-xs font-semibold">
+                                    <option value="all">All Batches</option>
+                                </select>
+                                <div class="flex items-center p-1 rounded-xl bg-slate-200/70 dark:bg-[#0d142a] border border-slate-300/50 dark:border-white/10 shrink-0 self-start sm:self-auto">
+                                    <button id="btnViewTable" onclick="setViewMode('table')" title="Table View" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white"><i data-lucide="table" class="w-3.5 h-3.5"></i></button>
+                                    <button id="btnViewCards" onclick="setViewMode('cards')" title="Card View" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400"><i data-lucide="layout-grid" class="w-3.5 h-3.5"></i></button>
+                                </div>
+                            </div>
+
+                            <!-- Export Layout & Photo Inclusion Controls -->
+                            <div class="pt-3 border-t border-slate-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex flex-wrap items-center gap-3 text-xs">
+                                    <span class="font-bold text-slate-600 dark:text-slate-300">Showing <span id="visibleCountLabel" class="text-indigo-500 dark:text-indigo-400">0</span> member(s)</span>
+                                    <select id="exportLayoutSelect" class="os-input px-2.5 py-1.5 rounded-lg text-[11px] font-semibold">
+                                        <option value="one_per_page" selected>Layout: 1 Member Per Page</option>
+                                        <option value="table">Layout: Compact Table</option>
+                                    </select>
+                                    <label class="inline-flex items-center gap-2 cursor-pointer text-slate-600 dark:text-slate-300 select-none">
+                                        <input type="checkbox" id="exportIncludePhotos" checked class="accent-indigo-600 w-3.5 h-3.5 rounded">
+                                        <span class="text-[11px] font-semibold">Include Photos</span>
+                                    </label>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button onclick="printExcomSheets()" class="btn-glass px-3 py-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-300 flex items-center gap-1.5">
+                                        <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print
+                                    </button>
+                                    <button onclick="exportExcomPDF()" class="btn-glass px-3 py-1.5 text-[11px] font-bold text-rose-500 dark:text-rose-300 flex items-center gap-1.5">
+                                        <i data-lucide="file-down" class="w-3.5 h-3.5"></i> PDF
+                                    </button>
+                                    <button onclick="exportExcomDOCX()" class="btn-glass px-3 py-1.5 text-[11px] font-bold text-sky-500 dark:text-sky-300 flex items-center gap-1.5">
+                                        <i data-lucide="file-text" class="w-3.5 h-3.5"></i> DOCX
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Table View -->
+                        <div id="directoryTableWrap" class="os-card overflow-x-auto">
+                            <table class="w-full text-left min-w-[780px]">
+                                <thead class="border-b border-slate-200/70 dark:border-white/10 text-[10px] uppercase tracking-widest font-bold text-slate-400 bg-slate-900/5 dark:bg-white/[0.03]">
+                                    <tr>
+                                        <th class="px-4 py-3.5 w-12 text-center">#</th>
+                                        <th class="px-4">Member</th>
+                                        <th class="px-4">Sem &amp; Dept / Batch</th>
+                                        <th class="px-4">Contact</th>
+                                        <th class="px-4 text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="directoryTableBody" class="divide-y divide-slate-200/50 dark:divide-white/[0.06] text-xs">
+                                    <tr><td colspan="5" class="text-center py-10 text-slate-400 font-bold uppercase">Loading ExCom directory...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Cards View -->
+                        <div id="directoryCardsWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Print-Only Container (Populated dynamically for 1-Member-Per-Page browser printing) -->
+    <div id="printSheetsArea" aria-hidden="true"></div>
+
+    <!-- =========================================================
+         UI HELPERS, IMAGE OPTIMIZER & PDF / DOCX EXPORT ENGINE
+    ========================================================= -->
+    <script>
+        window.escapeHTML = (s) => (s || '').toString().replace(/[&<>'"]/g, t => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[t] || t));
+        window.safeUrl = (url) => {
+            if (!url || typeof url !== 'string') return '#';
+            try {
+                const p = new URL(url.trim(), window.location.origin);
+                return ['https:', 'http:', 'data:', 'blob:'].includes(p.protocol) ? p.href : '#';
+            } catch { return '#'; }
+        };
+
+        window.syncThemeUI = () => {
+            const isDark = document.documentElement.classList.contains('dark');
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', isDark ? '#060916' : '#eef2fb');
+            const icon = document.getElementById('theme-icon');
+            if (icon) {
+                icon.setAttribute('data-lucide', isDark ? 'moon' : 'sun');
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+        };
+
+        window.toggleTheme = () => {
+            const d = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('iedc-theme', d ? 'dark' : 'light'); } catch {}
+            window.syncThemeUI();
+        };
+
+        window.toggleMobileSidebar = () => {
+            const menu = document.getElementById('mobile-sidebar');
+            const overlay = document.getElementById('mobile-sidebar-overlay');
+            if (!menu || !overlay) return;
+            if (menu.classList.contains('-translate-x-full')) {
+                menu.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                menu.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        };
+
+        window.showToast = (msg, type = 'info') => {
+            const toast = document.getElementById('customToast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.className = `fixed top-5 left-1/2 -translate-x-1/2 z-[10000] px-5 py-2.5 rounded-full text-xs font-bold shadow-2xl border backdrop-blur-xl ${
+                type === 'error'
+                    ? 'bg-rose-600/95 border-rose-400/40 text-white'
+                    : 'bg-gradient-to-r from-blue-600 to-indigo-600 border-indigo-400/40 text-white'
+            }`;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+        };
+
+        window.customConfirm = (title, msg) => new Promise((resolve) => {
+            const modal = document.getElementById('customConfirmModal');
+            document.getElementById('customConfirmTitle').textContent = title;
+            document.getElementById('customConfirmMsg').textContent = msg;
+            modal.classList.remove('hidden');
+            document.getElementById('customConfirmOk').onclick = () => { modal.classList.add('hidden'); resolve(true); };
+            document.getElementById('customConfirmCancel').onclick = () => { modal.classList.add('hidden'); resolve(false); };
+        });
+
+        // Quick-tap semester setter (keeps existing department if typed, e.g. "S3 CSE" -> "S5 CSE")
+        window.quickSetSemester = (sem) => {
+            const inp = document.getElementById('fieldSemDept');
+            if (!inp) return;
+            const cur = inp.value.trim();
+            if (!cur) {
+                inp.value = `${sem} CSE`;
+            } else if (/^S[1-8]\b/i.test(cur)) {
+                inp.value = cur.replace(/^S[1-8]\b/i, sem);
+            } else {
+                inp.value = `${sem} ${cur}`;
+            }
+            inp.focus();
+        };
+
+        // --- PHOTO OPTIMIZER (Center-crops to crisp 320x320 JPEG for sharp PDF/DOCX & Print) ---
+        window.selectedPhotoFile = null;
+        window.selectedPhotoDataUrl = '';
+
+        function optimizePhotoToSquareJpeg(file, size = 320, quality = 0.86) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = size;
+                        canvas.height = size;
+                        const ctx = canvas.getContext('2d');
+                        const minSide = Math.min(img.width, img.height);
+                        const sx = (img.width - minSide) / 2;
+                        const sy = (img.height - minSide) / 2;
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, size, size);
+                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = () => reject(new Error('Invalid image file'));
+                    img.src = reader.result;
+                };
+                reader.onerror = () => reject(new Error('Could not read file'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function setPhotoPreviewUI(src, labelText) {
+            const img = document.getElementById('photoPreviewImg');
+            const ph = document.getElementById('photoPreviewPlaceholder');
+            const rmBtn = document.getElementById('btnRemovePhoto');
+            const lbl = document.getElementById('photoFileLabel');
+            if (src && window.safeUrl(src) !== '#') {
+                img.src = src;
+                img.classList.remove('hidden');
+                ph.classList.add('hidden');
+                rmBtn.classList.remove('hidden');
+                if (lbl) lbl.textContent = labelText || 'Photo ready for export';
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+                ph.classList.remove('hidden');
+                rmBtn.classList.add('hidden');
+                if (lbl) lbl.textContent = 'Auto-cropped square for crisp PDF & DOCX export.';
+            }
+        }
+        window.setPhotoPreviewUI = setPhotoPreviewUI;
+
+        window.handlePhotoSelected = async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                const dataUrl = await optimizePhotoToSquareJpeg(file, 320, 0.86);
+                window.selectedPhotoFile = file;
+                window.selectedPhotoDataUrl = dataUrl;
+                setPhotoPreviewUI(dataUrl, `Selected: ${file.name}`);
+            } catch (err) {
+                window.showToast(err.message, 'error');
+            }
+        };
+
+        window.removeSelectedPhoto = () => {
+            window.selectedPhotoFile = null;
+            window.selectedPhotoDataUrl = '';
+            document.getElementById('existingPhotoData').value = '';
+            document.getElementById('existingPhotoUrl').value = '';
+            const inp = document.getElementById('fieldPhoto');
+            if (inp) inp.value = '';
+            setPhotoPreviewUI('');
+        };
+
+        // Normalize Google Drive share links into direct image URLs
+        window.resolveDirectPhotoUrl = (url) => {
+            if (!url || typeof url !== 'string') return '';
+            const t = url.trim();
+            if (!t) return '';
+            let fileId = null;
+            if (t.includes('/file/d/')) fileId = t.split('/file/d/')[1].split('/')[0];
+            else if (t.includes('id=')) fileId = t.split('id=')[1].split('&')[0];
+            if (fileId) return `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}`;
+            return t;
+        };
+
+        // Always normalize any photo (Data URL or remote URL) into clean JPEG Data URL for PDF & DOCX
+        function convertDataUrlToJpeg(dataUrl, size = 320) {
+            return new Promise((resolve) => {
+                if (!dataUrl || typeof dataUrl !== 'string') return resolve('');
+                if (dataUrl.startsWith('data:image/jpeg')) return resolve(dataUrl);
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const c = document.createElement('canvas');
+                        c.width = size; c.height = size;
+                        const ctx = c.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, size, size);
+                        const minSide = Math.min(img.width, img.height);
+                        ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+                        resolve(c.toDataURL('image/jpeg', 0.86));
+                    } catch { resolve(''); }
+                };
+                img.onerror = () => resolve('');
+                img.src = dataUrl;
+            });
+        }
+
+        async function resolveExportPhotoDataUrl(member) {
+            if (member.photoData && member.photoData.startsWith('data:image/')) {
+                return await convertDataUrlToJpeg(member.photoData, 320);
+            }
+            const rawUrl = window.resolveDirectPhotoUrl(member.photoUrl);
+            if (!rawUrl || window.safeUrl(rawUrl) === '#') return '';
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    try {
+                        const c = document.createElement('canvas');
+                        c.width = 320; c.height = 320;
+                        const ctx = c.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, 320, 320);
+                        const minSide = Math.min(img.width, img.height);
+                        ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, 320, 320);
+                        resolve(c.toDataURL('image/jpeg', 0.86));
+                    } catch { resolve(''); }
+                };
+                img.onerror = () => resolve('');
+                img.src = rawUrl;
+            });
+        }
+
+        function dataUrlToUint8Array(dataUrl) {
+            if (!dataUrl || !dataUrl.includes(',')) return null;
+            try {
+                const base64 = dataUrl.split(',')[1];
+                const binary = atob(base64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+                return bytes;
+            } catch { return null; }
+        }
+
+        // Wait for all print images to decode before triggering browser print dialog
+        async function waitForPrintImages(container) {
+            const imgs = Array.from(container.querySelectorAll('img'));
+            if (!imgs.length) return;
+            await Promise.all(imgs.map(img => {
+                if (img.complete) return Promise.resolve();
+                return new Promise(res => {
+                    img.onload = res;
+                    img.onerror = res;
+                    setTimeout(res, 1500);
+                });
+            }));
+        }
+
+        // =========================================================
+        // PRINT ENGINE: DIRECT BROWSER PRINT (1 MEMBER PER PAGE)
+        // =========================================================
+        window.printExcomSheets = async (singleMemberId = null) => {
+            const allFiltered = window.getFilteredExcomMembers ? window.getFilteredExcomMembers() : [];
+            const members = singleMemberId ? allFiltered.filter(m => m.id === singleMemberId) : allFiltered;
+            if (!members.length) return window.showToast('No ExCom members to print.', 'error');
+
+            const includePhotos = document.getElementById('exportIncludePhotos')?.checked !== false;
+            const layout = singleMemberId ? 'one_per_page' : (document.getElementById('exportLayoutSelect')?.value || 'one_per_page');
+            const batchFilter = document.getElementById('filterBatchSelect')?.value || 'all';
+            const batchLabel = batchFilter === 'all' ? 'All Batches' : `Batch ${batchFilter}`;
+            const printArea = document.getElementById('printSheetsArea');
+            if (!printArea) return;
+
+            const photoMap = new Map();
+            if (includePhotos) {
+                for (const m of members) {
+                    const dUrl = await resolveExportPhotoDataUrl(m);
+                    if (dUrl) photoMap.set(m.id, dUrl);
+                }
+            }
+
+            if (layout === 'one_per_page') {
+                printArea.innerHTML = members.map((m, idx) => {
+                    const imgData = photoMap.get(m.id);
+                    const initials = (m.fullName || 'EX').trim().split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+                    const photoBlock = includePhotos ? (
+                        imgData
+                            ? `<img src="${imgData}" alt="${window.escapeHTML(m.fullName)}" style="width:130px;height:130px;object-fit:cover;border-radius:14px;border:3px solid #4f46e5;">`
+                            : `<div style="width:130px;height:130px;border-radius:14px;border:2px solid #cbd5e1;background:#eef2ff;color:#4f46e5;display:inline-flex;align-items:center;justify-content:center;font-size:38px;font-weight:800;">${window.escapeHTML(initials)}</div>`
+                    ) : '';
+
+                    return `
+                    <div class="print-member-page">
+                        <div>
+                            <!-- Official Header -->
+                            <div style="border-top:7px solid #0f172a;padding-top:12px;text-align:center;">
+                                <h1 style="margin:0;font-size:19px;font-weight:900;letter-spacing:0.5px;color:#0f172a;">MET'S SCHOOL OF ENGINEERING, MALA</h1>
+                                <p style="margin:4px 0 0;font-size:11px;font-weight:700;color:#4f46e5;">INNOVATION &amp; ENTREPRENEURSHIP DEVELOPMENT CENTRE (IEDC) &nbsp;•&nbsp; KSUMIEDC1163</p>
+                                <p style="margin:3px 0 12px;font-size:9.5px;color:#64748b;">Kuruvilassery P.O., Mala, Thrissur, Kerala - 680732</p>
+                                <div style="height:2px;background:#4f46e5;margin-bottom:16px;"></div>
+                                <h2 style="margin:0;font-size:14px;font-weight:800;letter-spacing:1px;color:#0f172a;text-transform:uppercase;">Executive Committee (ExCom) Member Profile</h2>
+                                <p style="margin:4px 0 0;font-size:10.5px;color:#475569;">Batch: <strong>${window.escapeHTML(m.batch || 'N/A')}</strong> &nbsp;|&nbsp; Record #${idx + 1} of ${members.length}</p>
+                            </div>
+
+                            <!-- Photo & Name Spotlight -->
+                            <div style="text-align:center;margin:20px 0 16px;">
+                                ${photoBlock}
+                                <h3 style="margin:12px 0 4px;font-size:20px;font-weight:800;color:#0f172a;">${window.escapeHTML(m.fullName)}</h3>
+                                <span style="display:inline-block;padding:4px 14px;border-radius:999px;background:#eef2ff;border:1px solid #c7d2fe;color:#4338ca;font-size:11px;font-weight:700;">${window.escapeHTML(m.designation)}</span>
+                            </div>
+
+                            <!-- Member Details Table -->
+                            <table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px;">
+                                <tbody>
+                                    <tr><td style="width:36%;padding:10px 12px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700;color:#334155;">Full Name</td><td style="padding:10px 12px;border:1px solid #cbd5e1;font-weight:700;color:#0f172a;">${window.escapeHTML(m.fullName)}</td></tr>
+                                    <tr><td style="padding:10px 12px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700;color:#334155;">Designation</td><td style="padding:10px 12px;border:1px solid #cbd5e1;color:#0f172a;">${window.escapeHTML(m.designation)}</td></tr>
+                                    <tr><td style="padding:10px 12px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700;color:#334155;">Semester &amp; Department</td><td style="padding:10px 12px;border:1px solid #cbd5e1;color:#0f172a;">${window.escapeHTML(m.semDept)}</td></tr>
+                                    <tr><td style="padding:10px 12px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700;color:#334155;">Batch</td><td style="padding:10px 12px;border:1px solid #cbd5e1;color:#0f172a;">${window.escapeHTML(m.batch)}</td></tr>
+                                    <tr><td style="padding:10px 12px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700;color:#334155;">Mobile Number</td><td style="padding:10px 12px;border:1px solid #cbd5e1;font-family:monospace;color:#0f172a;">${window.escapeHTML(m.mobile)}</td></tr>
+                                    <tr><td style="padding:10px 12px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700;color:#334155;">Email ID</td><td style="padding:10px 12px;border:1px solid #cbd5e1;color:#0f172a;">${window.escapeHTML(m.email)}</td></tr>
+                                    <tr><td style="padding:10px 12px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700;color:#334155;">Directory Order</td><td style="padding:10px 12px;border:1px solid #cbd5e1;color:#0f172a;">#${window.escapeHTML(m.order || idx + 1)}</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Bottom Signatures & Footer -->
+                        <div style="margin-top:26px;">
+                            <div style="display:flex;justify-content:space-between;gap:24px;text-align:center;margin-bottom:18px;">
+                                <div style="flex:1;"><div style="border-top:1px solid #64748b;padding-top:6px;font-size:10.5px;font-weight:700;color:#0f172a;">Member Signature</div></div>
+                                <div style="flex:1;"><div style="border-top:1px solid #64748b;padding-top:6px;font-size:10.5px;font-weight:700;color:#0f172a;">IEDC Nodal Officer</div></div>
+                                <div style="flex:1;"><div style="border-top:1px solid #64748b;padding-top:6px;font-size:10.5px;font-weight:700;color:#0f172a;">Principal</div></div>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;border-top:1px solid #e2e8f0;padding-top:7px;font-size:9px;color:#64748b;">
+                                <span>MET'S IEDC OS 1.0 • Official ExCom Member Profile</span>
+                                <span>Generated: ${new Date().toLocaleDateString('en-IN')} &nbsp;|&nbsp; Page ${idx + 1} of ${members.length}</span>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+            } else {
+                const rows = members.map((m, i) => `
+                    <tr>
+                        <td style="text-align:center;border:1px solid #cbd5e1;padding:6px;">${i + 1}</td>
+                        ${includePhotos ? `<td style="text-align:center;border:1px solid #cbd5e1;padding:6px;">${photoMap.get(m.id) ? `<img src="${photoMap.get(m.id)}" style="width:36px;height:36px;object-fit:cover;border-radius:6px;">` : '—'}</td>` : ''}
+                        <td style="border:1px solid #cbd5e1;padding:6px;font-weight:700;">${window.escapeHTML(m.fullName)}</td>
+                        <td style="border:1px solid #cbd5e1;padding:6px;">${window.escapeHTML(m.designation)}</td>
+                        <td style="border:1px solid #cbd5e1;padding:6px;">${window.escapeHTML(m.semDept)}</td>
+                        <td style="text-align:center;border:1px solid #cbd5e1;padding:6px;">${window.escapeHTML(m.batch)}</td>
+                        <td style="border:1px solid #cbd5e1;padding:6px;font-family:monospace;">${window.escapeHTML(m.mobile)}</td>
+                        <td style="border:1px solid #cbd5e1;padding:6px;">${window.escapeHTML(m.email)}</td>
+                    </tr>`).join('');
+                printArea.innerHTML = `
+                    <div style="padding:8px;">
+                        <h1 style="text-align:center;margin:0;font-size:18px;font-weight:900;">MET'S SCHOOL OF ENGINEERING, MALA</h1>
+                        <p style="text-align:center;margin:4px 0 12px;font-size:11px;font-weight:700;color:#4f46e5;">IEDC EXECUTIVE COMMITTEE DIRECTORY (${window.escapeHTML(batchLabel)})</p>
+                        <table style="width:100%;border-collapse:collapse;font-size:10.5px;">
+                            <thead><tr style="background:#1e1b4b;color:#fff;"><th style="padding:7px;border:1px solid #1e1b4b;">#</th>${includePhotos ? '<th style="padding:7px;border:1px solid #1e1b4b;">Photo</th>' : ''}<th style="padding:7px;border:1px solid #1e1b4b;">Full Name</th><th style="padding:7px;border:1px solid #1e1b4b;">Designation</th><th style="padding:7px;border:1px solid #1e1b4b;">Sem &amp; Dept</th><th style="padding:7px;border:1px solid #1e1b4b;">Batch</th><th style="padding:7px;border:1px solid #1e1b4b;">Mobile</th><th style="padding:7px;border:1px solid #1e1b4b;">Email</th></tr></thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>`;
+            }
+
+            await waitForPrintImages(printArea);
+            window.print();
+        };
+
+        // =========================================================
+        // EXPORT ENGINE 1: OFFICIAL PDF DIRECTORY (jsPDF + AutoTable)
+        // Supports 1 Member Per Page (Default) & Compact Table
+        // =========================================================
+        window.exportExcomPDF = async (singleMemberId = null) => {
+            const allFiltered = window.getFilteredExcomMembers ? window.getFilteredExcomMembers() : [];
+            const members = singleMemberId ? allFiltered.filter(m => m.id === singleMemberId) : allFiltered;
+            if (!members.length) return window.showToast('No ExCom members to export.', 'error');
+            if (!window.jspdf || !window.jspdf.jsPDF) return window.showToast('PDF library failed to load. Please refresh.', 'error');
+
+            window.showToast('Generating Official ExCom PDF...');
+            const includePhotos = document.getElementById('exportIncludePhotos')?.checked !== false;
+            const layout = singleMemberId ? 'one_per_page' : (document.getElementById('exportLayoutSelect')?.value || 'one_per_page');
+            const batchFilter = document.getElementById('filterBatchSelect')?.value || 'all';
+            const batchLabel = batchFilter === 'all' ? 'All Batches' : `Batch ${batchFilter}`;
+
+            try {
+                const photoMap = new Map();
+                if (includePhotos) {
+                    for (const m of members) {
+                        const dUrl = await resolveExportPhotoDataUrl(m);
+                        if (dUrl) photoMap.set(m.id, dUrl);
+                    }
+                }
+
+                const { jsPDF } = window.jspdf;
+
+                if (layout === 'one_per_page') {
+                    const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+                    const pageW = doc.internal.pageSize.getWidth();
+                    const pageH = doc.internal.pageSize.getHeight();
+                    const margin = 46;
+                    const contentW = pageW - margin * 2;
+
+                    members.forEach((m, idx) => {
+                        if (idx > 0) doc.addPage();
+
+                        doc.setFillColor(15, 23, 42);
+                        doc.rect(0, 0, pageW, 14, 'F');
+
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(16);
+                        doc.setTextColor(15, 23, 42);
+                        doc.text("MET'S SCHOOL OF ENGINEERING, MALA", pageW / 2, 46, { align: 'center' });
+
+                        doc.setFontSize(10);
+                        doc.setTextColor(79, 70, 229);
+                        doc.text("INNOVATION & ENTREPRENEURSHIP DEVELOPMENT CENTRE (IEDC) • KSUMIEDC1163", pageW / 2, 62, { align: 'center' });
+
+                        doc.setFont('helvetica', 'normal');
+                        doc.setFontSize(8.5);
+                        doc.setTextColor(100, 116, 139);
+                        doc.text("Kuruvilassery P.O., Mala, Thrissur, Kerala - 680732", pageW / 2, 76, { align: 'center' });
+
+                        doc.setDrawColor(79, 70, 229);
+                        doc.setLineWidth(1.4);
+                        doc.line(margin, 88, pageW - margin, 88);
+
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(13);
+                        doc.setTextColor(15, 23, 42);
+                        doc.text("EXECUTIVE COMMITTEE (ExCom) MEMBER PROFILE", pageW / 2, 112, { align: 'center' });
+
+                        doc.setFont('helvetica', 'normal');
+                        doc.setFontSize(9.5);
+                        doc.setTextColor(71, 85, 105);
+                        doc.text(`Batch: ${m.batch || 'N/A'}   |   Member #${idx + 1} of ${members.length}`, pageW / 2, 128, { align: 'center' });
+
+                        let curY = 148;
+
+                        if (includePhotos) {
+                            const imgSize = 128;
+                            const imgX = (pageW - imgSize) / 2;
+                            const imgData = photoMap.get(m.id);
+
+                            doc.setDrawColor(99, 102, 241);
+                            doc.setLineWidth(1.8);
+                            doc.roundedRect(imgX - 4, curY - 4, imgSize + 8, imgSize + 8, 10, 10, 'S');
+
+                            if (imgData) {
+                                try { doc.addImage(imgData, 'JPEG', imgX, curY, imgSize, imgSize); } catch {}
+                            } else {
+                                doc.setFillColor(238, 242, 255);
+                                doc.roundedRect(imgX, curY, imgSize, imgSize, 8, 8, 'F');
+                                const initials = (m.fullName || 'EX').trim().split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+                                doc.setFont('helvetica', 'bold');
+                                doc.setFontSize(34);
+                                doc.setTextColor(79, 70, 229);
+                                doc.text(initials, pageW / 2, curY + imgSize / 2 + 12, { align: 'center' });
+                            }
+                            curY += imgSize + 28;
+                        } else {
+                            curY += 12;
+                        }
+
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(18);
+                        doc.setTextColor(15, 23, 42);
+                        doc.text(m.fullName || 'ExCom Member', pageW / 2, curY, { align: 'center' });
+                        curY += 20;
+
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(11.5);
+                        doc.setTextColor(79, 70, 229);
+                        doc.text(m.designation || 'Executive Committee Member', pageW / 2, curY, { align: 'center' });
+                        curY += 26;
+
+                        doc.autoTable({
+                            startY: curY,
+                            margin: { left: margin, right: margin },
+                            theme: 'grid',
+                            head: [['Field', 'Member Details']],
+                            body: [
+                                ['Full Name', m.fullName || '—'],
+                                ['Designation', m.designation || '—'],
+                                ['Semester & Department', m.semDept || '—'],
+                                ['Batch', m.batch || '—'],
+                                ['Mobile Number', m.mobile || '—'],
+                                ['Email ID', m.email || '—'],
+                                ['Directory Order', `#${m.order || idx + 1}`]
+                            ],
+                            headStyles: { fillColor: [30, 27, 75], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 10, cellPadding: 10 },
+                            styles: { font: 'helvetica', fontSize: 10.5, cellPadding: 11, textColor: [15, 23, 42], lineColor: [203, 213, 225], lineWidth: 0.7 },
+                            columnStyles: {
+                                0: { cellWidth: contentW * 0.36, fillColor: [248, 250, 252], fontStyle: 'bold', textColor: [51, 65, 85] },
+                                1: { cellWidth: contentW * 0.64 }
+                            }
+                        });
+
+                        const sigY = pageH - 96;
+                        const sigColW = (contentW - 44) / 3;
+                        const sigLabels = ['Member Signature', 'IEDC Nodal Officer', 'Principal'];
+                        doc.setDrawColor(100, 116, 139);
+                        doc.setLineWidth(0.8);
+                        sigLabels.forEach((lbl, sIdx) => {
+                            const sx = margin + sIdx * (sigColW + 22);
+                            doc.line(sx, sigY, sx + sigColW, sigY);
+                            doc.setFont('helvetica', 'bold');
+                            doc.setFontSize(9.5);
+                            doc.setTextColor(15, 23, 42);
+                            doc.text(lbl, sx + sigColW / 2, sigY + 14, { align: 'center' });
+                        });
+
+                        doc.setFont('helvetica', 'normal');
+                        doc.setFontSize(8);
+                        doc.setTextColor(148, 163, 184);
+                        doc.text("MET'S IEDC OS 1.0  •  Official ExCom Member Profile", margin, pageH - 26);
+                        doc.text(`Generated: ${new Date().toLocaleDateString('en-IN')}  |  Page ${idx + 1} of ${members.length}`, pageW - margin, pageH - 26, { align: 'right' });
+                    });
+
+                    const safeSuffix = singleMemberId
+                        ? (members[0].fullName || 'Member').replace(/[^a-zA-Z0-9_-]/g, '_')
+                        : `${batchFilter.replace(/[^a-zA-Z0-9_-]/g, '_')}_Profiles`;
+                    doc.save(`METS_IEDC_ExCom_${safeSuffix}.pdf`);
+                    window.showToast('PDF downloaded (1 member per page)!');
+                    return;
+                }
+
+                // COMPACT LANDSCAPE TABLE
+                const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+                const pageW = doc.internal.pageSize.getWidth();
+                const pageH = doc.internal.pageSize.getHeight();
+                const margin = 36;
+
+                doc.setFillColor(15, 23, 42);
+                doc.rect(0, 0, pageW, 12, 'F');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(16);
+                doc.setTextColor(15, 23, 42);
+                doc.text("MET'S SCHOOL OF ENGINEERING, MALA", pageW / 2, 38, { align: 'center' });
+                doc.setFontSize(10.5);
+                doc.setTextColor(79, 70, 229);
+                doc.text("INNOVATION & ENTREPRENEURSHIP DEVELOPMENT CENTRE (IEDC)  •  KSUMIEDC1163", pageW / 2, 54, { align: 'center' });
+                doc.setDrawColor(99, 102, 241);
+                doc.setLineWidth(1.2);
+                doc.line(margin, 64, pageW - margin, 64);
+                doc.setFontSize(13);
+                doc.setTextColor(15, 23, 42);
+                doc.text("EXECUTIVE COMMITTEE (ExCom) DIRECTORY", margin, 84);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9.5);
+                doc.setTextColor(71, 85, 105);
+                doc.text(`${batchLabel}   |   Total Members: ${members.length}   |   Generated: ${new Date().toLocaleDateString('en-IN')}`, pageW - margin, 84, { align: 'right' });
+
+                const head = includePhotos
+                    ? [['#', 'Photo', 'Full Name', 'Designation', 'Sem & Dept', 'Batch', 'Mobile Number', 'Email ID']]
+                    : [['#', 'Full Name', 'Designation', 'Sem & Dept', 'Batch', 'Mobile Number', 'Email ID']];
+
+                const body = members.map((m, idx) => [
+                    String(idx + 1),
+                    ...(includePhotos ? [''] : []),
+                    m.fullName || '', m.designation || '', m.semDept || '', m.batch || '', m.mobile || '', m.email || ''
+                ]);
+
+                const colStyles = includePhotos ? {
+                    0: { cellWidth: 28, halign: 'center' }, 1: { cellWidth: 46, halign: 'center' }, 2: { cellWidth: 120, fontStyle: 'bold' },
+                    3: { cellWidth: 135 }, 4: { cellWidth: 78 }, 5: { cellWidth: 66, halign: 'center' }, 6: { cellWidth: 96 }, 7: { cellWidth: 'auto' }
+                } : {
+                    0: { cellWidth: 28, halign: 'center' }, 1: { cellWidth: 135, fontStyle: 'bold' }, 2: { cellWidth: 150 },
+                    3: { cellWidth: 90 }, 4: { cellWidth: 72, halign: 'center' }, 5: { cellWidth: 105 }, 6: { cellWidth: 'auto' }
+                };
+
+                doc.autoTable({
+                    startY: 96, head, body,
+                    margin: { left: margin, right: margin, bottom: 52 },
+                    theme: 'grid',
+                    styles: { font: 'helvetica', fontSize: 8.8, cellPadding: includePhotos ? 6 : 7, valign: 'middle', textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.6, minCellHeight: includePhotos ? 44 : 24 },
+                    headStyles: { fillColor: [30, 27, 75], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 9, minCellHeight: 26 },
+                    alternateRowStyles: { fillColor: [248, 250, 252] },
+                    columnStyles: colStyles,
+                    didDrawCell: (data) => {
+                        if (includePhotos && data.section === 'body' && data.column.index === 1) {
+                            const member = members[data.row.index];
+                            const imgData = member ? photoMap.get(member.id) : null;
+                            const imgSize = 34;
+                            const x = data.cell.x + (data.cell.width - imgSize) / 2;
+                            const y = data.cell.y + (data.cell.height - imgSize) / 2;
+                            if (imgData) {
+                                try { doc.addImage(imgData, 'JPEG', x, y, imgSize, imgSize); } catch {}
+                            } else {
+                                doc.setFillColor(226, 232, 240);
+                                doc.roundedRect(x, y, imgSize, imgSize, 4, 4, 'F');
+                                doc.setFontSize(7);
+                                doc.setTextColor(100, 116, 139);
+                                doc.text('N/A', x + imgSize / 2, y + imgSize / 2 + 2.5, { align: 'center' });
+                            }
+                        }
+                    },
+                    didDrawPage: (data) => {
+                        const pageCount = doc.internal.getNumberOfPages();
+                        doc.setFontSize(8);
+                        doc.setTextColor(148, 163, 184);
+                        doc.text("MET'S IEDC OS 1.0  •  Official Executive Committee Registry", margin, pageH - 22);
+                        doc.text(`Page ${data.pageNumber} of ${pageCount}`, pageW - margin, pageH - 22, { align: 'right' });
+                    }
+                });
+
+                let finalY = (doc.lastAutoTable?.finalY || 420) + 46;
+                if (finalY > pageH - 60) { doc.addPage(); finalY = 90; }
+                doc.setDrawColor(100, 116, 139);
+                doc.setLineWidth(0.75);
+                doc.line(margin, finalY, margin + 170, finalY);
+                doc.line(pageW - margin - 170, finalY, pageW - margin, finalY);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9.5);
+                doc.setTextColor(15, 23, 42);
+                doc.text('IEDC Nodal Officer', margin, finalY + 14);
+                doc.text('Principal', pageW - margin - 170, finalY + 14);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8);
+                doc.setTextColor(100, 116, 139);
+                doc.text("MET'S School of Engineering, Mala", margin, finalY + 26);
+                doc.text("MET'S School of Engineering, Mala", pageW - margin - 170, finalY + 26);
+
+                doc.save(`METS_IEDC_ExCom_Directory_${batchFilter.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`);
+                window.showToast('PDF downloaded successfully!');
+            } catch (err) {
+                console.error(err);
+                window.showToast('PDF export failed: ' + err.message, 'error');
+            }
+        };
+
+        // =========================================================
+        // EXPORT ENGINE 2: OFFICIAL DOCX DOCUMENT (docx v8.5.0 UMD)
+        // Supports 1 Member Per Page (Default) & Compact Table
+        // =========================================================
+        window.exportExcomDOCX = async (singleMemberId = null) => {
+            const allFiltered = window.getFilteredExcomMembers ? window.getFilteredExcomMembers() : [];
+            const members = singleMemberId ? allFiltered.filter(m => m.id === singleMemberId) : allFiltered;
+            if (!members.length) return window.showToast('No ExCom members to export.', 'error');
+
+            window.showToast('Generating Official ExCom DOCX...');
+            const includePhotos = document.getElementById('exportIncludePhotos')?.checked !== false;
+            const layout = singleMemberId ? 'one_per_page' : (document.getElementById('exportLayoutSelect')?.value || 'one_per_page');
+            const batchFilter = document.getElementById('filterBatchSelect')?.value || 'all';
+            const batchLabel = batchFilter === 'all' ? 'All Batches' : `Batch ${batchFilter}`;
+            const safeBatch = singleMemberId
+                ? (members[0].fullName || 'Member').replace(/[^a-zA-Z0-9_-]/g, '_')
+                : batchFilter.replace(/[^a-zA-Z0-9_-]/g, '_');
+
+            const photoMap = new Map();
+            if (includePhotos) {
+                for (const m of members) {
+                    const dUrl = await resolveExportPhotoDataUrl(m);
+                    if (dUrl) photoMap.set(m.id, dUrl);
+                }
+            }
+
+            if (window.docx && window.docx.Document && window.docx.Packer) {
+                try {
+                    const {
+                        Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+                        ImageRun, AlignmentType, WidthType, BorderStyle, ShadingType,
+                        VerticalAlign, PageOrientation
+                    } = window.docx;
+
+                    const cellBorders = {
+                        top: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' },
+                        bottom: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' },
+                        left: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' },
+                        right: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' }
+                    };
+                    const noBorders = {
+                        top: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+                        bottom: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+                        left: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
+                        right: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
+                    };
+
+                    const makeCell = (text, opts = {}) => new TableCell({
+                        borders: opts.noBorder ? noBorders : cellBorders,
+                        verticalAlign: VerticalAlign.CENTER,
+                        shading: opts.fill ? { type: ShadingType.CLEAR, fill: opts.fill } : undefined,
+                        margins: { top: opts.pad || 90, bottom: opts.pad || 90, left: 120, right: 120 },
+                        width: opts.widthPct ? { size: opts.widthPct, type: WidthType.PERCENTAGE } : undefined,
+                        children: [
+                            new Paragraph({
+                                alignment: opts.align || AlignmentType.LEFT,
+                                children: [
+                                    new TextRun({
+                                        text: String(text ?? ''),
+                                        bold: !!opts.bold,
+                                        size: opts.size || 20,
+                                        color: opts.color || '1E293B',
+                                        font: 'Calibri'
+                                    })
+                                ]
+                            })
+                        ]
+                    });
+
+                    // MODE A: 1 EXCOM MEMBER PER PORTRAIT A4 PAGE
+                    if (layout === 'one_per_page') {
+                        const sections = members.map((m, idx) => {
+                            const children = [
+                                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 50 }, children: [new TextRun({ text: "MET'S SCHOOL OF ENGINEERING, MALA", bold: true, size: 32, color: '0F172A', font: 'Calibri' })] }),
+                                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 40 }, children: [new TextRun({ text: "INNOVATION & ENTREPRENEURSHIP DEVELOPMENT CENTRE (IEDC) • KSUMIEDC1163", bold: true, size: 20, color: '4F46E5', font: 'Calibri' })] }),
+                                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 200 }, children: [new TextRun({ text: "Kuruvilassery P.O., Mala, Thrissur, Kerala - 680732", size: 17, color: '64748B', font: 'Calibri' })] }),
+                                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 }, children: [new TextRun({ text: "EXECUTIVE COMMITTEE (ExCom) MEMBER PROFILE", bold: true, size: 26, color: '1E293B', font: 'Calibri' })] }),
+                                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 240 }, children: [new TextRun({ text: `Batch: ${m.batch || 'N/A'}  |  Member #${idx + 1} of ${members.length}`, size: 18, color: '64748B', font: 'Calibri' })] })
+                            ];
+
+                            if (includePhotos) {
+                                const bytes = dataUrlToUint8Array(photoMap.get(m.id));
+                                if (bytes) {
+                                    children.push(new Paragraph({
+                                        alignment: AlignmentType.CENTER,
+                                        spacing: { after: 180 },
+                                        children: [new ImageRun({ data: bytes, transformation: { width: 132, height: 132 } })]
+                                    }));
+                                }
+                            }
+
+                            children.push(
+                                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 }, children: [new TextRun({ text: m.fullName || 'ExCom Member', bold: true, size: 34, color: '0F172A', font: 'Calibri' })] }),
+                                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 260 }, children: [new TextRun({ text: m.designation || 'Executive Committee Member', bold: true, size: 22, color: '4F46E5', font: 'Calibri' })] }),
+                                new Table({
+                                    width: { size: 100, type: WidthType.PERCENTAGE },
+                                    rows: [
+                                        new TableRow({
+                                            tableHeader: true,
+                                            children: [
+                                                makeCell('Field', { fill: '1E1B4B', color: 'FFFFFF', bold: true, size: 20, widthPct: 35, pad: 120 }),
+                                                makeCell('Member Details', { fill: '1E1B4B', color: 'FFFFFF', bold: true, size: 20, widthPct: 65, pad: 120 })
+                                            ]
+                                        }),
+                                        ...[
+                                            ['Full Name', m.fullName || '—'],
+                                            ['Designation', m.designation || '—'],
+                                            ['Semester & Department', m.semDept || '—'],
+                                            ['Batch', m.batch || '—'],
+                                            ['Mobile Number', m.mobile || '—'],
+                                            ['Email ID', m.email || '—'],
+                                            ['Directory Order', `#${m.order || idx + 1}`]
+                                        ].map(([k, v]) => new TableRow({
+                                            children: [
+                                                makeCell(k, { fill: 'F8FAFC', bold: true, color: '334155', size: 21, widthPct: 35, pad: 125 }),
+                                                makeCell(v, { fill: 'FFFFFF', bold: k === 'Full Name', color: '0F172A', size: 21, widthPct: 65, pad: 125 })
+                                            ]
+                                        }))
+                                    ]
+                                }),
+                                new Paragraph({ spacing: { before: 700 }, children: [] }),
+                                new Table({
+                                    width: { size: 100, type: WidthType.PERCENTAGE },
+                                    rows: [
+                                        new TableRow({
+                                            children: [
+                                                makeCell('______________________\nMember Signature', { noBorder: true, bold: true, size: 19, align: AlignmentType.CENTER, widthPct: 33 }),
+                                                makeCell('______________________\nIEDC Nodal Officer', { noBorder: true, bold: true, size: 19, align: AlignmentType.CENTER, widthPct: 34 }),
+                                                makeCell('______________________\nPrincipal', { noBorder: true, bold: true, size: 19, align: AlignmentType.CENTER, widthPct: 33 })
+                                            ]
+                                        })
+                                    ]
+                                }),
+                                new Paragraph({
+                                    alignment: AlignmentType.CENTER,
+                                    spacing: { before: 260 },
+                                    children: [new TextRun({ text: `MET'S IEDC OS 1.0 • Generated ${new Date().toLocaleDateString('en-IN')} • Page ${idx + 1} of ${members.length}`, size: 16, color: '94A3B8', font: 'Calibri' })]
+                                })
+                            );
+
+                            return {
+                                properties: {
+                                    page: {
+                                        size: { orientation: PageOrientation.PORTRAIT },
+                                        margin: { top: 820, bottom: 720, left: 820, right: 820 }
+                                    }
+                                },
+                                children
+                            };
+                        });
+
+                        const wordDoc = new Document({ sections });
+                        const blob = await Packer.toBlob(wordDoc);
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `METS_IEDC_ExCom_${safeBatch}_Profiles.docx`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        setTimeout(() => URL.revokeObjectURL(url), 1500);
+                        window.showToast('DOCX downloaded (1 member per page)!');
+                        return;
+                    }
+
+                    // MODE B: COMPACT LANDSCAPE TABLE
+                    const headerCols = includePhotos
+                        ? [
+                            { label: '#', w: 4, align: AlignmentType.CENTER }, { label: 'Photo', w: 8, align: AlignmentType.CENTER },
+                            { label: 'Full Name', w: 16 }, { label: 'Designation', w: 18 }, { label: 'Sem & Dept', w: 11 },
+                            { label: 'Batch', w: 9, align: AlignmentType.CENTER }, { label: 'Mobile Number', w: 13 }, { label: 'Email ID', w: 21 }
+                        ]
+                        : [
+                            { label: '#', w: 5, align: AlignmentType.CENTER }, { label: 'Full Name', w: 18 }, { label: 'Designation', w: 20 },
+                            { label: 'Sem & Dept', w: 12 }, { label: 'Batch', w: 10, align: AlignmentType.CENTER },
+                            { label: 'Mobile Number', w: 14 }, { label: 'Email ID', w: 21 }
+                        ];
+
+                    const tableRows = [
+                        new TableRow({
+                            tableHeader: true,
+                            children: headerCols.map(c => makeCell(c.label, { fill: '1E1B4B', color: 'FFFFFF', bold: true, size: 19, widthPct: c.w, align: c.align }))
+                        })
+                    ];
+
+                    members.forEach((m, idx) => {
+                        const rowFill = idx % 2 === 1 ? 'F8FAFC' : 'FFFFFF';
+                        const cells = [makeCell(idx + 1, { fill: rowFill, align: AlignmentType.CENTER, size: 18, widthPct: headerCols[0].w })];
+
+                        if (includePhotos) {
+                            const bytes = dataUrlToUint8Array(photoMap.get(m.id));
+                            if (bytes) {
+                                cells.push(new TableCell({
+                                    borders: cellBorders,
+                                    verticalAlign: VerticalAlign.CENTER,
+                                    shading: { type: ShadingType.CLEAR, fill: rowFill },
+                                    margins: { top: 60, bottom: 60, left: 60, right: 60 },
+                                    width: { size: headerCols[1].w, type: WidthType.PERCENTAGE },
+                                    children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ data: bytes, transformation: { width: 42, height: 42 } })] })]
+                                }));
+                            } else {
+                                cells.push(makeCell('—', { fill: rowFill, align: AlignmentType.CENTER, color: '94A3B8', size: 18, widthPct: headerCols[1].w }));
+                            }
+                        }
+
+                        const offset = includePhotos ? 2 : 1;
+                        cells.push(
+                            makeCell(m.fullName || '', { fill: rowFill, bold: true, size: 18, widthPct: headerCols[offset].w }),
+                            makeCell(m.designation || '', { fill: rowFill, size: 18, widthPct: headerCols[offset + 1].w }),
+                            makeCell(m.semDept || '', { fill: rowFill, size: 18, widthPct: headerCols[offset + 2].w }),
+                            makeCell(m.batch || '', { fill: rowFill, align: AlignmentType.CENTER, size: 18, widthPct: headerCols[offset + 3].w }),
+                            makeCell(m.mobile || '', { fill: rowFill, size: 18, widthPct: headerCols[offset + 4].w }),
+                            makeCell(m.email || '', { fill: rowFill, size: 18, widthPct: headerCols[offset + 5].w })
+                        );
+                        tableRows.push(new TableRow({ children: cells }));
+                    });
+
+                    const wordDoc = new Document({
+                        sections: [{
+                            properties: { page: { size: { orientation: PageOrientation.LANDSCAPE }, margin: { top: 720, bottom: 720, left: 720, right: 720 } } },
+                            children: [
+                                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 }, children: [new TextRun({ text: "MET'S SCHOOL OF ENGINEERING, MALA", bold: true, size: 32, color: '0F172A', font: 'Calibri' })] }),
+                                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 180 }, children: [new TextRun({ text: "INNOVATION & ENTREPRENEURSHIP DEVELOPMENT CENTRE (IEDC) • KSUMIEDC1163", bold: true, size: 20, color: '4F46E5', font: 'Calibri' })] }),
+                                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 80 }, children: [new TextRun({ text: "EXECUTIVE COMMITTEE (ExCom) DIRECTORY", bold: true, size: 26, color: '1E293B', font: 'Calibri' })] }),
+                                new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 260 }, children: [new TextRun({ text: `${batchLabel}  |  Total Members: ${members.length}  |  Generated: ${new Date().toLocaleDateString('en-IN')}`, size: 18, color: '64748B', font: 'Calibri' })] }),
+                                new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: tableRows }),
+                                new Paragraph({ spacing: { before: 480 }, children: [new TextRun({ text: "IEDC Nodal Officer\t\t\t\t\t\t\t\tPrincipal", bold: true, size: 20, color: '0F172A', font: 'Calibri' })] }),
+                                new Paragraph({ spacing: { before: 40 }, children: [new TextRun({ text: "MET'S School of Engineering, Mala", size: 16, color: '64748B', font: 'Calibri' })] })
+                            ]
+                        }]
+                    });
+
+                    const blob = await Packer.toBlob(wordDoc);
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `METS_IEDC_ExCom_Directory_${safeBatch}.docx`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(url), 1500);
+                    window.showToast('DOCX downloaded successfully!');
+                    return;
+                } catch (err) {
+                    console.error('DOCX library export error, falling back to Word-compatible .doc:', err);
+                }
+            }
+
+            // Graceful Word-Compatible Fallback
+            try {
+                let innerHtml = '';
+                if (layout === 'one_per_page') {
+                    innerHtml = members.map((m, idx) => `
+                        <div style="${idx < members.length - 1 ? 'page-break-after:always;' : ''}">
+                            <h2 style="text-align:center;margin-bottom:4px;">MET'S SCHOOL OF ENGINEERING, MALA</h2>
+                            <p style="text-align:center;color:#4f46e5;font-weight:bold;margin-top:0;">INNOVATION &amp; ENTREPRENEURSHIP DEVELOPMENT CENTRE (IEDC)</p>
+                            <h3 style="text-align:center;">EXECUTIVE COMMITTEE MEMBER PROFILE (${window.escapeHTML(m.batch)})</h3>
+                            ${includePhotos && photoMap.get(m.id) ? `<p style="text-align:center;"><img src="${photoMap.get(m.id)}" width="120" height="120"></p>` : ''}
+                            <table>
+                                <tr><th style="width:35%;">Full Name</th><td><strong>${window.escapeHTML(m.fullName)}</strong></td></tr>
+                                <tr><th>Designation</th><td>${window.escapeHTML(m.designation)}</td></tr>
+                                <tr><th>Semester &amp; Department</th><td>${window.escapeHTML(m.semDept)}</td></tr>
+                                <tr><th>Batch</th><td>${window.escapeHTML(m.batch)}</td></tr>
+                                <tr><th>Mobile Number</th><td>${window.escapeHTML(m.mobile)}</td></tr>
+                                <tr><th>Email ID</th><td>${window.escapeHTML(m.email)}</td></tr>
+                            </table>
+                        </div>`).join('');
+                } else {
+                    const rowsHtml = members.map((m, i) => `<tr><td style="text-align:center;">${i + 1}</td>${includePhotos ? `<td style="text-align:center;">${photoMap.get(m.id) ? `<img src="${photoMap.get(m.id)}" width="44" height="44">` : '—'}</td>` : ''}<td><strong>${window.escapeHTML(m.fullName)}</strong></td><td>${window.escapeHTML(m.designation)}</td><td>${window.escapeHTML(m.semDept)}</td><td style="text-align:center;">${window.escapeHTML(m.batch)}</td><td>${window.escapeHTML(m.mobile)}</td><td>${window.escapeHTML(m.email)}</td></tr>`).join('');
+                    innerHtml = `<h2 style="text-align:center;margin-bottom:4px;">MET'S SCHOOL OF ENGINEERING, MALA</h2><p style="text-align:center;color:#4f46e5;font-weight:bold;margin-top:0;">IEDC EXECUTIVE COMMITTEE DIRECTORY (${window.escapeHTML(batchLabel)})</p><table><thead><tr><th>#</th>${includePhotos ? '<th>Photo</th>' : ''}<th>Full Name</th><th>Designation</th><th>Sem &amp; Dept</th><th>Batch</th><th>Mobile Number</th><th>Email ID</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
+                }
+
+                const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+                    <head><meta charset="utf-8"><title>ExCom Directory</title>
+                    <style>body{font-family:Calibri,Arial,sans-serif;}table{border-collapse:collapse;width:100%;font-size:10.5pt;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;}th{background:#1e1b4b;color:#ffffff;}</style></head>
+                    <body>${innerHtml}</body></html>`;
+
+                const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `METS_IEDC_ExCom_${safeBatch}.doc`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+                window.showToast('Word document downloaded!');
+            } catch (e) {
+                window.showToast('Word export failed: ' + e.message, 'error');
+            }
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                window.syncThemeUI();
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            });
+        } else {
+            window.syncThemeUI();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+    </script>
+
+    <!-- =========================================================
+         FIREBASE STORAGE & FIRESTORE REALTIME DIRECTORY ENGINE
+    ========================================================= -->
+    <script type="module">
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import {
+            doc, collection, addDoc, updateDoc, deleteDoc, onSnapshot,
+            initializeFirestore, getFirestore
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAIn9hB7Hx4Nwwk5Ar9bE3tFuo40VkBcc8",
+            authDomain: "metsiedc-3010e.firebaseapp.com",
+            projectId: "metsiedc-3010e",
+            storageBucket: "metsiedc-3010e.firebasestorage.app",
+            messagingSenderId: "954403413150",
+            appId: "1:954403413150:web:2523a3377f15a3d6002f8f"
+        };
+
+        const DRIVE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwZHCkolCnNCi1VtP65_XiraLTSIAHBHJGrIa-mSZHWtVO0dbeewxrW25etZThm99QE/exec";
+        const LOCAL_CACHE_KEY = 'iedc_excom_directory_cache';
+
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        let db;
+        try { db = initializeFirestore(app, { experimentalForceLongPolling: true }); }
+        catch { db = getFirestore(app); }
+
+        let allMembers = [];
+        let viewMode = localStorage.getItem('iedc-excom-dir-view') || 'table';
+        let isLocalMode = false;
+        let syncStarted = false;
+        let currentEditorEmail = 'Admin OS';
+
+        function saveCache(list) {
+            try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(list)); } catch {}
+        }
+
+        function setSyncPill(connected) {
+            const pill = document.getElementById('syncStatusPill');
+            if (!pill) return;
+            pill.innerHTML = connected
+                ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live Sync'
+                : '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local Mode';
+            pill.className = connected
+                ? 'inline-flex items-center gap-1.5 text-emerald-500 font-bold'
+                : 'inline-flex items-center gap-1.5 text-amber-500 font-bold';
+        }
+
+        window.getFilteredExcomMembers = () => {
+            const q = (document.getElementById('searchDirectoryInput')?.value || '').trim().toLowerCase();
+            const batch = document.getElementById('filterBatchSelect')?.value || 'all';
+            return [...allMembers]
+                .sort((a, b) => (Number(a.order || 999) - Number(b.order || 999)) || (a.fullName || '').localeCompare(b.fullName || ''))
+                .filter(m => {
+                    if (batch !== 'all' && (m.batch || '') !== batch) return false;
+                    if (q) {
+                        const hay = `${m.fullName || ''} ${m.designation || ''} ${m.semDept || ''} ${m.batch || ''} ${m.mobile || ''} ${m.email || ''}`.toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                });
+        };
+
+        function populateBatchFilter() {
+            const sel = document.getElementById('filterBatchSelect');
+            if (!sel) return;
+            const prev = sel.value || 'all';
+            const batches = [...new Set(allMembers.map(m => (m.batch || '').trim()).filter(Boolean))].sort().reverse();
+            sel.innerHTML = '<option value="all">All Batches</option>' + batches.map(b => `<option value="${window.escapeHTML(b)}">${window.escapeHTML(b)}</option>`).join('');
+            sel.value = batches.includes(prev) ? prev : 'all';
+        }
+
+        function getMemberDisplayPhoto(m) {
+            if (m.photoData && window.safeUrl(m.photoData) !== '#') return m.photoData;
+            const direct = window.resolveDirectPhotoUrl(m.photoUrl);
+            if (direct && window.safeUrl(direct) !== '#') return direct;
+            return '';
+        }
+
+        window.setViewMode = (mode) => {
+            viewMode = mode;
+            try { localStorage.setItem('iedc-excom-dir-view', mode); } catch {}
+            const tBtn = document.getElementById('btnViewTable'), cBtn = document.getElementById('btnViewCards');
+            if (tBtn && cBtn) {
+                tBtn.className = mode === 'table' ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400';
+                cBtn.className = mode === 'cards' ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400';
+            }
+            window.renderDirectory();
+        };
+
+        window.renderDirectory = () => {
+            const filtered = window.getFilteredExcomMembers();
+            document.getElementById('sidebarTotalCount').textContent = String(allMembers.length);
+            document.getElementById('visibleCountLabel').textContent = String(filtered.length);
+
+            const tableWrap = document.getElementById('directoryTableWrap');
+            const cardsWrap = document.getElementById('directoryCardsWrap');
+            const tbody = document.getElementById('directoryTableBody');
+
+            if (viewMode === 'table') {
+                tableWrap.classList.remove('hidden');
+                cardsWrap.classList.add('hidden');
+
+                if (!filtered.length) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center py-12 text-slate-400 text-xs font-bold uppercase">No ExCom members found. Add a member using the form.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = filtered.map((m, idx) => {
+                    const photo = getMemberDisplayPhoto(m);
+                    const initials = (m.fullName || 'EX').trim().split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+                    const avatar = photo
+                        ? `<img src="${photo}" alt="" class="w-11 h-11 rounded-xl object-cover border border-indigo-400/35 shrink-0" onerror="this.style.display='none'">`
+                        : `<div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">${window.escapeHTML(initials)}</div>`;
+
+                    return `
+                    <tr class="hover:bg-indigo-500/[0.04] transition-colors">
+                        <td class="px-4 py-3.5 text-center font-mono font-bold text-slate-400">#${m.order || idx + 1}</td>
+                        <td class="px-4 py-3.5">
+                            <div class="flex items-center gap-3">
+                                ${avatar}
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm text-slate-900 dark:text-white truncate">${window.escapeHTML(m.fullName)}</div>
+                                    <div class="text-[11px] font-semibold text-indigo-500 dark:text-indigo-300 truncate">${window.escapeHTML(m.designation)}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3.5">
+                            <div class="font-semibold text-slate-700 dark:text-slate-200">${window.escapeHTML(m.semDept)}</div>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-400/25 text-indigo-500 dark:text-indigo-300 text-[10px] font-bold">Batch ${window.escapeHTML(m.batch)}</span>
+                        </td>
+                        <td class="px-4 py-3.5">
+                            <div class="font-mono text-slate-700 dark:text-slate-200">${window.escapeHTML(m.mobile)}</div>
+                            <div class="text-[11px] text-slate-400 truncate max-w-[190px]">${window.escapeHTML(m.email)}</div>
+                        </td>
+                        <td class="px-4 py-3.5">
+                            <div class="flex justify-center gap-1.5">
+                                <button onclick="printExcomSheets('${m.id}')" title="Print This Member (1 Page)" class="btn-glass p-2 text-emerald-500 dark:text-emerald-400"><i data-lucide="printer" class="w-3.5 h-3.5"></i></button>
+                                <button onclick="editMember('${m.id}')" title="Edit" class="btn-glass p-2 text-indigo-400"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                <button onclick="deleteMember('${m.id}')" title="Delete" class="btn-glass p-2 text-rose-400 hover:bg-rose-500/15"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                        </td>
+                    </tr>`;
+                }).join('');
+            } else {
+                tableWrap.classList.add('hidden');
+                cardsWrap.classList.remove('hidden');
+
+                if (!filtered.length) {
+                    cardsWrap.innerHTML = '<div class="col-span-full os-card p-12 text-center text-slate-400 text-xs font-bold uppercase">No ExCom members found.</div>';
+                    return;
+                }
+
+                cardsWrap.innerHTML = filtered.map((m, idx) => {
+                    const photo = getMemberDisplayPhoto(m);
+                    const initials = (m.fullName || 'EX').trim().split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+                    const avatar = photo
+                        ? `<img src="${photo}" alt="" class="w-16 h-16 rounded-2xl object-cover border border-indigo-400/35 shrink-0" onerror="this.style.display='none'">`
+                        : `<div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-violet-600 text-white font-extrabold text-lg flex items-center justify-center shrink-0">${window.escapeHTML(initials)}</div>`;
+
+                    return `
+                    <div class="os-card p-5 flex flex-col justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            ${avatar}
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[10px] font-mono font-bold text-slate-400">#${m.order || idx + 1}</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/25 text-indigo-500 dark:text-indigo-300 text-[9px] font-bold">${window.escapeHTML(m.batch)}</span>
+                                </div>
+                                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white truncate mt-0.5">${window.escapeHTML(m.fullName)}</h3>
+                                <p class="text-xs font-semibold text-indigo-500 dark:text-indigo-300 truncate">${window.escapeHTML(m.designation)}</p>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl border border-slate-200/70 dark:border-white/[0.08] space-y-1.5 text-xs" style="background: var(--bg-card-inner);">
+                            <div class="flex justify-between gap-2"><span class="text-slate-400">Sem &amp; Dept:</span><span class="font-semibold text-slate-800 dark:text-slate-100">${window.escapeHTML(m.semDept)}</span></div>
+                            <div class="flex justify-between gap-2"><span class="text-slate-400">Mobile:</span><span class="font-mono text-slate-800 dark:text-slate-100">${window.escapeHTML(m.mobile)}</span></div>
+                            <div class="flex justify-between gap-2"><span class="text-slate-400">Email:</span><span class="truncate text-slate-800 dark:text-slate-100">${window.escapeHTML(m.email)}</span></div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="printExcomSheets('${m.id}')" class="btn-glass px-3 py-2 text-[11px] font-bold text-emerald-500 dark:text-emerald-400" title="Print 1-Page Profile"><i data-lucide="printer" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="editMember('${m.id}')" class="flex-1 btn-glass py-2 text-[11px] font-bold flex items-center justify-center gap-1.5 text-indigo-500 dark:text-indigo-300"><i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit</button>
+                            <button onclick="deleteMember('${m.id}')" class="btn-glass px-3.5 py-2 text-[11px] font-bold text-rose-400 hover:bg-rose-500/15"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.resetMemberForm = () => {
+            document.getElementById('excomDirectoryForm')?.reset();
+            document.getElementById('editMemberId').value = '';
+            document.getElementById('existingPhotoData').value = '';
+            document.getElementById('existingPhotoUrl').value = '';
+            document.getElementById('fieldOrder').value = String(allMembers.length + 1);
+            window.selectedPhotoFile = null;
+            window.selectedPhotoDataUrl = '';
+            window.setPhotoPreviewUI('');
+            document.getElementById('formHeading').innerHTML = '<i data-lucide="user-plus" class="w-4 h-4 text-indigo-500 dark:text-indigo-400"></i> Add ExCom Member';
+            document.getElementById('btnSaveLabel').textContent = 'Save ExCom Member';
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.editMember = (id) => {
+            const m = allMembers.find(x => x.id === id);
+            if (!m) return;
+            document.getElementById('editMemberId').value = m.id;
+            document.getElementById('fieldFullName').value = m.fullName || '';
+            document.getElementById('fieldDesignation').value = m.designation || '';
+            document.getElementById('fieldOrder').value = m.order || 1;
+            document.getElementById('fieldSemDept').value = m.semDept || '';
+            document.getElementById('fieldBatch').value = m.batch || '';
+            document.getElementById('fieldMobile').value = m.mobile || '';
+            document.getElementById('fieldEmail').value = m.email || '';
+            document.getElementById('existingPhotoData').value = m.photoData || '';
+            document.getElementById('existingPhotoUrl').value = m.photoUrl || '';
+            window.selectedPhotoFile = null;
+            window.selectedPhotoDataUrl = m.photoData || '';
+            window.setPhotoPreviewUI(getMemberDisplayPhoto(m), m.photoData || m.photoUrl ? 'Existing photo loaded' : '');
+            document.getElementById('formHeading').innerHTML = '<i data-lucide="pencil" class="w-4 h-4 text-indigo-500 dark:text-indigo-400"></i> Edit ExCom Member';
+            document.getElementById('btnSaveLabel').textContent = 'Update Member Details';
+            if (window.lucide) lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.deleteMember = async (id) => {
+            const m = allMembers.find(x => x.id === id);
+            if (!m) return;
+            const ok = await window.customConfirm('Delete ExCom Member', `Remove "${m.fullName}" from the ExCom Directory?`);
+            if (!ok) return;
+            try {
+                if (isLocalMode) {
+                    allMembers = allMembers.filter(x => x.id !== id);
+                    saveCache(allMembers);
+                    populateBatchFilter();
+                    window.renderDirectory();
+                } else {
+                    await deleteDoc(doc(db, "excom_directory", id));
+                }
+                window.showToast(`Removed ${m.fullName}.`);
+            } catch (err) {
+                window.showToast('Delete failed: ' + err.message, 'error');
+            }
+        };
+
+        // Optional background upload of photo to Google Drive Apps Script
+        async function tryUploadPhotoToDrive(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = async () => {
+                    try {
+                        const res = await fetch(DRIVE_APPS_SCRIPT_URL, {
+                            method: 'POST',
+                            headers: { "Content-Type": "text/plain;charset=utf-8" },
+                            body: JSON.stringify({ filename: file.name, mimeType: file.type || 'image/jpeg', data: reader.result.split(',')[1], action: 'uploadImage' })
+                        });
+                        const data = await res.json();
+                        resolve(data.url || '');
+                    } catch { resolve(''); }
+                };
+                reader.onerror = () => resolve('');
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Save / Update ExCom Member Form Handler
+        document.getElementById('excomDirectoryForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnSaveMember');
+            const lbl = document.getElementById('btnSaveLabel');
+            const origTxt = lbl.textContent;
+            btn.disabled = true;
+            lbl.textContent = 'Saving...';
+
+            try {
+                const editId = document.getElementById('editMemberId').value.trim();
+                let photoData = window.selectedPhotoDataUrl || document.getElementById('existingPhotoData').value || '';
+                let photoUrl = document.getElementById('existingPhotoUrl').value || '';
+
+                if (window.selectedPhotoFile && !isLocalMode) {
+                    lbl.textContent = 'Uploading photo...';
+                    const driveUrl = await tryUploadPhotoToDrive(window.selectedPhotoFile);
+                    if (driveUrl) photoUrl = driveUrl;
+                }
+
+                const now = Date.now();
+                const payload = {
+                    fullName: document.getElementById('fieldFullName').value.trim(),
+                    designation: document.getElementById('fieldDesignation').value.trim(),
+                    order: parseInt(document.getElementById('fieldOrder').value, 10) || 99,
+                    semDept: document.getElementById('fieldSemDept').value.trim(),
+                    batch: document.getElementById('fieldBatch').value.trim(),
+                    mobile: document.getElementById('fieldMobile').value.trim(),
+                    email: document.getElementById('fieldEmail').value.trim(),
+                    photoData,
+                    photoUrl,
+                    updatedBy: currentEditorEmail,
+                    updatedAt: now
+                };
+
+                if (isLocalMode) {
+                    if (editId) {
+                        const idx = allMembers.findIndex(x => x.id === editId);
+                        if (idx > -1) allMembers[idx] = { ...allMembers[idx], ...payload };
+                    } else {
+                        allMembers.push({ id: 'ex_' + now, createdAt: now, ...payload });
+                    }
+                    saveCache(allMembers);
+                    populateBatchFilter();
+                    window.renderDirectory();
+                } else {
+                    if (editId) {
+                        await updateDoc(doc(db, "excom_directory", editId), payload);
+                    } else {
+                        await addDoc(collection(db, "excom_directory"), { ...payload, createdAt: now });
+                    }
+                }
+
+                window.showToast(editId ? 'Member details updated!' : 'ExCom member saved to directory!');
+                window.resetMemberForm();
+            } catch (err) {
+                window.showToast('Save failed: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                lbl.textContent = origTxt;
+            }
+        });
+
+        function activateLocalFallback() {
+            if (isLocalMode) return;
+            isLocalMode = true;
+            setSyncPill(false);
+            document.getElementById('localModeBanner')?.classList.remove('hidden');
+            try {
+                const cached = JSON.parse(localStorage.getItem(LOCAL_CACHE_KEY) || '[]');
+                if (Array.isArray(cached) && cached.length) {
+                    allMembers = cached;
+                } else {
+                    allMembers = [
+                        { id: 'ex_1', order: 1, fullName: 'Azeem Mohammed', designation: 'Chief Executive Officer (CEO)', semDept: 'S5 CSE', batch: '2026-27', mobile: '+91 9876543210', email: 'ceo@metsiedc.in', photoData: '', photoUrl: '' },
+                        { id: 'ex_2', order: 2, fullName: 'Devika R', designation: 'Chief Operating Officer (COO)', semDept: 'S5 ECE', batch: '2026-27', mobile: '+91 9847123456', email: 'coo@metsiedc.in', photoData: '', photoUrl: '' },
+                        { id: 'ex_3', order: 3, fullName: 'Rayan K', designation: 'Chief Technical Officer (CTO)', semDept: 'S3 CSE', batch: '2026-27', mobile: '+91 9446987654', email: 'cto@metsiedc.in', photoData: '', photoUrl: '' }
+                    ];
+                }
+            } catch { allMembers = []; }
+            populateBatchFilter();
+            window.renderDirectory();
+        }
+
+        window.setViewMode(viewMode);
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                try { await signInAnonymously(auth); }
+                catch { activateLocalFallback(); }
+                return;
+            }
+            currentEditorEmail = user.email || 'Admin OS';
+            if (!syncStarted) {
+                syncStarted = true;
+                onSnapshot(collection(db, "excom_directory"), (snap) => {
+                    isLocalMode = false;
+                    setSyncPill(true);
+                    document.getElementById('localModeBanner')?.classList.add('hidden');
+                    allMembers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    saveCache(allMembers);
+                    populateBatchFilter();
+                    window.renderDirectory();
+                }, () => {
+                    activateLocalFallback();
+                });
+            }
+        });
+    </script>
+</body>
+</html>
