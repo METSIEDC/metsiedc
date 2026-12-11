@@ -182,11 +182,7 @@
             <button onclick="showTab('points')" data-nav="points" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5"><i data-lucide="star" class="w-4 h-4 shrink-0 text-amber-400"></i><span class="truncate">Innovation Points</span></button>
             <button onclick="showTab('rewards')" data-nav="rewards" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5"><i data-lucide="ticket" class="w-4 h-4 shrink-0 text-violet-400"></i><span class="truncate">Ticket Orders</span></button>
             <button onclick="showTab('attendance')" data-nav="attendance" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5"><i data-lucide="clipboard-check" class="w-4 h-4 shrink-0 text-emerald-400"></i><span class="truncate">Attendance</span></button>
-             <a href="directory.html" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5"> <i data-lucide="id-card" class="w-4 h-4 shrink-0 text-emerald-400"></i> <span class="truncate">ExeCom Profiles</span></a>
-<a href="drive.html" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5">
-    <i data-lucide="id-card" class="w-4 h-4 shrink-0 text-emerald-400"></i>
-    <span class="truncate">Drive</span>
-</a>
+
             <div class="pt-4 pb-1.5 px-3 text-[10px] font-bold text-indigo-400/80 uppercase tracking-widest">Student Approvals</div>
             <button onclick="showTab('dutyLeaves')" data-nav="dutyLeaves" class="sidebar-link w-full flex items-center justify-between px-3.5 py-2.5"><span class="flex items-center gap-3 min-w-0"><i data-lucide="file-badge" class="w-4 h-4 shrink-0 text-sky-400"></i><span class="truncate">Duty Leaves</span></span><span data-badge="dutyLeaves" class="hidden px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-400 text-[10px] font-extrabold">0</span></button>
             <button onclick="showTab('monthlyReports')" data-nav="monthlyReports" class="sidebar-link w-full flex items-center justify-between px-3.5 py-2.5"><span class="flex items-center gap-3 min-w-0"><i data-lucide="file-text" class="w-4 h-4 shrink-0 text-emerald-400"></i><span class="truncate">Monthly Reports</span></span><span data-badge="monthlyReports" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[10px] font-extrabold">0</span></button>
@@ -1549,6 +1545,14 @@
             grid.innerHTML = list.map(r => {
                 const st = r.status || 'Pending';
                 const bCls = st === 'Approved' ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : st === 'Rejected' ? 'bg-rose-500/15 text-rose-400 border-rose-500/30' : 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+                const files = (Array.isArray(r.attachments) && r.attachments.length)
+                    ? r.attachments.filter(f => f && f.url)
+                    : (r.attachmentUrl ? [{ url: r.attachmentUrl, name: r.attachmentName || 'Open Attachment' }] : []);
+                const filesHtml = files.map((f, idx) => `
+                    <a href="${window.safeUrl(f.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 border border-sky-400/30 text-[11px] font-bold text-sky-500 dark:text-sky-300 transition-colors max-w-full">
+                        <i data-lucide="paperclip" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span class="truncate max-w-[200px]">${window.escapeHTML(f.name || `Attachment ${idx + 1}`)}</span>
+                    </a>`).join('');
                 return `<div class="os-card p-6 flex flex-col justify-between gap-4">
                     <div class="space-y-3">
                         <div class="flex items-start justify-between gap-3">
@@ -1561,7 +1565,7 @@
                         </div>
                         <p class="text-xs text-slate-500 dark:text-slate-300 leading-relaxed">${window.escapeHTML(r.activities)}</p>
                         ${r.summary ? `<p class="text-[11px] text-slate-400 italic">Summary: ${window.escapeHTML(r.summary)}</p>` : ''}
-                        <a href="${window.safeUrl(r.attachmentUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-500 dark:text-sky-400 hover:underline"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i> Open Attachment</a>
+                        <div class="flex flex-wrap gap-2">${filesHtml || '<span class="text-[11px] text-slate-400">No attachment</span>'}</div>
                     </div>
                     <div class="space-y-2.5 pt-3 border-t border-slate-200/60 dark:border-white/10">
                         <input type="text" id="mr-remark-${window.escapeHTML(r.id)}" value="${window.escapeHTML(r.adminRemarks||'')}" placeholder="Write Admin Remarks (visible to student)..." class="os-input w-full rounded-xl px-3.5 py-2 text-xs">
