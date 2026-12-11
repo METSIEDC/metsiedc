@@ -435,6 +435,10 @@
                         <span class="flex items-center gap-3"><i data-lucide="file-text" class="w-4 h-4 shrink-0 text-slate-400"></i><span>Monthly Reports</span></span>
                         <span id="sidebarReportDot" class="hidden w-2 h-2 rounded-full bg-amber-400"></span>
                     </button>
+                    <button id="navExcomDesktop" onclick="showTab('excomTracker')" data-tab="excomTracker" class="hidden sidebar-link w-full flex items-center justify-between px-4 py-2.5 text-left">
+                        <span class="flex items-center gap-3"><i data-lucide="shield" class="w-4 h-4 shrink-0 text-indigo-400"></i><span>ExCom Tracking</span></span>
+                        <span id="excomPendingBadgeDesktop" class="hidden px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-500 dark:text-indigo-300 text-[9px] font-extrabold">0</span>
+                    </button>
                     <button onclick="openPointHistoryModal()" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5 text-left">
                         <i data-lucide="sparkles" class="w-4 h-4 shrink-0 text-slate-400"></i><span>Innovation Points</span>
                     </button>
@@ -496,6 +500,7 @@
                 <button onclick="showTab('dashboardOverview'); toggleMobileSidebar()" data-tab="dashboardOverview" class="sidebar-link active w-full flex items-center gap-3.5 px-4 py-3 text-left"><i data-lucide="home" class="w-4 h-4"></i> Home Dashboard</button>
                 <button onclick="showTab('submitProject'); toggleMobileSidebar()" data-tab="submitProject" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3 text-left"><i data-lucide="rocket" class="w-4 h-4 text-violet-500 dark:text-violet-400"></i> Pitch Idea / Projects</button>
                 <button onclick="showTab('monthlyReports'); toggleMobileSidebar()" data-tab="monthlyReports" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3 text-left"><i data-lucide="file-text" class="w-4 h-4 text-emerald-500 dark:text-emerald-400"></i> Monthly Reports</button>
+                <button id="navExcomMobile" onclick="showTab('excomTracker'); toggleMobileSidebar()" data-tab="excomTracker" class="hidden sidebar-link w-full flex items-center justify-between px-4 py-3 text-left"><span class="flex items-center gap-3.5"><i data-lucide="shield" class="w-4 h-4 text-indigo-500 dark:text-indigo-400"></i> ExCom Tracking</span><span id="excomPendingBadgeMobile" class="hidden px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-500 dark:text-indigo-300 text-[10px] font-extrabold">0</span></button>
                 <button onclick="showTab('leaderboard'); toggleMobileSidebar()" data-tab="leaderboard" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3 text-left"><i data-lucide="trophy" class="w-4 h-4 text-amber-500 dark:text-amber-400"></i> Leaderboard</button>
                 <button onclick="showTab('portfolio'); toggleMobileSidebar()" data-tab="portfolio" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3 text-left"><i data-lucide="briefcase" class="w-4 h-4 text-sky-500 dark:text-sky-400"></i> Portfolio &amp; Card</button>
                 <button onclick="showTab('cofounder'); toggleMobileSidebar()" data-tab="cofounder" class="sidebar-link w-full flex items-center gap-3.5 px-4 py-3 text-left"><i data-lucide="users" class="w-4 h-4 text-indigo-500 dark:text-indigo-400"></i> Matchmaker</button>
@@ -1030,8 +1035,35 @@
                                     <textarea id="mrSummary" rows="2" class="os-input w-full py-2.5 px-4 text-xs leading-relaxed" placeholder="Key takeaways, impact metrics, or support needed from IEDC..."></textarea>
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-widest">Report Attachment Link (Google Drive / PDF URL)</label>
-                                    <input type="url" id="mrAttachmentUrl" class="os-input w-full py-2.5 px-4 text-xs" placeholder="https://drive.google.com/file/d/..." required>
+                                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-widest">Upload Report File (PDF or Word)</label>
+                                    <label id="mrFileDropzone" for="mrFileInput" class="block w-full p-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-indigo-400/30 hover:border-indigo-500 bg-slate-900/[0.02] dark:bg-white/[0.03] text-center cursor-pointer transition-all">
+                                        <input type="file" id="mrFileInput" class="hidden" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+                                        <div class="flex flex-col items-center justify-center gap-1.5">
+                                            <span class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
+                                                <i data-lucide="file-up" class="w-5 h-5"></i>
+                                            </span>
+                                            <p id="mrFileLabel" class="text-xs font-bold text-slate-800 dark:text-white">Click to upload or drag &amp; drop</p>
+                                            <p id="mrFileSubLabel" class="text-[10px] text-slate-500 dark:text-slate-400">Supports PDF (.pdf) &amp; Word (.doc, .docx) • Max 15 MB</p>
+                                        </div>
+                                    </label>
+                                    <!-- Selected / Existing File Pill -->
+                                    <div id="mrSelectedFilePill" class="hidden mt-2.5 p-3 rounded-xl border border-indigo-400/30 bg-indigo-500/10 flex items-center justify-between gap-3">
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            <span id="mrFileTypeBadge" class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[9px] font-extrabold uppercase shrink-0">PDF</span>
+                                            <span id="mrSelectedFileName" class="text-xs font-semibold text-slate-900 dark:text-white truncate">report.pdf</span>
+                                        </div>
+                                        <button type="button" id="mrClearFileBtn" onclick="clearMonthlyReportFile()" class="text-[10px] font-bold text-rose-500 hover:underline shrink-0">Remove</button>
+                                    </div>
+                                    <!-- Live Upload Progress Bar -->
+                                    <div id="mrUploadProgressWrap" class="hidden mt-2.5 space-y-1">
+                                        <div class="flex justify-between text-[10px] font-bold text-indigo-600 dark:text-indigo-300">
+                                            <span id="mrUploadStageText">Uploading report...</span>
+                                            <span id="mrUploadPctText">0%</span>
+                                        </div>
+                                        <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                                            <div id="mrUploadProgressBar" class="h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-500 transition-all duration-200" style="width: 0%;"></div>
+                                        </div>
+                                    </div>
                                 </div>
                                 <button type="submit" id="btnSubmitMonthlyReport" class="w-full btn-primary py-3.5 rounded-full text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2">
                                     <i data-lucide="upload-cloud" class="w-4 h-4"></i> Submit &amp; Lock Report
@@ -1334,17 +1366,17 @@
                                     <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-widest">Participation Status</label>
                                     <div class="grid grid-cols-2 gap-2">
                                         <label class="cursor-pointer">
-                                            <input type="radio" name="dlStatus" id="dlStatusParticipated" value="participated" class="peer sr-only" checked>
-                                            <div class="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900/[0.03] dark:bg-white/[0.04] peer-checked:border-indigo-500 peer-checked:bg-indigo-500/15 text-center transition-all">
-                                                <p class="text-[11px] font-bold text-slate-900 dark:text-white">Already Participated</p>
-                                                <p class="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">Duty Leave only</p>
+                                            <input type="radio" name="dlStatus" id="dlStatusParticipated" value="participated" class="peer hidden" checked>
+                                            <div class="p-2.5 rounded-xl border border-slate-300 dark:border-white/15 bg-slate-900/[0.02] dark:bg-white/[0.03] peer-checked:border-indigo-500 peer-checked:bg-indigo-500/15 text-center transition-all">
+                                                <span class="block text-[11px] font-bold text-slate-800 dark:text-white">Already Participated</span>
+                                                <span class="block text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">Duty Leave Only</span>
                                             </div>
                                         </label>
                                         <label class="cursor-pointer">
-                                            <input type="radio" name="dlStatus" id="dlStatusGoing" value="going" class="peer sr-only">
-                                            <div class="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900/[0.03] dark:bg-white/[0.04] peer-checked:border-indigo-500 peer-checked:bg-indigo-500/15 text-center transition-all">
-                                                <p class="text-[11px] font-bold text-slate-900 dark:text-white">Going to Participate</p>
-                                                <p class="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">Permission + Duty Leave</p>
+                                            <input type="radio" name="dlStatus" id="dlStatusGoing" value="going" class="peer hidden">
+                                            <div class="p-2.5 rounded-xl border border-slate-300 dark:border-white/15 bg-slate-900/[0.02] dark:bg-white/[0.03] peer-checked:border-sky-500 peer-checked:bg-sky-500/15 text-center transition-all">
+                                                <span class="block text-[11px] font-bold text-slate-800 dark:text-white">Going to Participate</span>
+                                                <span class="block text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">Permission + Duty Leave</span>
                                             </div>
                                         </label>
                                     </div>
@@ -1375,22 +1407,6 @@
                                     <input type="text" id="dlEvent" list="dlEventSuggestions" class="os-input w-full py-2 px-3 text-xs" placeholder="Select from attendance or type event name" required>
                                     <datalist id="dlEventSuggestions"></datalist>
                                 </div>
-
-                                <!-- Conditional Permission Request Details (Shown only for "Going to Participate") -->
-                                <div id="dlPermissionWrap" class="hidden space-y-2.5 p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-400/30">
-                                    <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300 flex items-center gap-1.5">
-                                        <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> Permission Request Details
-                                    </p>
-                                    <div>
-                                        <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-widest">Event Venue / Host Institution</label>
-                                        <input type="text" id="dlVenue" class="os-input w-full py-2 px-3 text-xs" placeholder="e.g. Seminar Hall / KSUM Kochi / External Venue">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-widest">Additional Permission Request Note</label>
-                                        <textarea id="dlPermissionNote" rows="2" class="os-input w-full py-2 px-3 text-xs leading-relaxed" placeholder="e.g. Kindly grant permission to represent MET'S IEDC and leave campus during the event hours along with Duty Leave."></textarea>
-                                    </div>
-                                </div>
-
                                 <div class="grid grid-cols-2 gap-3">
                                     <div>
                                         <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-widest">Hours / Session</label>
@@ -1402,10 +1418,23 @@
                                     </div>
                                 </div>
 
-                                <!-- Optional Nodal Officer Signature Toggle -->
-                                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 cursor-pointer">
-                                    <input type="checkbox" id="dlIncludeNodal" class="w-4 h-4 rounded accent-indigo-600" checked>
-                                    <span class="text-[11px] font-medium text-slate-700 dark:text-slate-300">Include <strong>IEDC Nodal Officer</strong> signature block (if applicable)</span>
+                                <!-- Additional Fields for Upcoming Event Permission -->
+                                <div id="dlPermissionWrap" class="hidden space-y-3 p-3.5 rounded-2xl bg-sky-500/10 border border-sky-400/30">
+                                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300">Event Permission Request Details</p>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-widest">Event Venue / Host Institution</label>
+                                        <input type="text" id="dlVenue" class="os-input w-full py-2 px-3 text-xs" placeholder="e.g. KSUM Innovation Zone / Seminar Hall">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-widest">Permission Request Note (Optional)</label>
+                                        <textarea id="dlPermissionNote" rows="2" class="os-input w-full py-2 px-3 text-xs" placeholder="Add specific permission details for the Principal..."></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Optional Nodal Officer Sign-Off Toggle -->
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900/[0.02] dark:bg-white/[0.03] cursor-pointer">
+                                    <input type="checkbox" id="dlIncludeNodal" checked class="accent-indigo-600 w-4 h-4 rounded">
+                                    <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Include IEDC Nodal Officer signature block (if applicable)</span>
                                 </label>
 
                                 <button type="submit" id="btnDownloadDutyLeave" class="w-full btn-primary py-3 rounded-full text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2">
@@ -1414,20 +1443,100 @@
                             </form>
                         </div>
 
-                        <!-- Attendance Table -->
-                        <div class="lg:col-span-7 os-card rounded-[1.8rem] overflow-hidden">
-                            <div class="px-6 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
-                                <span class="text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300">Verified Event Scans</span>
-                                <span id="attendanceCountPill" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-300">0 Sessions</span>
+                        <!-- Attendance Table & Synced Duty Leave History -->
+                        <div class="lg:col-span-7 space-y-6">
+                            <div class="os-card rounded-[1.8rem] overflow-hidden">
+                                <div class="px-6 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300">Verified Event Scans</span>
+                                    <span id="attendanceCountPill" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-300">0 Sessions</span>
+                                </div>
+                                <table class="w-full text-left">
+                                    <thead class="bg-slate-900/5 dark:bg-black/40 border-b border-slate-200 dark:border-white/10 text-[10px] uppercase tracking-[0.18em] font-bold text-slate-500 dark:text-slate-400">
+                                        <tr><th class="px-6 py-3.5">Event Name</th><th class="px-6 text-right">Date Scanned</th><th class="px-4 text-right w-24">Action</th></tr>
+                                    </thead>
+                                    <tbody id="myAttendanceList" class="divide-y divide-slate-200/70 dark:divide-white/[0.06] text-sm">
+                                        <tr><td colspan="3" class="text-center py-10"><div class="spinner"></div></td></tr>
+                                    </tbody>
+                                </table>
                             </div>
-                            <table class="w-full text-left">
-                                <thead class="bg-slate-900/5 dark:bg-black/40 border-b border-slate-200 dark:border-white/10 text-[10px] uppercase tracking-[0.18em] font-bold text-slate-500 dark:text-slate-400">
-                                    <tr><th class="px-6 py-3.5">Event Name</th><th class="px-6 text-right">Date Scanned</th><th class="px-4 text-right w-24">Action</th></tr>
-                                </thead>
-                                <tbody id="myAttendanceList" class="divide-y divide-slate-200/70 dark:divide-white/[0.06] text-sm">
-                                    <tr><td colspan="3" class="text-center py-10"><div class="spinner"></div></td></tr>
-                                </tbody>
-                            </table>
+
+                            <!-- Live Duty Leave History (Synced with Admin OS) -->
+                            <div class="os-card rounded-[1.8rem] p-5 sm:p-6 space-y-4">
+                                <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
+                                    <div>
+                                        <h3 class="text-xs font-bold uppercase tracking-widest text-slate-700 dark:text-slate-200">My Duty Leave Requests</h3>
+                                        <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Automatically logged to Admin OS whenever you generate a letter.</p>
+                                    </div>
+                                    <span id="myDutyLeavesCount" class="text-[11px] font-bold text-sky-600 dark:text-sky-400">0 Logged</span>
+                                </div>
+                                <div id="myDutyLeavesList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                                    <div class="text-center py-6 text-slate-500 dark:text-slate-400 text-xs">No duty leaves generated yet.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =====================================================
+                     TAB 10B: EXCOM TRACKING & ASSIGNED DUTIES (Synced with Admin OS)
+                ===================================================== -->
+                <div id="excomTrackerSection" class="tab-content hidden max-w-6xl mx-auto w-full space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 dark:border-white/10 pb-5">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-600 dark:text-indigo-300 text-[10px] font-bold uppercase tracking-wider mb-1.5">
+                                <i data-lucide="shield" class="w-3 h-3"></i> Live Sync with Admin OS
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white">ExCom Tracking &amp; Duties</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Track your official ExCom meeting attendance rate and update duties assigned by Admin OS.</p>
+                        </div>
+                        <button onclick="showTab('dashboardOverview')" class="px-4 py-2 rounded-full bg-slate-900/5 dark:bg-white/10 border border-slate-300/60 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300">← Dashboard</button>
+                    </div>
+
+                    <!-- Attendance Metric Strip -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="os-card stat-purple rounded-2xl p-5">
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Attendance Rate</p>
+                            <p class="text-3xl font-display font-extrabold text-indigo-600 dark:text-indigo-300 mt-1" id="excomAttRate">0%</p>
+                        </div>
+                        <div class="os-card rounded-2xl p-5">
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Meetings Present</p>
+                            <p class="text-3xl font-display font-extrabold text-slate-900 dark:text-white mt-1" id="excomAttPresent">0</p>
+                        </div>
+                        <div class="os-card rounded-2xl p-5">
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">Informed / Absent</p>
+                            <p class="text-3xl font-display font-extrabold text-slate-900 dark:text-white mt-1"><span id="excomAttInformed">0</span> / <span id="excomAttAbsent">0</span></p>
+                        </div>
+                        <div class="os-card stat-blue rounded-2xl p-5">
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-sky-600 dark:text-sky-400">Active Duties</p>
+                            <p class="text-3xl font-display font-extrabold text-slate-900 dark:text-white mt-1" id="excomActiveDutiesCount">0</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <!-- My Assigned ExCom Duties -->
+                        <div class="lg:col-span-7 os-card rounded-[1.8rem] p-6 space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
+                                <h3 class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
+                                    <i data-lucide="kanban" class="w-4 h-4"></i> My Assigned ExCom Duties
+                                </h3>
+                                <span class="text-[10px] text-slate-500 dark:text-slate-400">Updates sync live to Admin OS</span>
+                            </div>
+                            <div id="myExcomTasksList" class="space-y-3">
+                                <div class="text-center py-8 text-slate-500 dark:text-slate-400 text-xs">Loading assigned duties...</div>
+                            </div>
+                        </div>
+
+                        <!-- My ExCom Meeting Attendance Log -->
+                        <div class="lg:col-span-5 os-card rounded-[1.8rem] p-6 space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
+                                <h3 class="text-xs font-bold uppercase tracking-widest text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                                    <i data-lucide="calendar-check-2" class="w-4 h-4 text-emerald-500"></i> ExCom Meeting Log
+                                </h3>
+                                <span id="excomMeetingsTotalPill" class="text-[10px] font-bold text-slate-500 dark:text-slate-400">0 Meetings</span>
+                            </div>
+                            <div id="myExcomMeetingsList" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+                                <div class="text-center py-8 text-slate-500 dark:text-slate-400 text-xs">No ExCom meetings logged yet.</div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1782,6 +1891,7 @@
             getDocs, limit, onSnapshot, initializeFirestore, runTransaction, arrayUnion,
             getCountFromServer
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
         if (typeof lucide !== 'undefined') lucide.createIcons();
 
@@ -1797,7 +1907,8 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = initializeFirestore(app, { experimentalForceLongPolling: true });
-
+        const storage = getStorage(app);
+        const REPORT_DRIVE_FALLBACK_URL = "https://script.google.com/macros/s/AKfycbwZHCkolCnNCi1VtP65_XiraLTSIAHBHJGrIa-mSZHWtVO0dbeewxrW25etZThm99QE/exec";
         window.db = db;
         window.currentUserId = null;
         window.currentUserData = { name: 'Innovator', role: 'IEDC Member', points: 0, branch: '', year: '', email: '' };
@@ -1813,6 +1924,9 @@
         // Active listener handles for clean teardown
         let unsubUser = null;
         let unsubMonthlyReports = null;
+        let unsubDutyLeaves = null;
+        let unsubExcomMeetings = null;
+        let unsubExcomTasks = null;
 
         // Cached stats for Badges, Streaks, Duty Leave & Innovator Card
         const badgeState = {
@@ -1987,7 +2101,6 @@
         // =========================================================
         function computeEventStreak(timestamps) {
             if (!timestamps || timestamps.length === 0) return 0;
-            // Deduplicate by calendar day (YYYY-MM-DD) and sort descending
             const uniqueDays = [...new Set(
                 timestamps
                     .map(t => Number(t))
@@ -1996,7 +2109,6 @@
             )].sort((a, b) => (a < b ? 1 : -1));
 
             if (uniqueDays.length === 0) return 0;
-            // Active event streak counts consecutive attended sessions within 30-day cadence
             let streak = 1;
             for (let i = 1; i < uniqueDays.length; i++) {
                 const prev = new Date(uniqueDays[i - 1]).getTime();
@@ -2020,54 +2132,12 @@
             }
 
             const badges = [
-                {
-                    id: 'first_spark',
-                    title: 'First Spark',
-                    desc: 'Earn 100+ Innovation Points',
-                    icon: 'sparkles',
-                    color: 'from-violet-500 to-indigo-600',
-                    unlocked: badgeState.points >= 100
-                },
-                {
-                    id: 'pitch_pioneer',
-                    title: 'Pitch Pioneer',
-                    desc: 'Submit a Startup Idea',
-                    icon: 'rocket',
-                    color: 'from-blue-500 to-cyan-500',
-                    unlocked: badgeState.projectsCount >= 1
-                },
-                {
-                    id: 'streak_master',
-                    title: 'Streak Master',
-                    desc: '3+ Event Attendance Streak',
-                    icon: 'flame',
-                    color: 'from-orange-500 to-amber-500',
-                    unlocked: badgeState.streak >= 3
-                },
-                {
-                    id: 'certified_pro',
-                    title: 'Certified',
-                    desc: 'Earn 1+ Verified Certificate',
-                    icon: 'award',
-                    color: 'from-emerald-500 to-teal-500',
-                    unlocked: badgeState.certsCount >= 1
-                },
-                {
-                    id: 'consistent_reporter',
-                    title: 'Reporter Pro',
-                    desc: '1+ Approved Monthly Report',
-                    icon: 'file-check-2',
-                    color: 'from-sky-500 to-indigo-500',
-                    unlocked: badgeState.reportsApproved >= 1
-                },
-                {
-                    id: 'top_builder',
-                    title: 'Top Builder',
-                    desc: 'Reach 1,000+ Points',
-                    icon: 'crown',
-                    color: 'from-amber-400 to-yellow-600',
-                    unlocked: badgeState.points >= 1000
-                }
+                { id: 'first_spark', title: 'First Spark', desc: 'Earn 100+ Innovation Points', icon: 'sparkles', color: 'from-violet-500 to-indigo-600', unlocked: badgeState.points >= 100 },
+                { id: 'pitch_pioneer', title: 'Pitch Pioneer', desc: 'Submit a Startup Idea', icon: 'rocket', color: 'from-blue-500 to-cyan-500', unlocked: badgeState.projectsCount >= 1 },
+                { id: 'streak_master', title: 'Streak Master', desc: '3+ Event Attendance Streak', icon: 'flame', color: 'from-orange-500 to-amber-500', unlocked: badgeState.streak >= 3 },
+                { id: 'certified_pro', title: 'Certified', desc: 'Earn 1+ Verified Certificate', icon: 'award', color: 'from-emerald-500 to-teal-500', unlocked: badgeState.certsCount >= 1 },
+                { id: 'consistent_reporter', title: 'Reporter Pro', desc: '1+ Approved Monthly Report', icon: 'file-check-2', color: 'from-sky-500 to-indigo-500', unlocked: badgeState.reportsApproved >= 1 },
+                { id: 'top_builder', title: 'Top Builder', desc: 'Reach 1,000+ Points', icon: 'crown', color: 'from-amber-400 to-yellow-600', unlocked: badgeState.points >= 1000 }
             ];
 
             const unlockedCount = badges.filter(b => b.unlocked).length;
@@ -2092,16 +2162,185 @@
         }
 
         // =========================================================
-        // UPGRADE 1: MONTHLY REPORTS WORKFLOW (`monthly_reports`)
+        // UPGRADE 1: MONTHLY REPORTS WORKFLOW (`monthly_reports` — Direct PDF/Word Upload)
         // =========================================================
         let lastLoadedReportMonth = null;
+        let selectedMonthlyReportFile = null;
+        const MAX_REPORT_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
+
+        function formatFileSize(bytes) {
+            const b = Number(bytes || 0);
+            if (!b) return '';
+            return b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(2)} MB`;
+        }
+
+        function isAllowedReportFile(file) {
+            if (!file) return false;
+            const name = (file.name || '').toLowerCase();
+            const mime = (file.type || '').toLowerCase();
+            const extOk = name.endsWith('.pdf') || name.endsWith('.doc') || name.endsWith('.docx');
+            const mimeOk = mime === 'application/pdf'
+                || mime === 'application/msword'
+                || mime === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+            return extOk || mimeOk;
+        }
+
+        function getReportTypeBadge(fileName) {
+            const n = (fileName || '').toLowerCase();
+            if (n.endsWith('.doc') || n.endsWith('.docx')) return { label: 'WORD', cls: 'bg-sky-600 text-white' };
+            return { label: 'PDF', cls: 'bg-rose-600 text-white' };
+        }
+
+        function renderReportFileSelectionUI(fileObj, existingReport = null, isLocked = false) {
+            const pill = document.getElementById('mrSelectedFilePill');
+            const nameEl = document.getElementById('mrSelectedFileName');
+            const badgeEl = document.getElementById('mrFileTypeBadge');
+            const clearBtn = document.getElementById('mrClearFileBtn');
+            const lbl = document.getElementById('mrFileLabel');
+            const sub = document.getElementById('mrFileSubLabel');
+            const dropzone = document.getElementById('mrFileDropzone');
+            if (!pill || !nameEl || !badgeEl) return;
+
+            if (dropzone) {
+                dropzone.classList.toggle('opacity-55', isLocked);
+                dropzone.classList.toggle('pointer-events-none', isLocked);
+            }
+
+            if (fileObj) {
+                const badge = getReportTypeBadge(fileObj.name);
+                badgeEl.textContent = badge.label;
+                badgeEl.className = `px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase shrink-0 ${badge.cls}`;
+                nameEl.textContent = `${fileObj.name} (${formatFileSize(fileObj.size)})`;
+                pill.classList.remove('hidden');
+                if (clearBtn) clearBtn.classList.toggle('hidden', isLocked);
+                if (lbl) lbl.textContent = 'File ready to upload';
+                if (sub) sub.textContent = 'Click to choose a different PDF or Word document';
+            } else if (existingReport && existingReport.attachmentUrl) {
+                const fname = existingReport.attachmentName || 'Uploaded Monthly Report';
+                const badge = getReportTypeBadge(fname);
+                badgeEl.textContent = badge.label;
+                badgeEl.className = `px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase shrink-0 ${badge.cls}`;
+                nameEl.textContent = existingReport.attachmentSize ? `${fname} (${formatFileSize(existingReport.attachmentSize)})` : fname;
+                pill.classList.remove('hidden');
+                if (clearBtn) clearBtn.classList.add('hidden');
+                if (lbl) lbl.textContent = isLocked ? 'Report file locked for review' : 'Upload new PDF or Word file to replace';
+                if (sub) sub.textContent = isLocked ? 'Attached document is saved in Admin OS' : 'Optional: leave blank to keep current uploaded file';
+            } else {
+                pill.classList.add('hidden');
+                if (lbl) lbl.textContent = 'Click to upload or drag & drop';
+                if (sub) sub.textContent = 'Supports PDF (.pdf) & Word (.doc, .docx) • Max 15 MB';
+            }
+        }
+
+        function handleMonthlyReportFilePick(file) {
+            if (!file) return;
+            if (!isAllowedReportFile(file)) {
+                window.showToast("Only PDF (.pdf) or Word (.doc, .docx) files are allowed.", "error");
+                const inp = document.getElementById('mrFileInput');
+                if (inp) inp.value = '';
+                return;
+            }
+            if (file.size > MAX_REPORT_SIZE_BYTES) {
+                window.showToast("File is too large. Maximum allowed size is 15 MB.", "error");
+                const inp = document.getElementById('mrFileInput');
+                if (inp) inp.value = '';
+                return;
+            }
+            selectedMonthlyReportFile = file;
+            const selectedMonth = document.getElementById('mrMonth')?.value;
+            renderReportFileSelectionUI(file, myMonthlyReportsMap[selectedMonth], false);
+        }
+
+        window.clearMonthlyReportFile = () => {
+            selectedMonthlyReportFile = null;
+            const inp = document.getElementById('mrFileInput');
+            if (inp) inp.value = '';
+            const selectedMonth = document.getElementById('mrMonth')?.value;
+            renderReportFileSelectionUI(null, myMonthlyReportsMap[selectedMonth], false);
+        };
+
+        // Bind File Input & Drag-and-Drop on the Report Upload Box
+        const mrFileInputEl = document.getElementById('mrFileInput');
+        const mrDropzoneEl = document.getElementById('mrFileDropzone');
+        mrFileInputEl?.addEventListener('change', (e) => {
+            if (e.target.files?.[0]) handleMonthlyReportFilePick(e.target.files[0]);
+        });
+        if (mrDropzoneEl) {
+            mrDropzoneEl.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if (!mrFileInputEl?.disabled) mrDropzoneEl.classList.add('border-indigo-500', 'bg-indigo-500/10');
+            });
+            mrDropzoneEl.addEventListener('dragleave', () => {
+                mrDropzoneEl.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+            });
+            mrDropzoneEl.addEventListener('drop', (e) => {
+                e.preventDefault();
+                mrDropzoneEl.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+                if (!mrFileInputEl?.disabled && e.dataTransfer?.files?.[0]) {
+                    handleMonthlyReportFilePick(e.dataTransfer.files[0]);
+                }
+            });
+        }
+
+        // Upload Report Document: Firebase Storage (Live Progress) -> Google Drive Apps Script Fallback
+        function uploadReportToStorage(file, uid, month, onProgress) {
+            return new Promise((resolve, reject) => {
+                const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                const storagePath = `monthly_reports/${uid}/${month}_${Date.now()}_${safeFileName}`;
+                const storageRef = ref(storage, storagePath);
+                const task = uploadBytesResumable(storageRef, file);
+                task.on('state_changed',
+                    (snap) => {
+                        const pct = snap.totalBytes ? Math.round((snap.bytesTransferred / snap.totalBytes) * 100) : 0;
+                        onProgress(pct, 'Uploading to IEDC Cloud...');
+                    },
+                    (err) => reject(err),
+                    async () => {
+                        try {
+                            const url = await getDownloadURL(task.snapshot.ref);
+                            resolve({ url, storagePath });
+                        } catch (err) { reject(err); }
+                    }
+                );
+            });
+        }
+
+        function uploadReportViaDriveFallback(file, onProgress) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = async () => {
+                    try {
+                        onProgress(55, 'Uploading via Drive Mirror...');
+                        const res = await fetch(REPORT_DRIVE_FALLBACK_URL, {
+                            method: 'POST',
+                            headers: { "Content-Type": "text/plain;charset=utf-8" },
+                            body: JSON.stringify({
+                                filename: file.name,
+                                mimeType: file.type || 'application/octet-stream',
+                                data: reader.result.split(',')[1],
+                                action: 'uploadImage'
+                            })
+                        });
+                        const data = await res.json();
+                        if (data.url) {
+                            onProgress(100, 'Uploaded!');
+                            resolve({ url: data.url, storagePath: '' });
+                        } else {
+                            reject(new Error(data.error || 'Document upload failed'));
+                        }
+                    } catch (err) { reject(err); }
+                };
+                reader.onerror = () => reject(new Error('Could not read selected file.'));
+                reader.readAsDataURL(file);
+            });
+        }
 
         function updateMonthlyReportFormState() {
             const monthInput = document.getElementById('mrMonth');
             const titleEl = document.getElementById('mrTitle');
             const actEl = document.getElementById('mrActivities');
             const sumEl = document.getElementById('mrSummary');
-            const urlEl = document.getElementById('mrAttachmentUrl');
+            const fileEl = document.getElementById('mrFileInput');
             const submitBtn = document.getElementById('btnSubmitMonthlyReport');
             const banner = document.getElementById('reportStatusBanner');
             const stateBadge = document.getElementById('reportFormStateBadge');
@@ -2113,10 +2352,13 @@
             if (!existing) {
                 // Clear stale values if switching away from a previously loaded submitted report
                 if (lastLoadedReportMonth && lastLoadedReportMonth !== selectedMonth) {
-                    [titleEl, actEl, sumEl, urlEl].forEach(el => { if (el) el.value = ''; });
+                    [titleEl, actEl, sumEl].forEach(el => { if (el) el.value = ''; });
+                    selectedMonthlyReportFile = null;
+                    if (fileEl) fileEl.value = '';
                 }
                 lastLoadedReportMonth = null;
-                [titleEl, actEl, sumEl, urlEl].forEach(el => { if (el) el.disabled = false; });
+                [titleEl, actEl, sumEl, fileEl].forEach(el => { if (el) el.disabled = false; });
+                renderReportFileSelectionUI(selectedMonthlyReportFile, null, false);
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = `<i data-lucide="upload-cloud" class="w-4 h-4"></i> Submit &amp; Lock Report`;
                 banner.classList.add('hidden');
@@ -2124,12 +2366,16 @@
                 stateBadge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-400/30';
             } else if (existing.status === 'Rejected') {
                 // Unlock for Edit & Resubmit
+                if (lastLoadedReportMonth !== selectedMonth) {
+                    selectedMonthlyReportFile = null;
+                    if (fileEl) fileEl.value = '';
+                }
                 lastLoadedReportMonth = selectedMonth;
-                [titleEl, actEl, sumEl, urlEl].forEach(el => { if (el) el.disabled = false; });
+                [titleEl, actEl, sumEl, fileEl].forEach(el => { if (el) el.disabled = false; });
                 titleEl.value = existing.title || '';
                 actEl.value = existing.activities || '';
                 sumEl.value = existing.summary || '';
-                urlEl.value = existing.attachmentUrl || '';
+                renderReportFileSelectionUI(selectedMonthlyReportFile, existing, false);
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4"></i> Edit &amp; Resubmit Report`;
                 banner.className = 'p-4 rounded-2xl border border-rose-500/35 bg-rose-500/10 text-xs space-y-1 text-rose-700 dark:text-rose-200';
@@ -2142,12 +2388,14 @@
             } else {
                 // Pending or Approved -> Locked
                 lastLoadedReportMonth = selectedMonth;
+                selectedMonthlyReportFile = null;
+                if (fileEl) fileEl.value = '';
                 const isApproved = existing.status === 'Approved';
                 titleEl.value = existing.title || '';
                 actEl.value = existing.activities || '';
                 sumEl.value = existing.summary || '';
-                urlEl.value = existing.attachmentUrl || '';
-                [titleEl, actEl, sumEl, urlEl].forEach(el => { if (el) el.disabled = true; });
+                [titleEl, actEl, sumEl, fileEl].forEach(el => { if (el) el.disabled = true; });
+                renderReportFileSelectionUI(null, existing, true);
                 submitBtn.disabled = true;
                 submitBtn.innerHTML = isApproved
                     ? `<i data-lucide="lock" class="w-4 h-4"></i> Approved • Locked`
@@ -2223,6 +2471,7 @@
                                     : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/35';
                             const statusLabel = status === 'Approved' ? 'Approved • Locked' : status === 'Rejected' ? 'Rejected • Action Needed' : 'Pending Review • Locked';
                             const href = safeUrl(r.attachmentUrl);
+                            const fileLabel = r.attachmentName ? esc(r.attachmentName) : 'Open Report Document';
 
                             return `
                                 <div class="os-card p-5 rounded-2xl space-y-3">
@@ -2238,15 +2487,15 @@
                                         <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-400/25 text-xs text-slate-700 dark:text-slate-200">
                                             <span class="font-bold text-indigo-600 dark:text-indigo-300">Admin Remarks:</span> ${esc(r.adminRemarks)}
                                         </div>` : ''}
-                                    <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 dark:border-white/10">
-                                        <a href="${href}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1">
-                                            <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> Open Attachment
+                                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
+                                        <a href="${href}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1.5 min-w-0 truncate">
+                                            <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">${fileLabel}</span>
                                         </a>
                                         ${status === 'Rejected' ? `
-                                            <button onclick="selectReportMonthForEdit('${esc(r.month)}')" class="px-3 py-1 rounded-full bg-rose-500 text-white text-[10px] font-bold hover:bg-rose-600 transition-colors">
+                                            <button onclick="selectReportMonthForEdit('${esc(r.month)}')" class="px-3 py-1 rounded-full bg-rose-500 text-white text-[10px] font-bold hover:bg-rose-600 transition-colors shrink-0">
                                                 Edit &amp; Resubmit
                                             </button>` : `
-                                            <span class="text-[10px] text-slate-400 font-mono">${r.updatedAt ? new Date(r.updatedAt).toLocaleDateString() : ''}</span>`}
+                                            <span class="text-[10px] text-slate-400 font-mono shrink-0">${r.updatedAt ? new Date(r.updatedAt).toLocaleDateString() : ''}</span>`}
                                     </div>
                                 </div>`;
                         }).join('');
@@ -2271,23 +2520,54 @@
             const title = document.getElementById('mrTitle').value.trim();
             const activities = document.getElementById('mrActivities').value.trim();
             const summary = document.getElementById('mrSummary').value.trim();
-            const rawUrl = document.getElementById('mrAttachmentUrl').value.trim();
-            const validatedUrl = safeUrl(rawUrl);
-
-            if (validatedUrl === '#') {
-                return window.showToast("Please enter a valid https:// attachment URL.", "error");
-            }
-
             const existing = myMonthlyReportsMap[month];
+
             if (existing && existing.status !== 'Rejected') {
                 return window.showToast("This month's report is already locked.", "error");
             }
 
+            if (!selectedMonthlyReportFile && !(existing && existing.attachmentUrl)) {
+                return window.showToast("Please upload your report as a PDF or Word (.doc/.docx) file.", "error");
+            }
+
             const btn = document.getElementById('btnSubmitMonthlyReport');
+            const progressWrap = document.getElementById('mrUploadProgressWrap');
+            const progressBar = document.getElementById('mrUploadProgressBar');
+            const progressPct = document.getElementById('mrUploadPctText');
+            const progressStage = document.getElementById('mrUploadStageText');
+
             btn.disabled = true;
-            btn.innerHTML = `<div class="spinner mr-2"></div> Submitting...`;
+            btn.innerHTML = `<div class="spinner mr-2"></div> Uploading Report...`;
+
+            const updateProgress = (pct, stageText) => {
+                progressWrap?.classList.remove('hidden');
+                if (progressBar) progressBar.style.width = `${pct}%`;
+                if (progressPct) progressPct.textContent = `${pct}%`;
+                if (progressStage && stageText) progressStage.textContent = stageText;
+            };
 
             try {
+                let attachmentUrl = existing?.attachmentUrl || '';
+                let attachmentName = existing?.attachmentName || '';
+                let attachmentSize = existing?.attachmentSize || 0;
+                let attachmentType = existing?.attachmentType || '';
+                let storagePath = existing?.storagePath || '';
+
+                if (selectedMonthlyReportFile) {
+                    updateProgress(10, 'Preparing document...');
+                    let uploadResult;
+                    try {
+                        uploadResult = await uploadReportToStorage(selectedMonthlyReportFile, window.currentUserId, month, updateProgress);
+                    } catch (storageErr) {
+                        uploadResult = await uploadReportViaDriveFallback(selectedMonthlyReportFile, updateProgress);
+                    }
+                    attachmentUrl = uploadResult.url;
+                    storagePath = uploadResult.storagePath || '';
+                    attachmentName = selectedMonthlyReportFile.name;
+                    attachmentSize = selectedMonthlyReportFile.size || 0;
+                    attachmentType = selectedMonthlyReportFile.type || '';
+                }
+
                 // Deterministic ID guarantees 1 report per student per month & updates existing doc on resubmit
                 const docId = `${window.currentUserId}_${month}`;
                 const now = Date.now();
@@ -2301,16 +2581,25 @@
                     title,
                     activities,
                     summary,
-                    attachmentUrl: validatedUrl,
+                    attachmentUrl,
+                    attachmentName,
+                    attachmentSize,
+                    attachmentType,
+                    storagePath,
                     status: 'Pending',
                     adminRemarks: existing ? (existing.adminRemarks || '') : '',
                     submittedAt: existing?.submittedAt || now,
                     updatedAt: now
                 }, { merge: true });
 
-                window.showToast(existing ? "Monthly report updated & locked for review!" : "Monthly report submitted & locked!");
+                selectedMonthlyReportFile = null;
+                const fileEl = document.getElementById('mrFileInput');
+                if (fileEl) fileEl.value = '';
+                progressWrap?.classList.add('hidden');
+                window.showToast(existing ? "Monthly report updated & locked for review!" : "Monthly report uploaded & locked!");
             } catch (err) {
-                window.showToast("Error submitting report: " + err.message, "error");
+                progressWrap?.classList.add('hidden');
+                window.showToast("Error uploading report: " + err.message, "error");
                 btn.disabled = false;
                 updateMonthlyReportFormState();
             }
@@ -2351,7 +2640,7 @@
             window.showToast("Prefilled Duty Leave form from attendance record.");
         };
 
-        document.getElementById('dutyLeaveForm')?.addEventListener('submit', (e) => {
+        document.getElementById('dutyLeaveForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!window.jspdf || !window.jspdf.jsPDF) {
                 return window.showToast("PDF library failed to load. Refresh and try again.", "error");
@@ -2584,11 +2873,228 @@
                 const prefix = isGoing ? 'Permission_DutyLeave' : 'DutyLeave';
                 const safeFile = `${prefix}_${regNo}_${dateVal || 'IEDC'}.pdf`.replace(/[^a-zA-Z0-9._-]/g, '_');
                 pdf.save(safeFile);
-                window.showToast(isGoing ? "Permission & Duty Leave PDF downloaded!" : "Official Duty Leave PDF downloaded!");
+
+                // Sync Duty Leave record to Firestore so Admin OS sees every generated Duty Leave
+                if (window.currentUserId && !window.currentUserId.startsWith('demo-')) {
+                    try {
+                        await addDoc(collection(db, "duty_leaves"), {
+                            uid: window.currentUserId,
+                            originalUserId,
+                            studentName: name,
+                            regNo,
+                            classDept: cls,
+                            eventName,
+                            eventDate: dateVal || todayStr,
+                            hours,
+                            role,
+                            participationStatus: isGoing ? 'going' : 'participated',
+                            venue: isGoing ? venue : '',
+                            permissionNote: isGoing ? permissionNote : '',
+                            includeNodal,
+                            status: 'Submitted',
+                            timestamp: Date.now()
+                        });
+                    } catch (syncErr) {
+                        console.error("Failed to sync duty leave to Admin OS:", syncErr);
+                    }
+                }
+
+                window.showToast(isGoing ? "Permission & Duty Leave PDF downloaded & logged to Admin OS!" : "Duty Leave PDF downloaded & logged to Admin OS!");
             } catch (err) {
                 window.showToast("Could not generate PDF: " + err.message, "error");
             }
         });
+
+        // =========================================================
+        // SYNCED DUTY LEAVES HISTORY & EXCOM TRACKING (Admin OS Bridge)
+        // =========================================================
+        function subscribeDutyLeaves(uid) {
+            if (unsubDutyLeaves) { unsubDutyLeaves(); unsubDutyLeaves = null; }
+            const listEl = document.getElementById('myDutyLeavesList');
+            if (!uid || uid.startsWith('demo-')) {
+                safeSetText('myDutyLeavesCount', '0 Logged');
+                if (listEl) listEl.innerHTML = `<div class="text-center py-6 text-slate-500 dark:text-slate-400 text-xs">Sign in to log and track Duty Leave approval status.</div>`;
+                return;
+            }
+            unsubDutyLeaves = onSnapshot(query(collection(db, "duty_leaves"), where("uid", "==", uid)), (snap) => {
+                const items = [];
+                snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+                items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                safeSetText('myDutyLeavesCount', `${items.length} Logged`);
+                if (!listEl) return;
+                if (items.length === 0) {
+                    listEl.innerHTML = `<div class="text-center py-6 text-slate-500 dark:text-slate-400 text-xs">No duty leaves generated yet.</div>`;
+                    return;
+                }
+                listEl.innerHTML = items.map(d => {
+                    const status = d.status || 'Submitted';
+                    const cls = status === 'Approved'
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/35'
+                        : status === 'Rejected'
+                            ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-400/35'
+                            : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/35';
+                    const kind = d.participationStatus === 'going' ? 'Permission + DL' : 'Participated • DL Only';
+                    return `
+                        <div class="p-3.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900/[0.02] dark:bg-white/[0.03] flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="font-bold text-xs text-slate-900 dark:text-white truncate">${esc(d.eventName)}</p>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${esc(d.eventDate)} • ${kind}</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full border text-[9px] font-extrabold uppercase whitespace-nowrap ${cls}">${esc(status)}</span>
+                        </div>`;
+                }).join('');
+            }, () => {});
+        }
+
+        window.updateMyExcomTaskStatus = async (taskId, newStatus) => {
+            if (!window.currentUserId || window.currentUserId.startsWith('demo-')) {
+                return window.showToast("Sign in to update ExCom duties.", "error");
+            }
+            try {
+                await updateDoc(doc(db, "excom_tasks", taskId), { status: newStatus });
+                window.showToast(`Duty moved to ${newStatus === 'inprogress' ? 'In Progress' : newStatus === 'completed' ? 'Completed' : 'To-Do'}!`);
+            } catch (err) {
+                window.showToast("Unable to update duty: " + err.message, "error");
+            }
+        };
+
+        function setExcomNavVisibility(isExcomOrAdmin) {
+            document.getElementById('navExcomDesktop')?.classList.toggle('hidden', !isExcomOrAdmin);
+            document.getElementById('navExcomMobile')?.classList.toggle('hidden', !isExcomOrAdmin);
+        }
+
+        function subscribeExcomTracking(uid, userName, userRole) {
+            if (unsubExcomMeetings) { unsubExcomMeetings(); unsubExcomMeetings = null; }
+            if (unsubExcomTasks) { unsubExcomTasks(); unsubExcomTasks = null; }
+
+            const roleNorm = String(userRole || '').trim().toLowerCase();
+            const isExcom = roleNorm === 'excom' || roleNorm === 'admin' || roleNorm.includes('excom');
+            setExcomNavVisibility(isExcom);
+            if (!isExcom) return;
+
+            if (!uid || uid.startsWith('demo-')) {
+                // Demo preview ExCom snapshot
+                safeSetText('excomAttRate', '92%');
+                safeSetText('excomAttPresent', '11');
+                safeSetText('excomAttInformed', '1');
+                safeSetText('excomAttAbsent', '0');
+                safeSetText('excomActiveDutiesCount', '2');
+                safeSetText('excomMeetingsTotalPill', '12 Meetings');
+                const ml = document.getElementById('myExcomMeetingsList');
+                if (ml) ml.innerHTML = `<div class="p-3.5 rounded-xl border border-slate-200 dark:border-white/10 flex justify-between items-center"><div><p class="font-bold text-xs text-slate-900 dark:text-white">ExCom Weekly Sync</p><p class="text-[10px] text-slate-500">Demo Preview</p></div><span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[9px] font-bold uppercase">Present</span></div>`;
+                const tl = document.getElementById('myExcomTasksList');
+                if (tl) tl.innerHTML = `<div class="p-4 rounded-xl border border-slate-200 dark:border-white/10 text-xs text-slate-500">Sign in as an ExCom member to sync live duties from Admin OS.</div>`;
+                return;
+            }
+
+            const normName = String(userName || '').trim().toLowerCase();
+
+            // 1. Live ExCom Meeting Attendance (Synced from Admin OS `excom_meetings`)
+            unsubExcomMeetings = onSnapshot(collection(db, "excom_meetings"), (snap) => {
+                const myLogs = [];
+                let present = 0, informed = 0, absent = 0;
+
+                snap.forEach(d => {
+                    const m = d.data();
+                    const rec = (m.attendance || []).find(a =>
+                        a.id === uid || a.uid === uid || (normName && String(a.name || '').trim().toLowerCase() === normName)
+                    );
+                    if (rec) {
+                        myLogs.push({ title: m.title, date: m.date, status: rec.status || 'Absent' });
+                        if (rec.status === 'Present') present++;
+                        else if (rec.status === 'Informed') informed++;
+                        else absent++;
+                    }
+                });
+
+                myLogs.sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
+                const total = present + informed + absent;
+                const rate = total > 0 ? Math.round((present / total) * 100) : 0;
+
+                safeSetText('excomAttRate', `${rate}%`);
+                safeSetText('excomAttPresent', String(present));
+                safeSetText('excomAttInformed', String(informed));
+                safeSetText('excomAttAbsent', String(absent));
+                safeSetText('excomMeetingsTotalPill', `${total} Meeting${total === 1 ? '' : 's'}`);
+
+                const ml = document.getElementById('myExcomMeetingsList');
+                if (ml) {
+                    if (myLogs.length === 0) {
+                        ml.innerHTML = `<div class="text-center py-8 text-slate-500 dark:text-slate-400 text-xs">No ExCom meetings logged for your account yet.</div>`;
+                    } else {
+                        ml.innerHTML = myLogs.map(m => {
+                            const sCls = m.status === 'Present'
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/35'
+                                : m.status === 'Informed'
+                                    ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/35'
+                                    : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-400/35';
+                            return `
+                                <div class="p-3.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900/[0.02] dark:bg-white/[0.03] flex items-center justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-xs text-slate-900 dark:text-white truncate">${esc(m.title)}</p>
+                                        <p class="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">${esc(m.date)}</p>
+                                    </div>
+                                    <span class="px-2.5 py-0.5 rounded-full border text-[9px] font-extrabold uppercase whitespace-nowrap ${sCls}">${esc(m.status)}</span>
+                                </div>`;
+                        }).join('');
+                    }
+                }
+            }, () => {});
+
+            // 2. Live Assigned ExCom Duties (Synced from Admin OS `excom_tasks`)
+            unsubExcomTasks = onSnapshot(collection(db, "excom_tasks"), (snap) => {
+                const tasks = [];
+                snap.forEach(d => {
+                    const t = { id: d.id, ...d.data() };
+                    const matchesUid = t.assigneeUid && t.assigneeUid === uid;
+                    const matchesName = normName && String(t.assignee || '').trim().toLowerCase() === normName;
+                    if (matchesUid || matchesName) tasks.push(t);
+                });
+                tasks.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+                const activeCount = tasks.filter(t => (t.status || 'todo') !== 'completed').length;
+                safeSetText('excomActiveDutiesCount', String(activeCount));
+                ['excomPendingBadgeDesktop', 'excomPendingBadgeMobile'].forEach(bid => {
+                    const b = document.getElementById(bid);
+                    if (b) {
+                        b.textContent = String(activeCount);
+                        b.classList.toggle('hidden', activeCount <= 0);
+                    }
+                });
+
+                const tl = document.getElementById('myExcomTasksList');
+                if (!tl) return;
+                if (tasks.length === 0) {
+                    tl.innerHTML = `<div class="border border-dashed border-slate-300 dark:border-white/15 rounded-2xl p-8 text-center text-slate-500 dark:text-slate-400 text-xs font-semibold">No ExCom duties assigned to you right now.</div>`;
+                    return;
+                }
+                const pColors = {
+                    high: 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-400/35',
+                    medium: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/35',
+                    low: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/35'
+                };
+                tl.innerHTML = tasks.map(t => {
+                    const st = t.status || 'todo';
+                    const stLabel = st === 'completed' ? 'Completed' : st === 'inprogress' ? 'In Progress' : 'To-Do';
+                    return `
+                        <div class="p-4 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-900/[0.02] dark:bg-white/[0.03] space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="px-2 py-0.5 rounded-md border text-[9px] font-bold uppercase ${pColors[t.priority] || pColors.medium}">${esc(t.priority || 'medium')} Priority</span>
+                                    <h4 class="font-bold text-sm text-slate-900 dark:text-white mt-1">${esc(t.title)}</h4>
+                                </div>
+                                <span class="text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-300 whitespace-nowrap">${stLabel}</span>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${esc(t.description)}</p>
+                            <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
+                                ${st !== 'todo' ? `<button onclick="window.updateMyExcomTaskStatus('${t.id}', 'todo')" class="px-3 py-1 rounded-full bg-slate-900/5 dark:bg-white/10 text-[10px] font-bold text-slate-700 dark:text-slate-200">Move to To-Do</button>` : ''}
+                                ${st !== 'inprogress' ? `<button onclick="window.updateMyExcomTaskStatus('${t.id}', 'inprogress')" class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-600 dark:text-sky-300 text-[10px] font-bold">Mark In Progress</button>` : ''}
+                                ${st !== 'completed' ? `<button onclick="window.updateMyExcomTaskStatus('${t.id}', 'completed')" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold">Mark Completed</button>` : ''}
+                            </div>
+                        </div>`;
+                }).join('');
+            }, () => {});
+        }
 
         // =========================================================
         // UPGRADE 3.4: SHAREABLE DIGITAL INNOVATOR CARD (CORS-SAFE PNG)
@@ -2619,7 +3125,6 @@
             const shortId = uid.startsWith('demo-') ? 'IEDC-2026-1247' : 'IEDC-' + uid.substring(0, 8).toUpperCase();
             const portfolioUrl = getPublicPortfolioUrl();
 
-            // 1. Midnight-Glass Gradient Background
             const bg = ctx.createLinearGradient(0, 0, W, H);
             bg.addColorStop(0, '#070b1e');
             bg.addColorStop(0.5, '#11193d');
@@ -2627,7 +3132,6 @@
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, W, H);
 
-            // Ambient Orbs
             const orb1 = ctx.createRadialGradient(800, 90, 20, 800, 90, 320);
             orb1.addColorStop(0, 'rgba(139, 92, 246, 0.45)');
             orb1.addColorStop(1, 'rgba(139, 92, 246, 0)');
@@ -2640,13 +3144,11 @@
             ctx.fillStyle = orb2;
             ctx.fillRect(0, 0, W, H);
 
-            // Glass Border Frame
             drawRoundedRect(ctx, 24, 24, W - 48, H - 48, 30);
             ctx.strokeStyle = 'rgba(167, 139, 250, 0.45)';
             ctx.lineWidth = 2;
             ctx.stroke();
 
-            // Top Brand Header
             ctx.fillStyle = '#a5b4fc';
             ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
             ctx.fillText("MET'S SCHOOL OF ENGINEERING, MALA", 64, 82);
@@ -2655,7 +3157,6 @@
             ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
             ctx.fillText("MET'S IEDC", 64, 120);
 
-            // Role Pill
             const roleText = formatRoleLabel(u.role).toUpperCase();
             drawRoundedRect(ctx, 64, 142, Math.max(170, roleText.length * 12 + 34), 34, 17);
             const pillGrad = ctx.createLinearGradient(64, 142, 260, 176);
@@ -2667,18 +3168,15 @@
             ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
             ctx.fillText(roleText, 84, 164);
 
-            // Member Name & Sub
             ctx.fillStyle = '#ffffff';
             ctx.font = '800 42px "Plus Jakarta Sans", sans-serif';
-            const displayName = (u.name || 'Innovator').substring(0, 26);
-            ctx.fillText(displayName, 64, 252);
+            ctx.fillText((u.name || 'Innovator').substring(0, 26), 64, 252);
 
             const deptLine = u.branch ? `Year ${u.year || ''} ${u.branch}  •  ${shortId}`.trim() : shortId;
             ctx.fillStyle = '#cbd5e1';
             ctx.font = '500 20px "Inter", sans-serif';
             ctx.fillText(deptLine, 64, 290);
 
-            // Stats Strip (Points, Rank, Streak)
             const stats = [
                 { label: 'INNOVATION PTS', val: (u.points || 0).toLocaleString(), color: '#c4b5fd' },
                 { label: 'LEADERBOARD', val: badgeState.rank ? `#${badgeState.rank}` : 'Active', color: '#fcd34d' },
@@ -2702,12 +3200,10 @@
                 ctx.fillText(st.val, bx + 18, 416);
             });
 
-            // Footer Motto
             ctx.fillStyle = '#94a3b8';
             ctx.font = '600 15px "Inter", sans-serif';
             ctx.fillText("Dream • Innovate • Impact   |   IEDC OS 1.0 Verified Member Pass", 64, 488);
 
-            // Generate Local Same-Origin QR Code onto Offscreen Container (Zero Tainted-Canvas CORS Risk)
             const qrHolder = document.getElementById('offscreenCardQR');
             if (qrHolder && typeof QRCode !== 'undefined') {
                 qrHolder.innerHTML = '';
@@ -2720,32 +3216,41 @@
                     correctLevel: QRCode.CorrectLevel.M
                 });
 
-                // Draw QR card box
                 drawRoundedRect(ctx, 686, 134, 214, 266, 22);
                 ctx.fillStyle = '#ffffff';
                 ctx.fill();
+
+                const drawQrLabels = () => {
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('SCAN FOR PORTFOLIO', 793, 358);
+                    ctx.fillStyle = '#6366f1';
+                    ctx.font = '600 11px monospace';
+                    ctx.fillText(shortId, 793, 380);
+                    ctx.textAlign = 'left';
+                };
 
                 const qrCanvas = qrHolder.querySelector('canvas');
                 const qrImg = qrHolder.querySelector('img');
                 if (qrCanvas) {
                     ctx.drawImage(qrCanvas, 703, 150, 180, 180);
-                } else if (qrImg && qrImg.complete && qrImg.naturalWidth > 0) {
-                    ctx.drawImage(qrImg, 703, 150, 180, 180);
+                    drawQrLabels();
+                } else if (qrImg) {
+                    if (qrImg.complete) {
+                        ctx.drawImage(qrImg, 703, 150, 180, 180);
+                        drawQrLabels();
+                    } else {
+                        qrImg.onload = () => { ctx.drawImage(qrImg, 703, 150, 180, 180); drawQrLabels(); };
+                    }
+                } else {
+                    drawQrLabels();
                 }
-                ctx.fillStyle = '#0f172a';
-                ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('SCAN FOR PORTFOLIO', 793, 358);
-                ctx.fillStyle = '#6366f1';
-                ctx.font = '600 11px monospace';
-                ctx.fillText(shortId, 793, 380);
-                ctx.textAlign = 'left';
             }
         }
 
         window.openInnovatorCardModal = function() {
-            const modal = document.getElementById('innovatorCardModal');
-            modal?.classList.remove('hidden');
+            document.getElementById('innovatorCardModal')?.classList.remove('hidden');
             renderInnovatorCardCanvas();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         };
@@ -2760,7 +3265,7 @@
                 link.href = canvas.toDataURL('image/png');
                 link.click();
                 window.showToast("Digital Innovator Card PNG downloaded!");
-            } catch (err) {
+            } catch {
                 window.showToast("Unable to export PNG card.", "error");
             }
         };
@@ -2768,7 +3273,6 @@
         window.copyPublicPortfolioLink = async function() {
             const url = getPublicPortfolioUrl();
             try {
-                // Use textarea + execCommand fallback for reliable copying inside sandboxed iframes
                 const ta = document.createElement('textarea');
                 ta.value = url;
                 ta.setAttribute('readonly', '');
@@ -2778,14 +3282,10 @@
                 ta.select();
                 const copied = document.execCommand('copy');
                 document.body.removeChild(ta);
-                if (copied) {
-                    window.showToast("Public portfolio link copied to clipboard!");
-                    return;
-                }
-                if (navigator.clipboard && navigator.clipboard.writeText) {
+                if (copied) return window.showToast("Public portfolio link copied to clipboard!");
+                if (navigator.clipboard?.writeText) {
                     await navigator.clipboard.writeText(url);
-                    window.showToast("Public portfolio link copied to clipboard!");
-                    return;
+                    return window.showToast("Public portfolio link copied to clipboard!");
                 }
                 window.showToast("Link: " + url);
             } catch {
@@ -2815,42 +3315,37 @@
                 snap.forEach(d => items.push(d.data()));
                 items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
 
-                if (badge) {
-                    badge.textContent = items.length > 0 ? (items.length > 9 ? '9+' : String(items.length)) : '0';
-                }
+                if (badge) badge.textContent = items.length > 0 ? (items.length > 9 ? '9+' : String(items.length)) : '0';
                 if (listEl) {
-                    if (items.length === 0) {
-                        listEl.innerHTML = `<li class="text-slate-500 dark:text-slate-400 text-xs">No active announcements right now.</li>`;
-                    } else {
-                        listEl.innerHTML = items.slice(0, 4).map(a => `
+                    listEl.innerHTML = items.length === 0
+                        ? `<li class="text-slate-500 dark:text-slate-400 text-xs">No active announcements right now.</li>`
+                        : items.slice(0, 4).map(a => `
                             <li class="flex items-start gap-2.5">
                                 <span class="w-1.5 h-1.5 rounded-full bg-violet-500 dark:bg-violet-400 mt-1.5 shrink-0 shadow-[0_0_6px_#a78bfa]"></span>
                                 <a href="announcement.html" class="hover:text-indigo-600 dark:hover:text-white transition-colors line-clamp-2">${esc(a.title || a.content)}</a>
                             </li>`).join('');
-                    }
                 }
             }, () => {});
 
             onSnapshot(doc(db, "public", "latestEvent"), (snap) => {
-                if (snap.exists()) {
-                    const d = snap.data();
-                    if (d.title) safeSetText('dashEventTitle', d.title);
-                    if (d.description || d.desc) safeSetText('dashEventDesc', d.description || d.desc);
-                    if (d.date) safeSetText('dashEventDate', d.date);
-                    if (d.venue) safeSetText('dashEventVenue', d.venue);
-                    const rawLink = d.registrationLink || d.link;
-                    if (rawLink) {
-                        const link = document.getElementById('dashEventLink');
-                        const safe = safeUrl(rawLink);
-                        if (link && safe !== '#') link.href = safe;
-                    }
-                    if (d.imageUrl) {
-                        const safeImg = safeUrl(d.imageUrl);
-                        const img = document.getElementById('dashEventImg');
-                        const badge = document.getElementById('dashEventBadge');
-                        if (img && safeImg !== '#') { img.src = safeImg; img.classList.remove('hidden'); }
-                        if (badge && safeImg !== '#') badge.classList.add('hidden');
-                    }
+                if (!snap.exists()) return;
+                const d = snap.data();
+                if (d.title) safeSetText('dashEventTitle', d.title);
+                if (d.description || d.desc) safeSetText('dashEventDesc', d.description || d.desc);
+                if (d.date) safeSetText('dashEventDate', d.date);
+                if (d.venue) safeSetText('dashEventVenue', d.venue);
+                const rawLink = d.registrationLink || d.link;
+                if (rawLink) {
+                    const link = document.getElementById('dashEventLink');
+                    const safe = safeUrl(rawLink);
+                    if (link && safe !== '#') link.href = safe;
+                }
+                if (d.imageUrl) {
+                    const safeImg = safeUrl(d.imageUrl);
+                    const img = document.getElementById('dashEventImg');
+                    const badge = document.getElementById('dashEventBadge');
+                    if (img && safeImg !== '#') { img.src = safeImg; img.classList.remove('hidden'); }
+                    if (badge && safeImg !== '#') badge.classList.add('hidden');
                 }
             }, () => {});
         }
@@ -3484,6 +3979,8 @@
             renderAchievementBadges();
 
             subscribeMonthlyReports(window.currentUserId);
+            subscribeDutyLeaves(window.currentUserId);
+            subscribeExcomTracking(window.currentUserId, window.currentUserData.name, window.currentUserData.role);
             window.fetchLeaderboard();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
@@ -3580,11 +4077,13 @@
                     }
 
                     renderAchievementBadges();
+                    subscribeExcomTracking(user.uid, name, data.role);
                     if (typeof lucide !== 'undefined') lucide.createIcons();
                 });
 
-                // Subscribe to Monthly Reports & load dashboard stats
+                // Subscribe to Monthly Reports, Duty Leaves & load dashboard stats
                 subscribeMonthlyReports(user.uid);
+                subscribeDutyLeaves(user.uid);
                 window.fetchLeaderboard();
                 window.fetchMyTickets();
                 window.fetchMyAttendance();
@@ -3593,6 +4092,9 @@
             } else {
                 if (unsubUser) { unsubUser(); unsubUser = null; }
                 if (unsubMonthlyReports) { unsubMonthlyReports(); unsubMonthlyReports = null; }
+                if (unsubDutyLeaves) { unsubDutyLeaves(); unsubDutyLeaves = null; }
+                if (unsubExcomMeetings) { unsubExcomMeetings(); unsubExcomMeetings = null; }
+                if (unsubExcomTasks) { unsubExcomTasks(); unsubExcomTasks = null; }
 
                 const isSandboxed = !window.location.hostname || window.location.protocol === 'blob:' || window.location.href.includes('about:srcdoc');
                 if (isSandboxed) {
@@ -3656,6 +4158,9 @@
         const handleLogout = async () => {
             if (unsubUser) { unsubUser(); unsubUser = null; }
             if (unsubMonthlyReports) { unsubMonthlyReports(); unsubMonthlyReports = null; }
+            if (unsubDutyLeaves) { unsubDutyLeaves(); unsubDutyLeaves = null; }
+            if (unsubExcomMeetings) { unsubExcomMeetings(); unsubExcomMeetings = null; }
+            if (unsubExcomTasks) { unsubExcomTasks(); unsubExcomTasks = null; }
             try { await signOut(auth); } catch (e) {}
             window.location.href = 'login.html';
         };
