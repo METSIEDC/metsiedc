@@ -1035,25 +1035,22 @@
                                     <textarea id="mrSummary" rows="2" class="os-input w-full py-2.5 px-4 text-xs leading-relaxed" placeholder="Key takeaways, impact metrics, or support needed from IEDC..."></textarea>
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-widest">Upload Report File (PDF or Word)</label>
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Upload Report Files (PDF or Word — Up to 2 Files)</label>
+                                        <span id="mrFilesCountBadge" class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-400/30 text-[9px] font-extrabold">0 / 2 Files</span>
+                                    </div>
                                     <label id="mrFileDropzone" for="mrFileInput" class="block w-full p-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-indigo-400/30 hover:border-indigo-500 bg-slate-900/[0.02] dark:bg-white/[0.03] text-center cursor-pointer transition-all">
-                                        <input type="file" id="mrFileInput" class="hidden" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+                                        <input type="file" id="mrFileInput" multiple class="hidden" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
                                         <div class="flex flex-col items-center justify-center gap-1.5">
                                             <span class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
                                                 <i data-lucide="file-up" class="w-5 h-5"></i>
                                             </span>
-                                            <p id="mrFileLabel" class="text-xs font-bold text-slate-800 dark:text-white">Click to upload or drag &amp; drop</p>
-                                            <p id="mrFileSubLabel" class="text-[10px] text-slate-500 dark:text-slate-400">Supports PDF (.pdf) &amp; Word (.doc, .docx) • Max 15 MB</p>
+                                            <p id="mrFileLabel" class="text-xs font-bold text-slate-800 dark:text-white">Click to upload or drag &amp; drop (Max 2 files)</p>
+                                            <p id="mrFileSubLabel" class="text-[10px] text-slate-500 dark:text-slate-400">Supports PDF (.pdf) &amp; Word (.doc, .docx) • Max 15 MB each</p>
                                         </div>
                                     </label>
-                                    <!-- Selected / Existing File Pill -->
-                                    <div id="mrSelectedFilePill" class="hidden mt-2.5 p-3 rounded-xl border border-indigo-400/30 bg-indigo-500/10 flex items-center justify-between gap-3">
-                                        <div class="flex items-center gap-2.5 min-w-0">
-                                            <span id="mrFileTypeBadge" class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[9px] font-extrabold uppercase shrink-0">PDF</span>
-                                            <span id="mrSelectedFileName" class="text-xs font-semibold text-slate-900 dark:text-white truncate">report.pdf</span>
-                                        </div>
-                                        <button type="button" id="mrClearFileBtn" onclick="clearMonthlyReportFile()" class="text-[10px] font-bold text-rose-500 hover:underline shrink-0">Remove</button>
-                                    </div>
+                                    <!-- Selected / Existing Files List (Up to 2 Files) -->
+                                    <div id="mrSelectedFilesList" class="hidden mt-2.5 space-y-2"></div>
                                     <!-- Live Upload Progress Bar -->
                                     <div id="mrUploadProgressWrap" class="hidden mt-2.5 space-y-1">
                                         <div class="flex justify-between text-[10px] font-bold text-indigo-600 dark:text-indigo-300">
@@ -2162,11 +2159,13 @@
         }
 
         // =========================================================
-        // UPGRADE 1: MONTHLY REPORTS WORKFLOW (`monthly_reports` — Direct PDF/Word Upload)
+        // UPGRADE 1: MONTHLY REPORTS WORKFLOW (`monthly_reports` — Direct 2-File PDF/Word Upload)
         // =========================================================
         let lastLoadedReportMonth = null;
-        let selectedMonthlyReportFile = null;
-        const MAX_REPORT_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
+        let selectedMonthlyReportFiles = [];
+        let keptExistingReportAttachments = [];
+        const MAX_REPORT_FILES = 2;
+        const MAX_REPORT_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB per file
 
         function formatFileSize(bytes) {
             const b = Number(bytes || 0);
@@ -2191,79 +2190,156 @@
             return { label: 'PDF', cls: 'bg-rose-600 text-white' };
         }
 
-        function renderReportFileSelectionUI(fileObj, existingReport = null, isLocked = false) {
-            const pill = document.getElementById('mrSelectedFilePill');
-            const nameEl = document.getElementById('mrSelectedFileName');
-            const badgeEl = document.getElementById('mrFileTypeBadge');
-            const clearBtn = document.getElementById('mrClearFileBtn');
+        // Normalizes both new multi-file `attachments` array and legacy single `attachmentUrl`
+        function getReportAttachments(report) {
+            if (!report) return [];
+            if (Array.isArray(report.attachments) && report.attachments.length > 0) {
+                return report.attachments.filter(a => a && a.url);
+            }
+            if (report.attachmentUrl) {
+                return [{
+                    url: report.attachmentUrl,
+                    name: report.attachmentName || 'Uploaded Monthly Report',
+                    size: report.attachmentSize || 0,
+                    type: report.attachmentType || '',
+                    storagePath: report.storagePath || ''
+                }];
+            }
+            return [];
+        }
+
+        function renderReportFilesSelectionUI(isLocked = false) {
+            const listWrap = document.getElementById('mrSelectedFilesList');
+            const countBadge = document.getElementById('mrFilesCountBadge');
             const lbl = document.getElementById('mrFileLabel');
             const sub = document.getElementById('mrFileSubLabel');
             const dropzone = document.getElementById('mrFileDropzone');
-            if (!pill || !nameEl || !badgeEl) return;
+            const fileEl = document.getElementById('mrFileInput');
+            if (!listWrap) return;
 
+            const totalCount = keptExistingReportAttachments.length + selectedMonthlyReportFiles.length;
+            const limitReached = totalCount >= MAX_REPORT_FILES;
+
+            if (countBadge) {
+                countBadge.textContent = `${totalCount} / ${MAX_REPORT_FILES} Files`;
+            }
+
+            const disableDrop = isLocked || limitReached;
             if (dropzone) {
-                dropzone.classList.toggle('opacity-55', isLocked);
-                dropzone.classList.toggle('pointer-events-none', isLocked);
+                dropzone.classList.toggle('opacity-55', disableDrop);
+                dropzone.classList.toggle('pointer-events-none', disableDrop);
             }
+            if (fileEl) fileEl.disabled = disableDrop;
 
-            if (fileObj) {
-                const badge = getReportTypeBadge(fileObj.name);
-                badgeEl.textContent = badge.label;
-                badgeEl.className = `px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase shrink-0 ${badge.cls}`;
-                nameEl.textContent = `${fileObj.name} (${formatFileSize(fileObj.size)})`;
-                pill.classList.remove('hidden');
-                if (clearBtn) clearBtn.classList.toggle('hidden', isLocked);
-                if (lbl) lbl.textContent = 'File ready to upload';
-                if (sub) sub.textContent = 'Click to choose a different PDF or Word document';
-            } else if (existingReport && existingReport.attachmentUrl) {
-                const fname = existingReport.attachmentName || 'Uploaded Monthly Report';
-                const badge = getReportTypeBadge(fname);
-                badgeEl.textContent = badge.label;
-                badgeEl.className = `px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase shrink-0 ${badge.cls}`;
-                nameEl.textContent = existingReport.attachmentSize ? `${fname} (${formatFileSize(existingReport.attachmentSize)})` : fname;
-                pill.classList.remove('hidden');
-                if (clearBtn) clearBtn.classList.add('hidden');
-                if (lbl) lbl.textContent = isLocked ? 'Report file locked for review' : 'Upload new PDF or Word file to replace';
-                if (sub) sub.textContent = isLocked ? 'Attached document is saved in Admin OS' : 'Optional: leave blank to keep current uploaded file';
+            if (isLocked) {
+                if (lbl) lbl.textContent = 'Report files locked for review';
+                if (sub) sub.textContent = 'Attached document(s) are saved in Admin OS';
+            } else if (limitReached) {
+                if (lbl) lbl.textContent = 'Maximum 2 files selected';
+                if (sub) sub.textContent = 'Remove a file below if you want to upload a different one';
+            } else if (totalCount === 1) {
+                if (lbl) lbl.textContent = 'Add 1 more PDF or Word file (optional)';
+                if (sub) sub.textContent = 'Click or drag & drop • Supports .pdf, .doc, .docx (Max 15 MB each)';
             } else {
-                pill.classList.add('hidden');
-                if (lbl) lbl.textContent = 'Click to upload or drag & drop';
-                if (sub) sub.textContent = 'Supports PDF (.pdf) & Word (.doc, .docx) • Max 15 MB';
+                if (lbl) lbl.textContent = 'Click to upload or drag & drop (Max 2 files)';
+                if (sub) sub.textContent = 'Supports PDF (.pdf) & Word (.doc, .docx) • Max 15 MB each';
             }
-        }
 
-        function handleMonthlyReportFilePick(file) {
-            if (!file) return;
-            if (!isAllowedReportFile(file)) {
-                window.showToast("Only PDF (.pdf) or Word (.doc, .docx) files are allowed.", "error");
-                const inp = document.getElementById('mrFileInput');
-                if (inp) inp.value = '';
+            if (totalCount === 0) {
+                listWrap.innerHTML = '';
+                listWrap.classList.add('hidden');
                 return;
             }
-            if (file.size > MAX_REPORT_SIZE_BYTES) {
-                window.showToast("File is too large. Maximum allowed size is 15 MB.", "error");
-                const inp = document.getElementById('mrFileInput');
-                if (inp) inp.value = '';
-                return;
-            }
-            selectedMonthlyReportFile = file;
-            const selectedMonth = document.getElementById('mrMonth')?.value;
-            renderReportFileSelectionUI(file, myMonthlyReportsMap[selectedMonth], false);
+
+            const rows = [];
+
+            keptExistingReportAttachments.forEach((att, idx) => {
+                const badge = getReportTypeBadge(att.name);
+                const sizeText = att.size ? ` (${formatFileSize(att.size)})` : '';
+                const href = safeUrl(att.url);
+                rows.push(`
+                    <div class="p-3 rounded-xl border border-indigo-400/30 bg-indigo-500/10 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase shrink-0 ${badge.cls}">${badge.label}</span>
+                            <a href="${href}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-900 dark:text-white hover:underline truncate">${esc(att.name || 'Report File')}${esc(sizeText)}</a>
+                        </div>
+                        ${isLocked
+                            ? `<span class="text-[9px] font-bold uppercase text-slate-400 shrink-0">Saved</span>`
+                            : `<button type="button" onclick="removeExistingMonthlyReportFile(${idx})" class="text-[10px] font-bold text-rose-500 hover:underline shrink-0">Remove</button>`}
+                    </div>`);
+            });
+
+            selectedMonthlyReportFiles.forEach((file, idx) => {
+                const badge = getReportTypeBadge(file.name);
+                rows.push(`
+                    <div class="p-3 rounded-xl border border-emerald-400/35 bg-emerald-500/10 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase shrink-0 ${badge.cls}">${badge.label}</span>
+                            <span class="text-xs font-semibold text-slate-900 dark:text-white truncate">${esc(file.name)} (${formatFileSize(file.size)})</span>
+                        </div>
+                        <button type="button" onclick="removeNewMonthlyReportFile(${idx})" class="text-[10px] font-bold text-rose-500 hover:underline shrink-0">Remove</button>
+                    </div>`);
+            });
+
+            listWrap.innerHTML = rows.join('');
+            listWrap.classList.remove('hidden');
         }
 
-        window.clearMonthlyReportFile = () => {
-            selectedMonthlyReportFile = null;
+        function handleMonthlyReportFilesPick(fileList) {
+            const files = Array.from(fileList || []);
+            if (!files.length) return;
+
+            let slotsLeft = MAX_REPORT_FILES - (keptExistingReportAttachments.length + selectedMonthlyReportFiles.length);
+            if (slotsLeft <= 0) {
+                window.showToast("Maximum 2 files allowed. Remove a file first to add another.", "error");
+                return;
+            }
+
+            let limitExceeded = false;
+            for (const file of files) {
+                if (slotsLeft <= 0) {
+                    limitExceeded = true;
+                    break;
+                }
+                if (!isAllowedReportFile(file)) {
+                    window.showToast(`"${file.name}" skipped — only PDF (.pdf) or Word (.doc, .docx) allowed.`, "error");
+                    continue;
+                }
+                if (file.size > MAX_REPORT_SIZE_BYTES) {
+                    window.showToast(`"${file.name}" exceeds the 15 MB limit.`, "error");
+                    continue;
+                }
+                const alreadyAdded = selectedMonthlyReportFiles.some(f => f.name === file.name && f.size === file.size);
+                if (alreadyAdded) continue;
+
+                selectedMonthlyReportFiles.push(file);
+                slotsLeft--;
+            }
+
+            if (limitExceeded) {
+                window.showToast("Only up to 2 files can be attached per monthly report.", "error");
+            }
+
             const inp = document.getElementById('mrFileInput');
             if (inp) inp.value = '';
-            const selectedMonth = document.getElementById('mrMonth')?.value;
-            renderReportFileSelectionUI(null, myMonthlyReportsMap[selectedMonth], false);
+            renderReportFilesSelectionUI(false);
+        }
+
+        window.removeNewMonthlyReportFile = (idx) => {
+            selectedMonthlyReportFiles.splice(idx, 1);
+            renderReportFilesSelectionUI(false);
         };
 
-        // Bind File Input & Drag-and-Drop on the Report Upload Box
+        window.removeExistingMonthlyReportFile = (idx) => {
+            keptExistingReportAttachments.splice(idx, 1);
+            renderReportFilesSelectionUI(false);
+        };
+
+        // Bind File Input & Drag-and-Drop on the Report Upload Box (Supports selecting/dropping 1 or 2 files)
         const mrFileInputEl = document.getElementById('mrFileInput');
         const mrDropzoneEl = document.getElementById('mrFileDropzone');
         mrFileInputEl?.addEventListener('change', (e) => {
-            if (e.target.files?.[0]) handleMonthlyReportFilePick(e.target.files[0]);
+            if (e.target.files?.length) handleMonthlyReportFilesPick(e.target.files);
         });
         if (mrDropzoneEl) {
             mrDropzoneEl.addEventListener('dragover', (e) => {
@@ -2276,23 +2352,23 @@
             mrDropzoneEl.addEventListener('drop', (e) => {
                 e.preventDefault();
                 mrDropzoneEl.classList.remove('border-indigo-500', 'bg-indigo-500/10');
-                if (!mrFileInputEl?.disabled && e.dataTransfer?.files?.[0]) {
-                    handleMonthlyReportFilePick(e.dataTransfer.files[0]);
+                if (!mrFileInputEl?.disabled && e.dataTransfer?.files?.length) {
+                    handleMonthlyReportFilesPick(e.dataTransfer.files);
                 }
             });
         }
 
         // Upload Report Document: Firebase Storage (Live Progress) -> Google Drive Apps Script Fallback
-        function uploadReportToStorage(file, uid, month, onProgress) {
+        function uploadReportToStorage(file, uid, month, fileIdx, onProgress) {
             return new Promise((resolve, reject) => {
                 const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-                const storagePath = `monthly_reports/${uid}/${month}_${Date.now()}_${safeFileName}`;
+                const storagePath = `monthly_reports/${uid}/${month}_${Date.now()}_${fileIdx}_${safeFileName}`;
                 const storageRef = ref(storage, storagePath);
                 const task = uploadBytesResumable(storageRef, file);
                 task.on('state_changed',
                     (snap) => {
                         const pct = snap.totalBytes ? Math.round((snap.bytesTransferred / snap.totalBytes) * 100) : 0;
-                        onProgress(pct, 'Uploading to IEDC Cloud...');
+                        onProgress(pct);
                     },
                     (err) => reject(err),
                     async () => {
@@ -2310,7 +2386,7 @@
                 const reader = new FileReader();
                 reader.onload = async () => {
                     try {
-                        onProgress(55, 'Uploading via Drive Mirror...');
+                        onProgress(55);
                         const res = await fetch(REPORT_DRIVE_FALLBACK_URL, {
                             method: 'POST',
                             headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -2323,7 +2399,7 @@
                         });
                         const data = await res.json();
                         if (data.url) {
-                            onProgress(100, 'Uploaded!');
+                            onProgress(100);
                             resolve({ url: data.url, storagePath: '' });
                         } else {
                             reject(new Error(data.error || 'Document upload failed'));
@@ -2353,12 +2429,15 @@
                 // Clear stale values if switching away from a previously loaded submitted report
                 if (lastLoadedReportMonth && lastLoadedReportMonth !== selectedMonth) {
                     [titleEl, actEl, sumEl].forEach(el => { if (el) el.value = ''; });
-                    selectedMonthlyReportFile = null;
+                    selectedMonthlyReportFiles = [];
+                    keptExistingReportAttachments = [];
                     if (fileEl) fileEl.value = '';
+                } else {
+                    keptExistingReportAttachments = [];
                 }
                 lastLoadedReportMonth = null;
-                [titleEl, actEl, sumEl, fileEl].forEach(el => { if (el) el.disabled = false; });
-                renderReportFileSelectionUI(selectedMonthlyReportFile, null, false);
+                [titleEl, actEl, sumEl].forEach(el => { if (el) el.disabled = false; });
+                renderReportFilesSelectionUI(false);
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = `<i data-lucide="upload-cloud" class="w-4 h-4"></i> Submit &amp; Lock Report`;
                 banner.classList.add('hidden');
@@ -2367,15 +2446,16 @@
             } else if (existing.status === 'Rejected') {
                 // Unlock for Edit & Resubmit
                 if (lastLoadedReportMonth !== selectedMonth) {
-                    selectedMonthlyReportFile = null;
+                    selectedMonthlyReportFiles = [];
+                    keptExistingReportAttachments = getReportAttachments(existing);
                     if (fileEl) fileEl.value = '';
                 }
                 lastLoadedReportMonth = selectedMonth;
-                [titleEl, actEl, sumEl, fileEl].forEach(el => { if (el) el.disabled = false; });
+                [titleEl, actEl, sumEl].forEach(el => { if (el) el.disabled = false; });
                 titleEl.value = existing.title || '';
                 actEl.value = existing.activities || '';
                 sumEl.value = existing.summary || '';
-                renderReportFileSelectionUI(selectedMonthlyReportFile, existing, false);
+                renderReportFilesSelectionUI(false);
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4"></i> Edit &amp; Resubmit Report`;
                 banner.className = 'p-4 rounded-2xl border border-rose-500/35 bg-rose-500/10 text-xs space-y-1 text-rose-700 dark:text-rose-200';
@@ -2388,14 +2468,15 @@
             } else {
                 // Pending or Approved -> Locked
                 lastLoadedReportMonth = selectedMonth;
-                selectedMonthlyReportFile = null;
+                selectedMonthlyReportFiles = [];
+                keptExistingReportAttachments = getReportAttachments(existing);
                 if (fileEl) fileEl.value = '';
                 const isApproved = existing.status === 'Approved';
                 titleEl.value = existing.title || '';
                 actEl.value = existing.activities || '';
                 sumEl.value = existing.summary || '';
-                [titleEl, actEl, sumEl, fileEl].forEach(el => { if (el) el.disabled = true; });
-                renderReportFileSelectionUI(null, existing, true);
+                [titleEl, actEl, sumEl].forEach(el => { if (el) el.disabled = true; });
+                renderReportFilesSelectionUI(true);
                 submitBtn.disabled = true;
                 submitBtn.innerHTML = isApproved
                     ? `<i data-lucide="lock" class="w-4 h-4"></i> Approved • Locked`
@@ -2470,8 +2551,16 @@
                                     ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-400/35'
                                     : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/35';
                             const statusLabel = status === 'Approved' ? 'Approved • Locked' : status === 'Rejected' ? 'Rejected • Action Needed' : 'Pending Review • Locked';
-                            const href = safeUrl(r.attachmentUrl);
-                            const fileLabel = r.attachmentName ? esc(r.attachmentName) : 'Open Report Document';
+                            const files = getReportAttachments(r);
+                            const filesHtml = files.map((f, idx) => {
+                                const href = safeUrl(f.url);
+                                const b = getReportTypeBadge(f.name);
+                                return `
+                                    <a href="${href}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-400/25 text-[11px] font-bold text-indigo-600 dark:text-indigo-300 transition-colors max-w-full">
+                                        <span class="px-1.5 py-0.5 rounded text-[8px] font-extrabold ${b.cls}">${b.label}</span>
+                                        <span class="truncate max-w-[180px]">${esc(f.name || `Report File ${idx + 1}`)}</span>
+                                    </a>`;
+                            }).join('');
 
                             return `
                                 <div class="os-card p-5 rounded-2xl space-y-3">
@@ -2487,10 +2576,10 @@
                                         <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-400/25 text-xs text-slate-700 dark:text-slate-200">
                                             <span class="font-bold text-indigo-600 dark:text-indigo-300">Admin Remarks:</span> ${esc(r.adminRemarks)}
                                         </div>` : ''}
-                                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
-                                        <a href="${href}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1.5 min-w-0 truncate">
-                                            <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">${fileLabel}</span>
-                                        </a>
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
+                                        <div class="flex flex-wrap gap-1.5 min-w-0">
+                                            ${filesHtml || '<span class="text-[11px] text-slate-400">No files attached</span>'}
+                                        </div>
                                         ${status === 'Rejected' ? `
                                             <button onclick="selectReportMonthForEdit('${esc(r.month)}')" class="px-3 py-1 rounded-full bg-rose-500 text-white text-[10px] font-bold hover:bg-rose-600 transition-colors shrink-0">
                                                 Edit &amp; Resubmit
@@ -2526,8 +2615,12 @@
                 return window.showToast("This month's report is already locked.", "error");
             }
 
-            if (!selectedMonthlyReportFile && !(existing && existing.attachmentUrl)) {
-                return window.showToast("Please upload your report as a PDF or Word (.doc/.docx) file.", "error");
+            const totalFiles = keptExistingReportAttachments.length + selectedMonthlyReportFiles.length;
+            if (totalFiles === 0) {
+                return window.showToast("Please upload at least 1 PDF or Word (.doc/.docx) file.", "error");
+            }
+            if (totalFiles > MAX_REPORT_FILES) {
+                return window.showToast("Maximum 2 files allowed per monthly report.", "error");
             }
 
             const btn = document.getElementById('btnSubmitMonthlyReport');
@@ -2547,30 +2640,38 @@
             };
 
             try {
-                let attachmentUrl = existing?.attachmentUrl || '';
-                let attachmentName = existing?.attachmentName || '';
-                let attachmentSize = existing?.attachmentSize || 0;
-                let attachmentType = existing?.attachmentType || '';
-                let storagePath = existing?.storagePath || '';
+                const uploadedAttachments = [...keptExistingReportAttachments];
+                const totalNew = selectedMonthlyReportFiles.length;
 
-                if (selectedMonthlyReportFile) {
-                    updateProgress(10, 'Preparing document...');
+                for (let i = 0; i < totalNew; i++) {
+                    const file = selectedMonthlyReportFiles[i];
+                    const stageLabel = `Uploading file ${i + 1} of ${totalNew}: ${file.name}`;
+                    const setFilePct = (pct) => {
+                        const overall = Math.round(((i * 100) + pct) / totalNew);
+                        updateProgress(overall, stageLabel);
+                    };
+
+                    setFilePct(8);
                     let uploadResult;
                     try {
-                        uploadResult = await uploadReportToStorage(selectedMonthlyReportFile, window.currentUserId, month, updateProgress);
+                        uploadResult = await uploadReportToStorage(file, window.currentUserId, month, i + 1, setFilePct);
                     } catch (storageErr) {
-                        uploadResult = await uploadReportViaDriveFallback(selectedMonthlyReportFile, updateProgress);
+                        uploadResult = await uploadReportViaDriveFallback(file, setFilePct);
                     }
-                    attachmentUrl = uploadResult.url;
-                    storagePath = uploadResult.storagePath || '';
-                    attachmentName = selectedMonthlyReportFile.name;
-                    attachmentSize = selectedMonthlyReportFile.size || 0;
-                    attachmentType = selectedMonthlyReportFile.type || '';
+
+                    uploadedAttachments.push({
+                        url: uploadResult.url,
+                        name: file.name,
+                        size: file.size || 0,
+                        type: file.type || '',
+                        storagePath: uploadResult.storagePath || ''
+                    });
                 }
 
-                // Deterministic ID guarantees 1 report per student per month & updates existing doc on resubmit
+                const primaryFile = uploadedAttachments[0] || {};
                 const docId = `${window.currentUserId}_${month}`;
                 const now = Date.now();
+
                 await setDoc(doc(db, "monthly_reports", docId), {
                     uid: window.currentUserId,
                     studentName: window.currentUserData.name || 'Student',
@@ -2581,22 +2682,24 @@
                     title,
                     activities,
                     summary,
-                    attachmentUrl,
-                    attachmentName,
-                    attachmentSize,
-                    attachmentType,
-                    storagePath,
+                    attachments: uploadedAttachments,
+                    // Backward-compatible primary fields for legacy viewers
+                    attachmentUrl: primaryFile.url || '',
+                    attachmentName: primaryFile.name || '',
+                    attachmentSize: primaryFile.size || 0,
+                    attachmentType: primaryFile.type || '',
+                    storagePath: primaryFile.storagePath || '',
                     status: 'Pending',
                     adminRemarks: existing ? (existing.adminRemarks || '') : '',
                     submittedAt: existing?.submittedAt || now,
                     updatedAt: now
                 }, { merge: true });
 
-                selectedMonthlyReportFile = null;
+                selectedMonthlyReportFiles = [];
                 const fileEl = document.getElementById('mrFileInput');
                 if (fileEl) fileEl.value = '';
                 progressWrap?.classList.add('hidden');
-                window.showToast(existing ? "Monthly report updated & locked for review!" : "Monthly report uploaded & locked!");
+                window.showToast(existing ? "Monthly report updated & locked for review!" : `Monthly report (${uploadedAttachments.length} file${uploadedAttachments.length === 1 ? '' : 's'}) uploaded & locked!`);
             } catch (err) {
                 progressWrap?.classList.add('hidden');
                 window.showToast("Error uploading report: " + err.message, "error");
