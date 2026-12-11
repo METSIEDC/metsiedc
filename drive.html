@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IEDC Admin Resources | MET'S IEDC • IEDC OS 1.0</title>
+    <link rel="icon" type="image/png" href="assets/images/logos/MSEM-removebg-preview.png">
+
+    <!-- Early Theme Sync (Prevents Dark/Light Flash across IEDC OS 1.0) -->
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('iedc-theme') === 'light') {
+                    document.documentElement.classList.remove('dark');
+                } else {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#060916">
+    <link rel="apple-touch-icon" href="assets/images/logos/MSEM-removebg-preview.png">
+
+    <!-- Icons & Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif']
+                    },
+                    colors: {
+                        os: {
+                            bg: '#060a16',
+                            sidebar: '#0b1124',
+                            card: '#10182f',
+                            blue: '#3b82f6',
+                            indigo: '#6366f1',
+                            purple: '#8b5cf6',
+                            amber: '#f59e0b',
+                            emerald: '#10b981'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* =========================================================
+           IEDC OS 1.0 — ADMIN RESOURCES DRIVE DESIGN TOKENS
+        ========================================================= */
+        :root {
+            --bg-canvas: #eef2fb;
+            --bg-sidebar: rgba(255, 255, 255, 0.92);
+            --bg-card: rgba(255, 255, 255, 0.86);
+            --bg-card-inner: rgba(241, 245, 249, 0.86);
+            --bg-input: rgba(255, 255, 255, 0.96);
+            --border-subtle: rgba(15, 23, 42, 0.09);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --shadow-card: 0 14px 36px -10px rgba(37, 99, 235, 0.12), 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        html.dark {
+            --bg-canvas: #060914;
+            --bg-sidebar: rgba(11, 16, 33, 0.94);
+            --bg-card: rgba(17, 24, 46, 0.78);
+            --bg-card-inner: rgba(10, 15, 32, 0.66);
+            --bg-input: rgba(11, 17, 36, 0.86);
+            --border-subtle: rgba(148, 163, 184, 0.15);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --shadow-card: 0 18px 42px -12px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            transition: background-color 0.25s ease, color 0.25s ease;
+            overflow-x: hidden;
+        }
+
+        .os-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 80% 10%, rgba(56, 102, 230, 0.25) 0%, transparent 45%),
+                radial-gradient(circle at 18% 22%, rgba(124, 58, 237, 0.2) 0%, transparent 44%),
+                radial-gradient(circle at 85% 86%, rgba(139, 92, 246, 0.16) 0%, transparent 45%),
+                linear-gradient(180deg, #070c1b 0%, #050812 100%);
+        }
+
+        html:not(.dark) .os-backdrop {
+            background:
+                radial-gradient(circle at 75% 10%, rgba(147, 197, 253, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 18% 18%, rgba(196, 181, 253, 0.35) 0%, transparent 45%),
+                linear-gradient(180deg, #f3f6fd 0%, #e9eef9 100%);
+        }
+
+        .os-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-card);
+            border-radius: 1.35rem;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .os-card:hover {
+            border-color: rgba(129, 140, 248, 0.36);
+        }
+
+        .drive-item {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-card);
+            transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+        }
+        .drive-item:hover {
+            border-color: rgba(129, 140, 248, 0.48);
+            transform: translateY(-2px);
+        }
+        .drive-item.selected {
+            border-color: #6366f1 !important;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35), var(--shadow-card);
+        }
+        .drive-item.drop-target {
+            border-color: #38bdf8 !important;
+            background: rgba(56, 189, 248, 0.14) !important;
+            transform: scale(1.02);
+        }
+
+        .os-input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+        .os-input::placeholder { color: #64748b; }
+        .os-input:focus {
+            border-color: rgba(129, 140, 248, 0.7);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+        html.dark select.os-input option { background: #0c1229; color: #f8fafc; }
+        html:not(.dark) select.os-input option { background: #ffffff; color: #0f172a; }
+
+        .sidebar-link {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-radius: 0.95rem;
+        }
+        .sidebar-link:hover:not(.active) {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: var(--text-primary);
+        }
+        .sidebar-link.active {
+            background: linear-gradient(90deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%);
+            color: #ffffff !important;
+            font-weight: 600;
+            box-shadow: 0 8px 22px -4px rgba(79, 70, 229, 0.55);
+        }
+        .sidebar-link.active i, .sidebar-link.active svg { color: #ffffff !important; }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #2563eb 0%, #6366f1 55%, #8b5cf6 100%);
+            color: #ffffff;
+            border-radius: 0.9rem;
+            box-shadow: 0 8px 22px -6px rgba(99, 102, 241, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+            transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+        }
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(1.07);
+            transform: translateY(-1px);
+            box-shadow: 0 12px 28px -6px rgba(99, 102, 241, 0.7);
+        }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-glass {
+            background: var(--bg-card-inner);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.9rem;
+            transition: all 0.18s ease;
+        }
+        .btn-glass:hover {
+            border-color: rgba(129, 140, 248, 0.45);
+            background: rgba(99, 102, 241, 0.12);
+        }
+
+        .spinner {
+            border: 2px solid rgba(148, 163, 184, 0.3);
+            border-radius: 50%;
+            border-top: 2px solid #6366f1;
+            width: 16px;
+            height: 16px;
+            animation: spin 0.9s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.28); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.5); }
+    </style>
+</head>
+
+<body class="font-sans antialiased relative flex h-screen w-full overflow-hidden selection:bg-indigo-600 selection:text-white">
+    <div class="os-backdrop"></div>
+
+    <!-- Global Full-Window Drag-and-Drop Overlay -->
+    <div id="globalDropOverlay" class="fixed inset-0 z-[9990] hidden bg-indigo-950/80 backdrop-blur-md border-4 border-dashed border-sky-400 m-3 rounded-3xl flex flex-col items-center justify-center pointer-events-none">
+        <div class="w-20 h-20 rounded-3xl bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center mb-4 animate-bounce">
+            <i data-lucide="upload-cloud" class="w-10 h-10"></i>
+        </div>
+        <h2 class="text-2xl font-display font-extrabold text-white">Drop files to upload</h2>
+        <p class="text-xs text-sky-200/80 mt-1" id="dropTargetFolderLabel">Uploading directly into current folder</p>
+    </div>
+
+    <!-- System Toast -->
+    <div id="customToast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[10000] px-5 py-3 rounded-full text-xs font-bold shadow-2xl transition-all duration-300 hidden border border-white/15 backdrop-blur-xl"></div>
+
+    <!-- Custom Confirm Modal (Zero native alert/confirm) -->
+    <div id="customConfirmModal" class="fixed inset-0 bg-[#040714]/75 backdrop-blur-md z-[10000] hidden flex items-center justify-center p-4">
+        <div class="os-card w-full max-w-sm p-7 text-center shadow-2xl border border-indigo-400/25">
+            <div class="w-12 h-12 mx-auto mb-4 rounded-2xl bg-rose-500/15 border border-rose-400/30 text-rose-400 flex items-center justify-center">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white mb-2" id="customConfirmTitle">Confirm Action</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-300 mb-6 leading-relaxed" id="customConfirmMsg">Are you sure?</p>
+            <div class="flex gap-3">
+                <button id="customConfirmCancel" class="flex-1 btn-glass py-2.5 text-[11px] uppercase font-bold tracking-wider">Cancel</button>
+                <button id="customConfirmOk" class="flex-1 btn-primary py-2.5 text-[11px] uppercase font-bold tracking-wider">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         1. DESKTOP FIXED LEFT SIDEBAR (Google Drive Shell)
+    ========================================================= -->
+    <aside class="w-[264px] flex-shrink-0 hidden md:flex flex-col h-full z-20 border-r border-slate-200/70 dark:border-white/[0.08] py-5 px-4" style="background: var(--bg-sidebar); backdrop-filter: blur(24px);">
+        <!-- Brand Header -->
+        <a href="admin.html" class="px-2 pb-4 mb-4 border-b border-slate-200/60 dark:border-white/[0.08] flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center text-white font-extrabold shadow-lg shrink-0">
+                <img src="assets/images/logos/MSEM-removebg-preview.png" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" alt="" class="w-7 h-7 object-contain">
+                <span class="hidden text-sm">M</span>
+            </div>
+            <div class="leading-tight min-w-0">
+                <div class="text-sm font-display font-extrabold text-slate-900 dark:text-white truncate">Admin <span class="text-indigo-500 dark:text-indigo-400">Resources</span></div>
+                <div class="text-[9px] font-bold uppercase tracking-widest text-slate-400">MET'S IEDC • Drive OS</div>
+            </div>
+        </a>
+
+        <!-- Google Drive "+ New" Primary Action Button -->
+        <div class="relative mb-5">
+            <button onclick="toggleNewMenu()" id="btnNewDropdown" class="btn-primary w-full py-3 px-4 text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg">
+                <i data-lucide="plus" class="w-4 h-4"></i> New Resource
+            </button>
+            <div id="newDropdownMenu" class="hidden absolute left-0 right-0 top-[calc(100%+8px)] os-card p-2 z-50 border border-indigo-400/35 shadow-2xl space-y-1">
+                <button onclick="closeNewMenu(); openNewFolderModal();" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-indigo-500/15 transition-colors text-left">
+                    <i data-lucide="folder-plus" class="w-4 h-4 text-indigo-400"></i> New Folder
+                </button>
+                <button onclick="closeNewMenu(); triggerFilePicker();" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-indigo-500/15 transition-colors text-left">
+                    <i data-lucide="file-up" class="w-4 h-4 text-sky-400"></i> Upload Files
+                </button>
+                <button onclick="closeNewMenu(); openAddLinkModal();" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-indigo-500/15 transition-colors text-left">
+                    <i data-lucide="link" class="w-4 h-4 text-emerald-400"></i> Add External Link
+                </button>
+            </div>
+        </div>
+
+        <!-- Drive Navigation -->
+        <nav id="desktop-drive-nav" class="flex-grow overflow-y-auto space-y-1 text-[13px] pr-1">
+            <button onclick="switchDriveSection('drive')" data-section="drive" class="sidebar-link active w-full flex items-center justify-between px-3.5 py-2.5">
+                <span class="flex items-center gap-3"><i data-lucide="hard-drive" class="w-4 h-4 shrink-0"></i><span>My Drive</span></span>
+                <span id="navCountDrive" class="text-[10px] font-bold opacity-75">0</span>
+            </button>
+            <button onclick="switchDriveSection('recent')" data-section="recent" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5">
+                <i data-lucide="clock" class="w-4 h-4 shrink-0 text-sky-400"></i><span>Recent Uploads</span>
+            </button>
+            <button onclick="switchDriveSection('starred')" data-section="starred" class="sidebar-link w-full flex items-center justify-between px-3.5 py-2.5">
+                <span class="flex items-center gap-3"><i data-lucide="star" class="w-4 h-4 shrink-0 text-amber-400"></i><span>Starred</span></span>
+                <span id="navCountStarred" class="text-[10px] font-bold text-amber-400">0</span>
+            </button>
+
+            <div class="pt-4 pb-1.5 px-3 text-[10px] font-bold text-indigo-400/80 uppercase tracking-widest">Quick Filters</div>
+            <button onclick="switchDriveSection('documents')" data-section="documents" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5">
+                <i data-lucide="file-text" class="w-4 h-4 shrink-0 text-blue-400"></i><span>Docs &amp; PDFs</span>
+            </button>
+            <button onclick="switchDriveSection('media')" data-section="media" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5">
+                <i data-lucide="image" class="w-4 h-4 shrink-0 text-pink-400"></i><span>Images &amp; Media</span>
+            </button>
+            <button onclick="switchDriveSection('links')" data-section="links" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5">
+                <i data-lucide="globe" class="w-4 h-4 shrink-0 text-emerald-400"></i><span>Saved Links</span>
+            </button>
+
+            <div class="pt-4 pb-1.5 px-3 text-[10px] font-bold text-indigo-400/80 uppercase tracking-widest">Maintenance</div>
+            <button onclick="switchDriveSection('trash')" data-section="trash" class="sidebar-link w-full flex items-center justify-between px-3.5 py-2.5">
+                <span class="flex items-center gap-3"><i data-lucide="trash-2" class="w-4 h-4 shrink-0 text-rose-400"></i><span>Trash</span></span>
+                <span id="navCountTrash" class="hidden px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-extrabold">0</span>
+            </button>
+
+            <div class="pt-4 pb-1.5 px-3 text-[10px] font-bold text-indigo-400/80 uppercase tracking-widest">Portals</div>
+            <a href="admin.html" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5">
+                <i data-lucide="arrow-left-circle" class="w-4 h-4 shrink-0 text-indigo-400"></i><span>Back to Admin OS</span>
+            </a>
+            <a href="excom-dashboard.html" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5">
+                <i data-lucide="shield" class="w-4 h-4 shrink-0 text-violet-400"></i><span>ExeCom OS</span>
+            </a>
+        </nav>
+
+        <!-- Storage Meter Card -->
+        <div class="mt-3 p-4 rounded-2xl border border-slate-200/70 dark:border-white/10 space-y-2.5" style="background: var(--bg-card-inner);">
+            <div class="flex items-center justify-between text-[11px] font-bold">
+                <span class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300"><i data-lucide="cloud" class="w-3.5 h-3.5 text-indigo-400"></i> Storage</span>
+                <span id="storagePctLabel" class="text-indigo-500 dark:text-indigo-300 font-mono">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                <div id="storageProgressBar" class="h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 transition-all duration-500" style="width: 2%;"></div>
+            </div>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 font-medium" id="storageUsedText">0 KB of 5 GB used • 0 items</p>
+        </div>
+    </aside>
+
+    <!-- =========================================================
+         2. MOBILE SLIDE-OVER SIDEBAR
+    ========================================================= -->
+    <div id="mobile-sidebar-overlay" class="fixed inset-0 bg-[#040714]/70 backdrop-blur-sm z-[100] hidden md:hidden" onclick="toggleMobileSidebar()"></div>
+    <aside id="mobile-sidebar" class="fixed top-0 left-0 h-full w-72 bg-white/95 dark:bg-[#0a1024]/96 backdrop-blur-2xl z-[200] transform -translate-x-full transition-transform duration-300 md:hidden flex flex-col shadow-2xl border-r border-slate-200 dark:border-white/10">
+        <div class="p-5 flex items-center justify-between border-b border-slate-200 dark:border-white/10">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center text-white font-bold text-sm">M</div>
+                <span class="text-base font-display font-extrabold text-slate-900 dark:text-white">Admin <span class="text-indigo-500 dark:text-indigo-400">Drive</span></span>
+            </div>
+            <button onclick="toggleMobileSidebar()" class="w-8 h-8 rounded-full bg-slate-900/5 dark:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="p-4 grid grid-cols-2 gap-2 border-b border-slate-200 dark:border-white/10">
+            <button onclick="toggleMobileSidebar(); openNewFolderModal();" class="btn-glass py-2.5 text-[11px] font-bold flex items-center justify-center gap-1.5"><i data-lucide="folder-plus" class="w-3.5 h-3.5 text-indigo-400"></i> Folder</button>
+            <button onclick="toggleMobileSidebar(); triggerFilePicker();" class="btn-primary py-2.5 text-[11px] font-bold flex items-center justify-center gap-1.5"><i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload</button>
+        </div>
+        <nav id="mobile-drive-nav" class="flex-grow px-3.5 py-4 overflow-y-auto space-y-1 text-xs"></nav>
+    </aside>
+
+    <!-- =========================================================
+         3. MAIN DRIVE WORKSPACE
+    ========================================================= -->
+    <div class="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
+
+        <!-- TOP HEADER BAR -->
+        <header class="h-20 flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 shrink-0 border-b border-slate-200/60 dark:border-white/[0.07] z-10 backdrop-blur-xl bg-white/50 dark:bg-[#080d1e]/65">
+            <div class="flex items-center gap-3 flex-1 max-w-xl min-w-0">
+                <button onclick="toggleMobileSidebar()" aria-label="Open Navigation" class="md:hidden w-9 h-9 rounded-xl bg-white/80 dark:bg-white/[0.08] border border-slate-200 dark:border-white/10 flex items-center justify-center shrink-0">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input id="driveSearchInput" type="text" oninput="handleSearch(this.value)" placeholder="Search folders, files, links in IEDC Drive..." class="os-input w-full pl-11 pr-16 py-2.5 rounded-full text-xs sm:text-[13px]">
+                    <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-slate-900/5 dark:bg-white/10 border border-slate-300/60 dark:border-white/10 text-[10px] font-mono text-slate-500 dark:text-slate-300 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">Ctrl + K</span>
+                </div>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <!-- Grid / List Toggle -->
+                <div class="hidden sm:flex items-center p-1 rounded-xl bg-slate-200/70 dark:bg-[#141d38]/90 border border-slate-300/50 dark:border-white/10">
+                    <button id="btnViewGrid" onclick="setViewMode('grid')" title="Grid View" class="w-8 h-7 rounded-lg flex items-center justify-center bg-indigo-600 text-white shadow-sm"><i data-lucide="layout-grid" class="w-3.5 h-3.5"></i></button>
+                    <button id="btnViewList" onclick="setViewMode('list')" title="List View" class="w-8 h-7 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"><i data-lucide="list" class="w-3.5 h-3.5"></i></button>
+                </div>
+
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" aria-label="Toggle Theme" class="w-9 h-9 rounded-full bg-white/85 dark:bg-[#101832]/90 border border-slate-200 dark:border-indigo-400/25 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-indigo-400/60 transition-all">
+                    <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Admin Pill -->
+                <div class="hidden lg:flex items-center gap-2 bg-white/80 dark:bg-[#111932]/90 px-2 py-1.5 pr-3.5 rounded-full border border-slate-200 dark:border-white/10">
+                    <div class="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-xs">A</div>
+                    <span id="adminUserLabel" class="text-xs font-bold text-slate-700 dark:text-slate-200 max-w-[120px] truncate">Admin OS</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- SUB-HEADER: BREADCRUMBS, SORT & ACTION BUTTONS -->
+        <div class="px-4 sm:px-6 lg:px-8 py-3.5 border-b border-slate-200/60 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-3 shrink-0 bg-white/30 dark:bg-[#090e20]/45 backdrop-blur-md">
+            <!-- Breadcrumb Path -->
+            <div id="breadcrumbBar" class="flex items-center flex-wrap gap-1.5 text-sm font-display font-bold min-w-0">
+                <button onclick="navigateToFolder('root')" class="px-2.5 py-1 rounded-lg hover:bg-indigo-500/10 text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <i data-lucide="hard-drive" class="w-4 h-4 text-indigo-500 dark:text-indigo-400"></i> My Drive
+                </button>
+            </div>
+
+            <!-- Action Toolbar -->
+            <div class="flex flex-wrap items-center gap-2">
+                <select id="driveSortSelect" onchange="handleSortChange(this.value)" class="os-input px-3 py-2 rounded-xl text-xs font-semibold">
+                    <option value="newest">Sort: Newest First</option>
+                    <option value="name">Sort: Name (A–Z)</option>
+                    <option value="size">Sort: Largest Size</option>
+                </select>
+                <button onclick="openNewFolderModal()" class="btn-glass px-3.5 py-2 text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="folder-plus" class="w-3.5 h-3.5 text-indigo-400"></i> <span class="hidden sm:inline">New Folder</span>
+                </button>
+                <button onclick="triggerFilePicker()" class="btn-primary px-4 py-2 text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i> <span>Upload</span>
+                </button>
+                <button onclick="openAddLinkModal()" class="btn-glass px-3 py-2 text-xs font-bold flex items-center gap-1.5" title="Add External Drive / Canva / KSUM Link">
+                    <i data-lucide="link" class="w-3.5 h-3.5 text-emerald-400"></i>
+                </button>
+                <!-- Empty Trash CTA (Visible only inside Trash view) -->
+                <button id="btnEmptyTrash" onclick="emptyTrash()" class="hidden px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-500 dark:text-rose-300 hover:text-white border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Empty Trash
+                </button>
+            </div>
+        </div>
+
+        <!-- BATCH SELECTION TOOLBAR (Appears when 1+ items selected) -->
+        <div id="selectionBar" class="hidden px-4 sm:px-6 lg:px-8 py-2.5 bg-indigo-600/15 border-b border-indigo-400/30 flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-3 text-xs font-bold text-indigo-700 dark:text-indigo-200">
+                <button onclick="clearSelection()" class="w-7 h-7 rounded-full hover:bg-indigo-500/20 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+                <span id="selectionCountText">0 selected</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openMoveModalForSelection()" class="btn-glass px-3 py-1.5 text-[11px] font-bold flex items-center gap-1.5"><i data-lucide="folder-input" class="w-3.5 h-3.5 text-sky-400"></i> Move</button>
+                <button onclick="deleteSelectedItems()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500 text-rose-500 dark:text-rose-300 hover:text-white border border-rose-500/30 text-[11px] font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete</button>
+            </div>
+        </div>
+
+        <!-- SCROLLABLE DRIVE CANVAS -->
+        <main class="flex-1 min-w-0 overflow-y-auto p-4 sm:p-6 lg:p-8 pb-24 space-y-7" id="driveMainCanvas">
+
+            <!-- Sync Mode Banner (Hidden when live Firestore connected) -->
+            <div id="demoModeBanner" class="hidden os-card p-3.5 px-5 border-amber-400/35 bg-amber-500/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-2"><i data-lucide="info" class="w-4 h-4"></i> Sandboxed Preview Mode — folders and uploads are stored in memory for this session.</span>
+            </div>
+
+            <!-- Loading State -->
+            <div id="driveLoadingState" class="os-card p-14 text-center">
+                <div class="spinner mb-3"></div>
+                <p class="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Syncing IEDC Admin Resources...</p>
+            </div>
+
+            <!-- Empty State -->
+            <div id="driveEmptyState" class="hidden os-card p-12 sm:p-16 text-center border-dashed border-2 border-indigo-400/25">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-3xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-400 flex items-center justify-center">
+                    <i data-lucide="folder-open" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-display font-extrabold text-slate-900 dark:text-white" id="emptyStateTitle">This folder is empty</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 max-w-sm mx-auto" id="emptyStateSub">Create a folder, drag &amp; drop files directly onto this window, or click Upload to add MET'S IEDC resources.</p>
+                <div id="emptyStateActions" class="flex flex-wrap justify-center gap-3 mt-6">
+                    <button onclick="openNewFolderModal()" class="btn-glass px-5 py-2.5 text-xs font-bold inline-flex items-center gap-2"><i data-lucide="folder-plus" class="w-4 h-4 text-indigo-400"></i> Create Folder</button>
+                    <button onclick="triggerFilePicker()" class="btn-primary px-5 py-2.5 text-xs font-bold inline-flex items-center gap-2"><i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload Files</button>
+                </div>
+            </div>
+
+            <!-- FOLDERS SECTION -->
+            <section id="foldersSectionWrap" class="hidden space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                        <i data-lucide="folder" class="w-3.5 h-3.5 text-indigo-400"></i> Folders (<span id="foldersCountLabel">0</span>)
+                    </h2>
+                    <span class="hidden sm:inline text-[10px] text-slate-400">Tip: Drag any file onto a folder to move it</span>
+                </div>
+                <div id="foldersContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></div>
+            </section>
+
+            <!-- FILES SECTION -->
+            <section id="filesSectionWrap" class="hidden space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                        <i data-lucide="files" class="w-3.5 h-3.5 text-sky-400"></i> Files &amp; Links (<span id="filesCountLabel">0</span>)
+                    </h2>
+                </div>
+                <!-- Grid Container -->
+                <div id="filesGridContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+                <!-- List/Table Container -->
+                <div id="filesListContainer" class="hidden os-card overflow-x-auto">
+                    <table class="w-full text-left min-w-[680px]">
+                        <thead class="border-b border-slate-200/70 dark:border-white/10 text-[10px] uppercase tracking-widest font-bold text-slate-400 bg-slate-900/5 dark:bg-white/[0.03]">
+                            <tr>
+                                <th class="px-5 py-3.5">Name</th>
+                                <th class="px-4">Type</th>
+                                <th class="px-4">Size</th>
+                                <th class="px-4">Modified</th>
+                                <th class="px-5 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="filesListBody" class="divide-y divide-slate-200/50 dark:divide-white/[0.06] text-xs"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Hidden Multi-File Input -->
+    <input type="file" id="hiddenFileInput" multiple class="hidden" onchange="handleFilesSelected(this.files)">
+
+    <!-- =========================================================
+         FLOATING UPLOAD PROGRESS QUEUE (Google Drive Style)
+    ========================================================= -->
+    <div id="uploadQueueCard" class="hidden fixed bottom-5 right-5 z-[9995] w-80 sm:w-96 os-card border border-indigo-400/40 shadow-2xl overflow-hidden">
+        <div class="px-4 py-3 bg-gradient-to-r from-indigo-600/20 to-violet-600/20 border-b border-slate-200/60 dark:border-white/10 flex items-center justify-between">
+            <span id="uploadQueueHeader" class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2"><span class="spinner"></span> Uploading files...</span>
+            <button onclick="document.getElementById('uploadQueueCard').classList.add('hidden')" class="w-6 h-6 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-400"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        </div>
+        <div id="uploadQueueList" class="p-3 space-y-2.5 max-h-56 overflow-y-auto text-xs"></div>
+    </div>
+
+    <!-- =========================================================
+         MODALS: NEW FOLDER, ADD LINK, RENAME, MOVE, FILE PREVIEW
+    ========================================================= -->
+    <!-- New Folder Modal -->
+    <div id="newFolderModal" class="fixed inset-0 bg-[#040714]/75 backdrop-blur-md z-[9998] hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('newFolderModal')">
+        <div class="os-card w-full max-w-md p-6 sm:p-7 border border-indigo-400/30">
+            <div class="flex items-center justify-between pb-3 mb-5 border-b border-slate-200/60 dark:border-white/10">
+                <h3 class="text-base font-display font-bold flex items-center gap-2"><i data-lucide="folder-plus" class="w-5 h-5 text-indigo-400"></i> Create New Folder</h3>
+                <button onclick="closeModal('newFolderModal')" class="w-8 h-8 rounded-full bg-slate-900/5 dark:bg-white/10 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form id="newFolderForm" class="space-y-4">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Folder Name</label>
+                    <input type="text" id="newFolderName" placeholder="e.g. KSUM Annual Reports 2026" required class="os-input w-full px-4 py-2.5 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Folder Color Tag</label>
+                    <div class="flex items-center gap-2.5" id="folderColorPicker">
+                        <button type="button" data-color="indigo" onclick="selectFolderColor('indigo')" class="color-dot w-8 h-8 rounded-full bg-indigo-500 ring-2 ring-offset-2 ring-offset-[#0c1229] ring-white"></button>
+                        <button type="button" data-color="violet" onclick="selectFolderColor('violet')" class="color-dot w-8 h-8 rounded-full bg-violet-500 opacity-70 hover:opacity-100"></button>
+                        <button type="button" data-color="sky" onclick="selectFolderColor('sky')" class="color-dot w-8 h-8 rounded-full bg-sky-500 opacity-70 hover:opacity-100"></button>
+                        <button type="button" data-color="emerald" onclick="selectFolderColor('emerald')" class="color-dot w-8 h-8 rounded-full bg-emerald-500 opacity-70 hover:opacity-100"></button>
+                        <button type="button" data-color="amber" onclick="selectFolderColor('amber')" class="color-dot w-8 h-8 rounded-full bg-amber-500 opacity-70 hover:opacity-100"></button>
+                        <button type="button" data-color="rose" onclick="selectFolderColor('rose')" class="color-dot w-8 h-8 rounded-full bg-rose-500 opacity-70 hover:opacity-100"></button>
+                    </div>
+                    <input type="hidden" id="newFolderColor" value="indigo">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeModal('newFolderModal')" class="flex-1 btn-glass py-2.5 text-xs font-bold uppercase">Cancel</button>
+                    <button type="submit" id="btnCreateFolder" class="flex-1 btn-primary py-2.5 text-xs font-bold uppercase">Create Folder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add External Link Modal -->
+    <div id="addLinkModal" class="fixed inset-0 bg-[#040714]/75 backdrop-blur-md z-[9998] hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('addLinkModal')">
+        <div class="os-card w-full max-w-md p-6 sm:p-7 border border-emerald-400/30">
+            <div class="flex items-center justify-between pb-3 mb-5 border-b border-slate-200/60 dark:border-white/10">
+                <h3 class="text-base font-display font-bold flex items-center gap-2"><i data-lucide="link" class="w-5 h-5 text-emerald-400"></i> Save External Resource Link</h3>
+                <button onclick="closeModal('addLinkModal')" class="w-8 h-8 rounded-full bg-slate-900/5 dark:bg-white/10 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form id="addLinkForm" class="space-y-4">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Resource Title</label>
+                    <input type="text" id="extLinkName" placeholder="e.g. Canva Brand Kit / Google Sheet" required class="os-input w-full px-4 py-2.5 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">URL (https://...)</label>
+                    <input type="url" id="extLinkUrl" placeholder="https://drive.google.com/..." required class="os-input w-full px-4 py-2.5 rounded-xl text-sm">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeModal('addLinkModal')" class="flex-1 btn-glass py-2.5 text-xs font-bold uppercase">Cancel</button>
+                    <button type="submit" id="btnSaveLink" class="flex-1 btn-primary py-2.5 text-xs font-bold uppercase">Save Link</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Rename Item Modal -->
+    <div id="renameModal" class="fixed inset-0 bg-[#040714]/75 backdrop-blur-md z-[9998] hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('renameModal')">
+        <div class="os-card w-full max-w-md p-6 sm:p-7 border border-indigo-400/30">
+            <h3 class="text-base font-display font-bold mb-4 flex items-center gap-2"><i data-lucide="pencil" class="w-4 h-4 text-indigo-400"></i> Rename Resource</h3>
+            <form id="renameForm" class="space-y-4">
+                <input type="hidden" id="renameItemId">
+                <input type="text" id="renameItemInput" required class="os-input w-full px-4 py-2.5 rounded-xl text-sm">
+                <div class="flex gap-3 pt-1">
+                    <button type="button" onclick="closeModal('renameModal')" class="flex-1 btn-glass py-2.5 text-xs font-bold uppercase">Cancel</button>
+                    <button type="submit" class="flex-1 btn-primary py-2.5 text-xs font-bold uppercase">Save Name</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Move Item(s) Modal -->
+    <div id="moveModal" class="fixed inset-0 bg-[#040714]/75 backdrop-blur-md z-[9998] hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('moveModal')">
+        <div class="os-card w-full max-w-md p-6 sm:p-7 border border-sky-400/30">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200/60 dark:border-white/10">
+                <h3 class="text-base font-display font-bold flex items-center gap-2"><i data-lucide="folder-input" class="w-4 h-4 text-sky-400"></i> Move to Folder</h3>
+                <button onclick="closeModal('moveModal')" class="w-8 h-8 rounded-full bg-slate-900/5 dark:bg-white/10 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3" id="moveModalSubtitle">Select a destination folder:</p>
+            <div id="moveFolderOptions" class="space-y-2 max-h-64 overflow-y-auto pr-1 mb-5"></div>
+            <div class="flex gap-3">
+                <button type="button" onclick="closeModal('moveModal')" class="flex-1 btn-glass py-2.5 text-xs font-bold uppercase">Cancel</button>
+                <button type="button" onclick="confirmMoveAction()" class="flex-1 btn-primary py-2.5 text-xs font-bold uppercase">Move Here</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Preview Modal (Images, PDFs, Videos, Audio, Links) -->
+    <div id="previewModal" class="fixed inset-0 bg-[#040714]/88 backdrop-blur-xl z-[9999] hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('previewModal')">
+        <div class="os-card w-full max-w-4xl max-h-[90vh] flex flex-col border border-indigo-400/35 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200/60 dark:border-white/10 flex items-center justify-between gap-3 shrink-0">
+                <div class="min-w-0">
+                    <h3 id="previewTitle" class="text-sm font-bold text-slate-900 dark:text-white truncate">File Preview</h3>
+                    <p id="previewMeta" class="text-[10px] text-slate-400 font-mono mt-0.5">--</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="previewCopyBtn" class="btn-glass px-3 py-1.5 text-[11px] font-bold flex items-center gap-1.5"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Link</button>
+                    <a id="previewOpenBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary px-3.5 py-1.5 text-[11px] font-bold flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i> Open / Download</a>
+                    <button onclick="closeModal('previewModal')" class="w-8 h-8 rounded-full bg-slate-900/5 dark:bg-white/10 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+            </div>
+            <div id="previewBody" class="flex-1 overflow-auto p-5 flex items-center justify-center bg-slate-950/30 min-h-[360px]"></div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         UI HELPERS & THEME SCRIPT
+    ========================================================= -->
+    <script>
+        window.escapeHTML = (s) => (s || '').toString().replace(/[&<>'"]/g, t => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[t] || t));
+        window.safeUrl = (url) => {
+            if (!url || typeof url !== 'string') return '#';
+            try {
+                const p = new URL(url.trim(), window.location.origin);
+                return ['https:', 'http:', 'mailto:', 'blob:', 'data:'].includes(p.protocol) ? p.href : '#';
+            } catch { return '#'; }
+        };
+
+        window.formatBytes = (bytes) => {
+            const b = Number(bytes || 0);
+            if (!b) return '—';
+            const units = ['B', 'KB', 'MB', 'GB'];
+            const idx = Math.min(Math.floor(Math.log(b) / Math.log(1024)), units.length - 1);
+            return `${(b / Math.pow(1024, idx)).toFixed(idx === 0 ? 0 : 1)} ${units[idx]}`;
+        };
+
+        window.syncThemeUI = () => {
+            const isDark = document.documentElement.classList.contains('dark');
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', isDark ? '#060916' : '#eef2fb');
+            const icon = document.getElementById('theme-icon');
+            if (icon) {
+                icon.setAttribute('data-lucide', isDark ? 'moon' : 'sun');
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+        };
+
+        window.toggleTheme = () => {
+            const d = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('iedc-theme', d ? 'dark' : 'light'); } catch {}
+            window.syncThemeUI();
+        };
+
+        window.showToast = (msg, type = 'info') => {
+            const toast = document.getElementById('customToast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.className = `fixed top-5 left-1/2 -translate-x-1/2 z-[10000] px-5 py-2.5 rounded-full text-xs font-bold shadow-2xl border backdrop-blur-xl ${
+                type === 'error'
+                    ? 'bg-rose-600/95 border-rose-400/40 text-white'
+                    : 'bg-gradient-to-r from-blue-600 to-indigo-600 border-indigo-400/40 text-white'
+            }`;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+        };
+
+        window.customConfirm = (title, msg) => new Promise((resolve) => {
+            const modal = document.getElementById('customConfirmModal');
+            document.getElementById('customConfirmTitle').textContent = title;
+            document.getElementById('customConfirmMsg').textContent = msg;
+            modal.classList.remove('hidden');
+            document.getElementById('customConfirmOk').onclick = () => { modal.classList.add('hidden'); resolve(true); };
+            document.getElementById('customConfirmCancel').onclick = () => { modal.classList.add('hidden'); resolve(false); };
+        });
+
+        window.copyText = (text) => {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                window.showToast("Resource link copied to clipboard!");
+            } catch {
+                window.showToast("Unable to copy link.", "error");
+            }
+        };
+
+        window.toggleMobileSidebar = () => {
+            const menu = document.getElementById('mobile-sidebar');
+            const overlay = document.getElementById('mobile-sidebar-overlay');
+            if (!menu || !overlay) return;
+            if (menu.classList.contains('-translate-x-full')) {
+                menu.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                menu.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        };
+
+        window.toggleNewMenu = () => document.getElementById('newDropdownMenu')?.classList.toggle('hidden');
+        window.closeNewMenu = () => document.getElementById('newDropdownMenu')?.classList.add('hidden');
+        window.closeModal = (id) => document.getElementById(id)?.classList.add('hidden');
+
+        window.selectFolderColor = (color) => {
+            document.getElementById('newFolderColor').value = color;
+            document.querySelectorAll('#folderColorPicker .color-dot').forEach(btn => {
+                const active = btn.dataset.color === color;
+                btn.classList.toggle('ring-2', active);
+                btn.classList.toggle('ring-offset-2', active);
+                btn.classList.toggle('ring-offset-[#0c1229]', active);
+                btn.classList.toggle('ring-white', active);
+                btn.classList.toggle('opacity-70', !active);
+            });
+        };
+
+        window.openNewFolderModal = () => {
+            document.getElementById('newFolderForm')?.reset();
+            window.selectFolderColor('indigo');
+            document.getElementById('newFolderModal')?.classList.remove('hidden');
+            setTimeout(() => document.getElementById('newFolderName')?.focus(), 60);
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.openAddLinkModal = () => {
+            document.getElementById('addLinkForm')?.reset();
+            document.getElementById('addLinkModal')?.classList.remove('hidden');
+            setTimeout(() => document.getElementById('extLinkName')?.focus(), 60);
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.triggerFilePicker = () => {
+            const inp = document.getElementById('hiddenFileInput');
+            if (inp) { inp.value = ''; inp.click(); }
+        };
+
+        // Close "+ New" dropdown on outside click & handle Ctrl+K search focus
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#btnNewDropdown') && !e.target.closest('#newDropdownMenu')) {
+                window.closeNewMenu();
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                document.getElementById('driveSearchInput')?.focus();
+            }
+            if (e.key === 'Escape') {
+                ['newFolderModal', 'addLinkModal', 'renameModal', 'moveModal', 'previewModal'].forEach(window.closeModal);
+                window.closeNewMenu();
+            }
+        });
+
+        function initDriveChrome() {
+            window.syncThemeUI();
+            const deskNav = document.getElementById('desktop-drive-nav');
+            const mobNav = document.getElementById('mobile-drive-nav');
+            if (deskNav && mobNav && !mobNav.innerHTML.trim()) {
+                mobNav.innerHTML = deskNav.innerHTML;
+                mobNav.querySelectorAll('button').forEach(btn => {
+                    const orig = btn.getAttribute('onclick');
+                    if (orig) btn.setAttribute('onclick', `${orig}; toggleMobileSidebar();`);
+                });
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDriveChrome);
+        else initDriveChrome();
+    </script>
+
+    <!-- =========================================================
+         FIREBASE DRIVE ENGINE (Nested Folders + Multi-Backend Uploads)
+    ========================================================= -->
+    <script type="module">
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import {
+            doc, collection, addDoc, updateDoc, deleteDoc, onSnapshot,
+            initializeFirestore, getFirestore
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAIn9hB7Hx4Nwwk5Ar9bE3tFuo40VkBcc8",
+            authDomain: "metsiedc-3010e.firebaseapp.com",
+            projectId: "metsiedc-3010e",
+            storageBucket: "metsiedc-3010e.firebasestorage.app",
+            messagingSenderId: "954403413150",
+            appId: "1:954403413150:web:2523a3377f15a3d6002f8f"
+        };
+
+        const DRIVE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwZHCkolCnNCi1VtP65_XiraLTSIAHBHJGrIa-mSZHWtVO0dbeewxrW25etZThm99QE/exec";
+
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        let db;
+        try { db = initializeFirestore(app, { experimentalForceLongPolling: true }); }
+        catch { db = getFirestore(app); }
+        const storage = getStorage(app);
+
+        // --- DRIVE STATE ---
+        let allResources = [];
+        let currentSection = 'drive'; // 'drive' | 'recent' | 'starred' | 'documents' | 'media' | 'links' | 'trash'
+        let currentFolderId = 'root';
+        let viewMode = localStorage.getItem('iedc-drive-view') || 'grid';
+        let sortBy = 'newest';
+        let searchQuery = '';
+        let selectedIds = new Set();
+        let moveTargetIds = [];
+        let selectedMoveDestination = 'root';
+        let currentAdminEmail = 'Admin OS';
+        let isDemoMode = false;
+        let syncStarted = false;
+
+        const FOLDER_COLORS = {
+            indigo:  { bg: 'bg-indigo-500/15',  border: 'border-indigo-400/30',  text: 'text-indigo-500 dark:text-indigo-400' },
+            violet:  { bg: 'bg-violet-500/15',  border: 'border-violet-400/30',  text: 'text-violet-500 dark:text-violet-400' },
+            sky:     { bg: 'bg-sky-500/15',     border: 'border-sky-400/30',     text: 'text-sky-500 dark:text-sky-400' },
+            emerald: { bg: 'bg-emerald-500/15', border: 'border-emerald-400/30', text: 'text-emerald-500 dark:text-emerald-400' },
+            amber:   { bg: 'bg-amber-500/15',   border: 'border-amber-400/30',   text: 'text-amber-500 dark:text-amber-400' },
+            rose:    { bg: 'bg-rose-500/15',    border: 'border-rose-400/30',    text: 'text-rose-500 dark:text-rose-400' }
+        };
+
+        async function logAdminActivity(action, details) {
+            if (isDemoMode) return;
+            try {
+                await addDoc(collection(db, "logs"), {
+                    action, details, admin: currentAdminEmail, timestamp: Date.now()
+                });
+            } catch {}
+        }
+
+        function getFileVisualMeta(item) {
+            if (item.type === 'link') {
+                return { icon: 'globe', color: 'text-emerald-400', bg: 'bg-emerald-500/15', label: 'Link' };
+            }
+            const mime = (item.mimeType || '').toLowerCase();
+            const name = (item.name || '').toLowerCase();
+            if (mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg)$/i.test(name)) {
+                return { icon: 'image', color: 'text-pink-400', bg: 'bg-pink-500/15', label: 'Image', isImage: true };
+            }
+            if (mime.includes('pdf') || name.endsWith('.pdf')) {
+                return { icon: 'file-text', color: 'text-rose-400', bg: 'bg-rose-500/15', label: 'PDF', isPdf: true };
+            }
+            if (mime.includes('sheet') || mime.includes('excel') || /\.(xlsx?|csv)$/i.test(name)) {
+                return { icon: 'table', color: 'text-emerald-400', bg: 'bg-emerald-500/15', label: 'Sheet' };
+            }
+            if (mime.includes('presentation') || /\.(pptx?)$/i.test(name)) {
+                return { icon: 'presentation', color: 'text-amber-400', bg: 'bg-amber-500/15', label: 'Slides' };
+            }
+            if (mime.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(name)) {
+                return { icon: 'video', color: 'text-violet-400', bg: 'bg-violet-500/15', label: 'Video', isVideo: true };
+            }
+            if (mime.includes('zip') || /\.(zip|rar|7z|tar|gz)$/i.test(name)) {
+                return { icon: 'file-archive', color: 'text-orange-400', bg: 'bg-orange-500/15', label: 'Archive' };
+            }
+            return { icon: 'file', color: 'text-sky-400', bg: 'bg-sky-500/15', label: 'Document' };
+        }
+
+        // Check if `candidateParentId` is inside `folderId` to block circular folder loops
+        function isDescendantOf(candidateParentId, folderId) {
+            let cur = candidateParentId;
+            const visited = new Set();
+            while (cur && cur !== 'root') {
+                if (cur === folderId) return true;
+                if (visited.has(cur)) break;
+                visited.add(cur);
+                const node = allResources.find(r => r.id === cur);
+                cur = node ? node.parentId : null;
+            }
+            return false;
+        }
+
+        function getFolderBreadcrumbChain(folderId) {
+            const chain = [];
+            let cur = folderId;
+            const visited = new Set();
+            while (cur && cur !== 'root') {
+                if (visited.has(cur)) break;
+                visited.add(cur);
+                const folder = allResources.find(r => r.id === cur && r.type === 'folder');
+                if (!folder) break;
+                chain.unshift(folder);
+                cur = folder.parentId || 'root';
+            }
+            return chain;
+        }
+
+        function getChildCount(folderId) {
+            return allResources.filter(r => !r.trashed && (r.parentId || 'root') === folderId).length;
+        }
+
+        function updateStorageAndBadges() {
+            const active = allResources.filter(r => !r.trashed);
+            const trashed = allResources.filter(r => r.trashed);
+            const starred = active.filter(r => r.starred);
+            const totalBytes = active.reduce((sum, r) => sum + Number(r.size || 0), 0);
+            const quotaBytes = 5 * 1024 * 1024 * 1024; // 5 GB Firebase Spark display quota
+            const pct = Math.min(100, Math.max(totalBytes > 0 ? 2 : 0, Math.round((totalBytes / quotaBytes) * 100)));
+
+            document.getElementById('navCountDrive').textContent = String(active.length);
+            document.getElementById('navCountStarred').textContent = String(starred.length);
+            const trashEl = document.getElementById('navCountTrash');
+            if (trashEl) {
+                trashEl.textContent = String(trashed.length);
+                trashEl.classList.toggle('hidden', trashed.length === 0);
+            }
+            document.getElementById('storagePctLabel').textContent = `${pct}%`;
+            document.getElementById('storageProgressBar').style.width = `${Math.max(pct, 2)}%`;
+            document.getElementById('storageUsedText').textContent = `${window.formatBytes(totalBytes)} of 5 GB • ${active.length} item${active.length === 1 ? '' : 's'}`;
+        }
+
+        function renderBreadcrumbs() {
+            const bar = document.getElementById('breadcrumbBar');
+            if (!bar) return;
+
+            const sectionTitles = {
+                drive: { icon: 'hard-drive', label: 'My Drive' },
+                recent: { icon: 'clock', label: 'Recent Uploads' },
+                starred: { icon: 'star', label: 'Starred Resources' },
+                documents: { icon: 'file-text', label: 'Docs & PDFs' },
+                media: { icon: 'image', label: 'Images & Media' },
+                links: { icon: 'globe', label: 'Saved Links' },
+                trash: { icon: 'trash-2', label: 'Trash' }
+            };
+            const sec = sectionTitles[currentSection] || sectionTitles.drive;
+
+            let html = `<button onclick="navigateToFolder('root')" class="px-2.5 py-1 rounded-lg hover:bg-indigo-500/10 text-slate-900 dark:text-white flex items-center gap-1.5 transition-colors">
+                <i data-lucide="${sec.icon}" class="w-4 h-4 text-indigo-500 dark:text-indigo-400"></i>
+                <span>${sec.label}</span>
+            </button>`;
+
+            if (currentSection === 'drive' && currentFolderId !== 'root') {
+                const chain = getFolderBreadcrumbChain(currentFolderId);
+                chain.forEach((f, idx) => {
+                    const isLast = idx === chain.length - 1;
+                    html += `<i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                        <button onclick="navigateToFolder('${window.escapeHTML(f.id)}')" class="px-2.5 py-1 rounded-lg hover:bg-indigo-500/10 truncate max-w-[180px] ${isLast ? 'text-indigo-600 dark:text-indigo-300 bg-indigo-500/10' : 'text-slate-600 dark:text-slate-300'} transition-colors">
+                            ${window.escapeHTML(f.name)}
+                        </button>`;
+                });
+            }
+
+            if (searchQuery) {
+                html += `<span class="ml-2 px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-400/30 text-[10px] font-bold text-violet-600 dark:text-violet-300">Search: "${window.escapeHTML(searchQuery)}"</span>`;
+            }
+
+            bar.innerHTML = html;
+            document.getElementById('btnEmptyTrash')?.classList.toggle('hidden', currentSection !== 'trash');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function updateSelectionBar() {
+            const bar = document.getElementById('selectionBar');
+            const cnt = document.getElementById('selectionCountText');
+            if (!bar || !cnt) return;
+            if (selectedIds.size > 0 && currentSection !== 'trash') {
+                cnt.textContent = `${selectedIds.size} item${selectedIds.size === 1 ? '' : 's'} selected`;
+                bar.classList.remove('hidden');
+            } else {
+                bar.classList.add('hidden');
+            }
+        }
+
+        function sortList(items) {
+            return [...items].sort((a, b) => {
+                if (sortBy === 'name') return (a.name || '').localeCompare(b.name || '');
+                if (sortBy === 'size') return Number(b.size || 0) - Number(a.size || 0);
+                return Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0);
+            });
+        }
+
+        function renderDrive() {
+            document.getElementById('driveLoadingState')?.classList.add('hidden');
+            updateStorageAndBadges();
+            renderBreadcrumbs();
+            updateSelectionBar();
+
+            // Filter dataset by active section + search query
+            let items = [];
+            if (currentSection === 'trash') {
+                items = allResources.filter(r => r.trashed);
+            } else {
+                const active = allResources.filter(r => !r.trashed);
+                if (searchQuery) {
+                    items = active.filter(r => (r.name || '').toLowerCase().includes(searchQuery));
+                } else if (currentSection === 'drive') {
+                    items = active.filter(r => (r.parentId || 'root') === currentFolderId);
+                } else if (currentSection === 'starred') {
+                    items = active.filter(r => r.starred);
+                } else if (currentSection === 'recent') {
+                    items = active.filter(r => r.type !== 'folder').slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 30);
+                } else if (currentSection === 'documents') {
+                    items = active.filter(r => r.type === 'file' && !getFileVisualMeta(r).isImage && !getFileVisualMeta(r).isVideo);
+                } else if (currentSection === 'media') {
+                    items = active.filter(r => r.type === 'file' && (getFileVisualMeta(r).isImage || getFileVisualMeta(r).isVideo));
+                } else if (currentSection === 'links') {
+                    items = active.filter(r => r.type === 'link');
+                }
+            }
+
+            const folders = sortList(items.filter(i => i.type === 'folder'));
+            const files = sortList(items.filter(i => i.type !== 'folder'));
+
+            const emptyEl = document.getElementById('driveEmptyState');
+            const foldersWrap = document.getElementById('foldersSectionWrap');
+            const filesWrap = document.getElementById('filesSectionWrap');
+
+            if (folders.length === 0 && files.length === 0) {
+                foldersWrap.classList.add('hidden');
+                filesWrap.classList.add('hidden');
+                emptyEl.classList.remove('hidden');
+                document.getElementById('emptyStateTitle').textContent =
+                    currentSection === 'trash' ? 'Trash is empty' :
+                    searchQuery ? `No results for "${searchQuery}"` :
+                    currentSection === 'starred' ? 'No starred items yet' : 'This folder is empty';
+                document.getElementById('emptyStateActions').classList.toggle('hidden', currentSection === 'trash' || !!searchQuery);
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+
+            // Render Folders
+            if (folders.length > 0) {
+                foldersWrap.classList.remove('hidden');
+                document.getElementById('foldersCountLabel').textContent = String(folders.length);
+                document.getElementById('foldersContainer').innerHTML = folders.map(f => {
+                    const c = FOLDER_COLORS[f.color] || FOLDER_COLORS.indigo;
+                    const count = getChildCount(f.id);
+                    const isSel = selectedIds.has(f.id);
+                    const inTrash = currentSection === 'trash';
+                    return `
+                        <div class="drive-item rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer group ${isSel ? 'selected' : ''}"
+                             draggable="${!inTrash}"
+                             ondragstart="handleItemDragStart(event, '${f.id}')"
+                             ondragover="handleFolderDragOver(event)"
+                             ondragleave="handleFolderDragLeave(event)"
+                             ondrop="handleFolderDrop(event, '${f.id}')"
+                             onclick="handleFolderClick(event, '${f.id}')">
+                            <div class="flex items-center gap-3 min-w-0">
+                                ${!inTrash ? `<input type="checkbox" ${isSel ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelectItem('${f.id}')" class="accent-indigo-600 w-3.5 h-3.5 rounded shrink-0 cursor-pointer">` : ''}
+                                <div class="w-10 h-10 rounded-xl ${c.bg} border ${c.border} ${c.text} flex items-center justify-center shrink-0">
+                                    <i data-lucide="folder" class="w-5 h-5 fill-current/20"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h4 class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate">${window.escapeHTML(f.name)}</h4>
+                                    <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${count} item${count === 1 ? '' : 's'}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                                ${inTrash ? `
+                                    <button onclick="restoreResource('${f.id}')" title="Restore" class="p-1.5 rounded-lg hover:bg-emerald-500/20 text-emerald-400"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
+                                    <button onclick="permanentDeleteResource('${f.id}')" title="Delete Forever" class="p-1.5 rounded-lg hover:bg-rose-500/20 text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                ` : `
+                                    <button onclick="toggleStar('${f.id}')" title="Star" class="p-1.5 rounded-lg hover:bg-amber-500/15 ${f.starred ? 'text-amber-400' : 'text-slate-400 opacity-60 group-hover:opacity-100'}"><i data-lucide="star" class="w-3.5 h-3.5 ${f.starred ? 'fill-amber-400' : ''}"></i></button>
+                                    <button onclick="openRenameModal('${f.id}')" title="Rename" class="p-1.5 rounded-lg hover:bg-indigo-500/15 text-slate-400 hover:text-indigo-400 opacity-70 group-hover:opacity-100"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                    <button onclick="openMoveModal(['${f.id}'])" title="Move" class="p-1.5 rounded-lg hover:bg-sky-500/15 text-slate-400 hover:text-sky-400 opacity-70 group-hover:opacity-100"><i data-lucide="folder-input" class="w-3.5 h-3.5"></i></button>
+                                    <button onclick="trashResource('${f.id}')" title="Move to Trash" class="p-1.5 rounded-lg hover:bg-rose-500/15 text-slate-400 hover:text-rose-400 opacity-70 group-hover:opacity-100"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                `}
+                            </div>
+                        </div>`;
+                }).join('');
+            } else {
+                foldersWrap.classList.add('hidden');
+            }
+
+            // Render Files (Grid or List View)
+            if (files.length > 0) {
+                filesWrap.classList.remove('hidden');
+                document.getElementById('filesCountLabel').textContent = String(files.length);
+
+                const gridEl = document.getElementById('filesGridContainer');
+                const listEl = document.getElementById('filesListContainer');
+                const listBody = document.getElementById('filesListBody');
+
+                const inTrash = currentSection === 'trash';
+
+                if (viewMode === 'list') {
+                    gridEl.classList.add('hidden');
+                    listEl.classList.remove('hidden');
+                    listBody.innerHTML = files.map(f => {
+                        const meta = getFileVisualMeta(f);
+                        const isSel = selectedIds.has(f.id);
+                        const dateStr = f.updatedAt || f.createdAt ? new Date(f.updatedAt || f.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+                        return `
+                            <tr class="hover:bg-indigo-500/[0.04] transition-colors cursor-pointer ${isSel ? 'bg-indigo-500/10' : ''}"
+                                draggable="${!inTrash}"
+                                ondragstart="handleItemDragStart(event, '${f.id}')"
+                                onclick="openPreview('${f.id}')">
+                                <td class="px-5 py-3.5">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        ${!inTrash ? `<input type="checkbox" ${isSel ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelectItem('${f.id}')" class="accent-indigo-600 w-3.5 h-3.5 rounded shrink-0">` : ''}
+                                        <span class="w-8 h-8 rounded-lg ${meta.bg} ${meta.color} flex items-center justify-center shrink-0"><i data-lucide="${meta.icon}" class="w-4 h-4"></i></span>
+                                        <span class="font-bold text-slate-900 dark:text-white truncate max-w-[260px]">${window.escapeHTML(f.name)}</span>
+                                    </div>
+                                </td>
+                                <td class="px-4 text-slate-500 dark:text-slate-400 font-semibold">${meta.label}</td>
+                                <td class="px-4 font-mono text-slate-500 dark:text-slate-400">${f.type === 'link' ? 'URL' : window.formatBytes(f.size)}</td>
+                                <td class="px-4 font-mono text-slate-500 dark:text-slate-400">${dateStr}</td>
+                                <td class="px-5 text-right" onclick="event.stopPropagation()">
+                                    <div class="inline-flex items-center gap-1">
+                                        ${inTrash ? `
+                                            <button onclick="restoreResource('${f.id}')" title="Restore" class="btn-glass p-1.5 text-emerald-400"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
+                                            <button onclick="permanentDeleteResource('${f.id}')" title="Delete Forever" class="btn-glass p-1.5 text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                        ` : `
+                                            <button onclick="toggleStar('${f.id}')" title="Star" class="btn-glass p-1.5 ${f.starred ? 'text-amber-400' : 'text-slate-400'}"><i data-lucide="star" class="w-3.5 h-3.5 ${f.starred ? 'fill-amber-400' : ''}"></i></button>
+                                            <button onclick="copyResourceLink('${f.id}')" title="Copy Link" class="btn-glass p-1.5 text-sky-400"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                                            <button onclick="openRenameModal('${f.id}')" title="Rename" class="btn-glass p-1.5 text-indigo-400"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                            <button onclick="openMoveModal(['${f.id}'])" title="Move" class="btn-glass p-1.5 text-violet-400"><i data-lucide="folder-input" class="w-3.5 h-3.5"></i></button>
+                                            <button onclick="trashResource('${f.id}')" title="Move to Trash" class="btn-glass p-1.5 text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                        `}
+                                    </div>
+                                </td>
+                            </tr>`;
+                    }).join('');
+                } else {
+                    listEl.classList.add('hidden');
+                    gridEl.classList.remove('hidden');
+                    gridEl.innerHTML = files.map(f => {
+                        const meta = getFileVisualMeta(f);
+                        const isSel = selectedIds.has(f.id);
+                        const href = window.safeUrl(f.url);
+                        const dateStr = f.updatedAt || f.createdAt ? new Date(f.updatedAt || f.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : '';
+                        return `
+                            <div class="drive-item rounded-2xl overflow-hidden flex flex-col cursor-pointer group ${isSel ? 'selected' : ''}"
+                                 draggable="${!inTrash}"
+                                 ondragstart="handleItemDragStart(event, '${f.id}')"
+                                 onclick="openPreview('${f.id}')">
+                                <!-- Visual Preview Header -->
+                                <div class="h-36 relative overflow-hidden flex items-center justify-center border-b border-slate-200/70 dark:border-white/[0.07]" style="background: var(--bg-card-inner);">
+                                    ${meta.isImage && href !== '#'
+                                        ? `<img src="${href}" alt="${window.escapeHTML(f.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.style.display='none';">`
+                                        : `<div class="w-14 h-14 rounded-2xl ${meta.bg} ${meta.color} flex items-center justify-center shadow-inner"><i data-lucide="${meta.icon}" class="w-7 h-7"></i></div>`
+                                    }
+                                    ${!inTrash ? `<input type="checkbox" ${isSel ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelectItem('${f.id}')" class="accent-indigo-600 w-4 h-4 rounded absolute top-3 left-3 cursor-pointer shadow">` : ''}
+                                    <span class="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-slate-950/75 text-white text-[9px] font-extrabold uppercase tracking-wider backdrop-blur-md">${meta.label}</span>
+                                </div>
+                                <!-- Metadata & Actions -->
+                                <div class="p-4 flex flex-col flex-grow justify-between gap-3">
+                                    <div>
+                                        <h4 class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate" title="${window.escapeHTML(f.name)}">${window.escapeHTML(f.name)}</h4>
+                                        <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 flex items-center justify-between font-mono">
+                                            <span>${f.type === 'link' ? 'External Link' : window.formatBytes(f.size)}</span>
+                                            <span>${dateStr}</span>
+                                        </p>
+                                    </div>
+                                    <div class="flex items-center justify-between pt-2.5 border-t border-slate-200/70 dark:border-white/[0.08]" onclick="event.stopPropagation()">
+                                        ${inTrash ? `
+                                            <button onclick="restoreResource('${f.id}')" class="text-[10px] font-bold text-emerald-500 hover:underline flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3 h-3"></i> Restore</button>
+                                            <button onclick="permanentDeleteResource('${f.id}')" class="text-[10px] font-bold text-rose-500 hover:underline flex items-center gap-1"><i data-lucide="trash-2" class="w-3 h-3"></i> Delete Forever</button>
+                                        ` : `
+                                            <div class="flex items-center gap-1">
+                                                <button onclick="toggleStar('${f.id}')" title="Star" class="p-1.5 rounded-lg hover:bg-amber-500/15 ${f.starred ? 'text-amber-400' : 'text-slate-400'}"><i data-lucide="star" class="w-3.5 h-3.5 ${f.starred ? 'fill-amber-400' : ''}"></i></button>
+                                                <button onclick="copyResourceLink('${f.id}')" title="Copy Link" class="p-1.5 rounded-lg hover:bg-sky-500/15 text-slate-400 hover:text-sky-400"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                                                <button onclick="openRenameModal('${f.id}')" title="Rename" class="p-1.5 rounded-lg hover:bg-indigo-500/15 text-slate-400 hover:text-indigo-400"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                                <button onclick="openMoveModal(['${f.id}'])" title="Move" class="p-1.5 rounded-lg hover:bg-violet-500/15 text-slate-400 hover:text-violet-400"><i data-lucide="folder-input" class="w-3.5 h-3.5"></i></button>
+                                            </div>
+                                            <button onclick="trashResource('${f.id}')" title="Move to Trash" class="p-1.5 rounded-lg hover:bg-rose-500/15 text-slate-400 hover:text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                        `}
+                                    </div>
+                                </div>
+                            </div>`;
+                    }).join('');
+                }
+            } else {
+                filesWrap.classList.add('hidden');
+            }
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // --- NAVIGATION & VIEW CONTROLS ---
+        window.switchDriveSection = (section) => {
+            currentSection = section;
+            if (section === 'drive') currentFolderId = 'root';
+            selectedIds.clear();
+            document.querySelectorAll('.sidebar-link[data-section]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.section === section);
+            });
+            renderDrive();
+        };
+
+        window.navigateToFolder = (folderId) => {
+            currentSection = 'drive';
+            currentFolderId = folderId;
+            searchQuery = '';
+            const searchEl = document.getElementById('driveSearchInput');
+            if (searchEl) searchEl.value = '';
+            selectedIds.clear();
+            document.querySelectorAll('.sidebar-link[data-section]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.section === 'drive');
+            });
+            renderDrive();
+        };
+
+        window.handleFolderClick = (e, folderId) => {
+            if (currentSection === 'trash') return;
+            window.navigateToFolder(folderId);
+        };
+
+        window.handleSearch = (val) => {
+            searchQuery = (val || '').trim().toLowerCase();
+            renderDrive();
+        };
+
+        window.handleSortChange = (val) => {
+            sortBy = val;
+            renderDrive();
+        };
+
+        window.setViewMode = (mode) => {
+            viewMode = mode;
+            try { localStorage.setItem('iedc-drive-view', mode); } catch {}
+            const g = document.getElementById('btnViewGrid'), l = document.getElementById('btnViewList');
+            if (g && l) {
+                g.className = mode === 'grid' ? 'w-8 h-7 rounded-lg flex items-center justify-center bg-indigo-600 text-white shadow-sm' : 'w-8 h-7 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400';
+                l.className = mode === 'list' ? 'w-8 h-7 rounded-lg flex items-center justify-center bg-indigo-600 text-white shadow-sm' : 'w-8 h-7 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400';
+            }
+            renderDrive();
+        };
+
+        window.toggleSelectItem = (id) => {
+            if (selectedIds.has(id)) selectedIds.delete(id);
+            else selectedIds.add(id);
+            renderDrive();
+        };
+        window.clearSelection = () => { selectedIds.clear(); renderDrive(); };
+
+        // --- CREATE FOLDER ---
+        document.getElementById('newFolderForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('newFolderName').value.trim();
+            const color = document.getElementById('newFolderColor').value || 'indigo';
+            if (!name) return;
+
+            const btn = document.getElementById('btnCreateFolder');
+            btn.disabled = true; btn.textContent = 'Creating...';
+            const parentId = currentSection === 'drive' ? currentFolderId : 'root';
+            const now = Date.now();
+            const payload = {
+                type: 'folder',
+                name,
+                color,
+                parentId,
+                starred: false,
+                trashed: false,
+                uploadedBy: currentAdminEmail,
+                createdAt: now,
+                updatedAt: now
+            };
+
+            try {
+                if (isDemoMode) {
+                    allResources.unshift({ id: 'demo_' + now, ...payload });
+                    renderDrive();
+                } else {
+                    await addDoc(collection(db, "admin_resources"), payload);
+                    await logAdminActivity("Folder Created", `Admin Resources: ${name}`);
+                }
+                window.closeModal('newFolderModal');
+                window.showToast(`Folder "${name}" created!`);
+            } catch (err) {
+                window.showToast("Failed to create folder: " + err.message, "error");
+            } finally {
+                btn.disabled = false; btn.textContent = 'Create Folder';
+            }
+        });
+
+        // --- ADD EXTERNAL LINK ---
+        document.getElementById('addLinkForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('extLinkName').value.trim();
+            const rawUrl = document.getElementById('extLinkUrl').value.trim();
+            const validatedUrl = window.safeUrl(rawUrl);
+            if (!name || validatedUrl === '#') {
+                return window.showToast("Please enter a valid https:// URL.", "error");
+            }
+
+            const btn = document.getElementById('btnSaveLink');
+            btn.disabled = true; btn.textContent = 'Saving...';
+            const parentId = currentSection === 'drive' ? currentFolderId : 'root';
+            const now = Date.now();
+            const payload = {
+                type: 'link',
+                name,
+                url: validatedUrl,
+                parentId,
+                size: 0,
+                mimeType: 'text/uri-list',
+                starred: false,
+                trashed: false,
+                uploadedBy: currentAdminEmail,
+                createdAt: now,
+                updatedAt: now
+            };
+
+            try {
+                if (isDemoMode) {
+                    allResources.unshift({ id: 'demo_' + now, ...payload });
+                    renderDrive();
+                } else {
+                    await addDoc(collection(db, "admin_resources"), payload);
+                    await logAdminActivity("Resource Link Saved", name);
+                }
+                window.closeModal('addLinkModal');
+                window.showToast(`Link "${name}" saved!`);
+            } catch (err) {
+                window.showToast("Failed to save link: " + err.message, "error");
+            } finally {
+                btn.disabled = false; btn.textContent = 'Save Link';
+            }
+        });
+
+        // --- MULTI-FILE UPLOAD ENGINE (Firebase Storage Primary -> Apps Script Drive Fallback) ---
+        function uploadViaAppsScript(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = async () => {
+                    try {
+                        const base64Data = reader.result.split(',')[1];
+                        const res = await fetch(DRIVE_APPS_SCRIPT_URL, {
+                            method: 'POST',
+                            headers: { "Content-Type": "text/plain;charset=utf-8" },
+                            body: JSON.stringify({ filename: file.name, mimeType: file.type || 'application/octet-stream', data: base64Data, action: 'uploadImage' })
+                        });
+                        const data = await res.json();
+                        if (data.url) resolve({ url: data.url, storagePath: '' });
+                        else reject(new Error(data.error || 'Apps Script upload failed'));
+                    } catch (err) { reject(err); }
+                };
+                reader.onerror = () => reject(new Error('File read error'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function uploadToFirebaseStorage(file, onProgress) {
+            return new Promise((resolve, reject) => {
+                const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                const storagePath = `admin_resources/${Date.now()}_${safeName}`;
+                const storageRef = ref(storage, storagePath);
+                const task = uploadBytesResumable(storageRef, file);
+                task.on('state_changed',
+                    (snap) => {
+                        const pct = snap.totalBytes ? Math.round((snap.bytesTransferred / snap.totalBytes) * 100) : 0;
+                        onProgress(pct);
+                    },
+                    (err) => reject(err),
+                    async () => {
+                        try {
+                            const url = await getDownloadURL(task.snapshot.ref);
+                            resolve({ url, storagePath });
+                        } catch (err) { reject(err); }
+                    }
+                );
+            });
+        }
+
+        window.handleFilesSelected = async (fileList) => {
+            const files = Array.from(fileList || []);
+            if (!files.length) return;
+
+            const queueCard = document.getElementById('uploadQueueCard');
+            const queueList = document.getElementById('uploadQueueList');
+            const queueHeader = document.getElementById('uploadQueueHeader');
+            queueCard.classList.remove('hidden');
+            queueHeader.innerHTML = `<span class="spinner"></span> Uploading ${files.length} file${files.length === 1 ? '' : 's'}...`;
+
+            const targetParentId = currentSection === 'drive' ? currentFolderId : 'root';
+            let completed = 0;
+
+            for (const file of files) {
+                const rowId = 'up-' + Math.random().toString(36).slice(2, 9);
+                const row = document.createElement('div');
+                row.id = rowId;
+                row.className = 'p-2.5 rounded-xl border border-slate-200/70 dark:border-white/10 space-y-1.5';
+                row.style.background = 'var(--bg-card-inner)';
+                row.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-semibold truncate text-slate-900 dark:text-white">${window.escapeHTML(file.name)}</span>
+                        <span class="up-pct font-mono text-[10px] text-indigo-400 shrink-0">0%</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                        <div class="up-bar h-full rounded-full bg-gradient-to-r from-blue-500 to-violet-500 transition-all" style="width: 4%;"></div>
+                    </div>`;
+                queueList.prepend(row);
+
+                const setPct = (p, label) => {
+                    const bar = row.querySelector('.up-bar');
+                    const txt = row.querySelector('.up-pct');
+                    if (bar) bar.style.width = `${p}%`;
+                    if (txt) txt.textContent = label || `${p}%`;
+                };
+
+                try {
+                    let result;
+                    if (isDemoMode) {
+                        setPct(60);
+                        await new Promise(r => setTimeout(r, 350));
+                        result = { url: URL.createObjectURL(file), storagePath: '' };
+                        setPct(100, 'Done');
+                    } else {
+                        try {
+                            result = await uploadToFirebaseStorage(file, (pct) => setPct(pct));
+                        } catch (storageErr) {
+                            // Automatic fallback to Google Drive Apps Script uploader if Firebase Storage is restricted
+                            setPct(50, 'Drive...');
+                            result = await uploadViaAppsScript(file);
+                            setPct(100, 'Done');
+                        }
+                    }
+
+                    const now = Date.now();
+                    const payload = {
+                        type: 'file',
+                        name: file.name,
+                        parentId: targetParentId,
+                        url: result.url,
+                        storagePath: result.storagePath || '',
+                        mimeType: file.type || 'application/octet-stream',
+                        size: file.size || 0,
+                        starred: false,
+                        trashed: false,
+                        uploadedBy: currentAdminEmail,
+                        createdAt: now,
+                        updatedAt: now
+                    };
+
+                    if (isDemoMode) {
+                        allResources.unshift({ id: 'demo_' + now + Math.random().toString(36).slice(2, 5), ...payload });
+                        renderDrive();
+                    } else {
+                        await addDoc(collection(db, "admin_resources"), payload);
+                        await logAdminActivity("File Uploaded", `Admin Resources: ${file.name}`);
+                    }
+                    completed++;
+                    setPct(100, '✓ Done');
+                    row.querySelector('.up-pct')?.classList.replace('text-indigo-400', 'text-emerald-400');
+                } catch (err) {
+                    setPct(100, 'Failed');
+                    row.querySelector('.up-pct')?.classList.replace('text-indigo-400', 'text-rose-400');
+                    row.querySelector('.up-bar')?.classList.replace('from-blue-500', 'from-rose-500');
+                    window.showToast(`Upload failed (${file.name}): ${err.message}`, "error");
+                }
+            }
+
+            queueHeader.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i> ${completed} of ${files.length} uploaded`;
+            if (window.lucide) lucide.createIcons();
+            if (completed > 0) window.showToast(`Uploaded ${completed} file${completed === 1 ? '' : 's'}!`);
+        };
+
+        // --- ITEM ACTIONS: STAR, RENAME, MOVE, TRASH, RESTORE, PERMANENT DELETE ---
+        window.toggleStar = async (id) => {
+            const item = allResources.find(r => r.id === id);
+            if (!item) return;
+            const nextVal = !item.starred;
+            if (isDemoMode) { item.starred = nextVal; renderDrive(); return; }
+            try { await updateDoc(doc(db, "admin_resources", id), { starred: nextVal, updatedAt: Date.now() }); }
+            catch (e) { window.showToast(e.message, "error"); }
+        };
+
+        window.copyResourceLink = (id) => {
+            const item = allResources.find(r => r.id === id);
+            if (!item || !item.url) return window.showToast("No shareable URL available.", "error");
+            window.copyText(item.url);
+        };
+
+        window.openRenameModal = (id) => {
+            const item = allResources.find(r => r.id === id);
+            if (!item) return;
+            document.getElementById('renameItemId').value = id;
+            document.getElementById('renameItemInput').value = item.name || '';
+            document.getElementById('renameModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('renameItemInput')?.select(), 60);
+        };
+
+        document.getElementById('renameForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('renameItemId').value;
+            const name = document.getElementById('renameItemInput').value.trim();
+            if (!id || !name) return;
+            if (isDemoMode) {
+                const it = allResources.find(r => r.id === id);
+                if (it) { it.name = name; it.updatedAt = Date.now(); }
+                renderDrive();
+                window.closeModal('renameModal');
+                return window.showToast("Renamed!");
+            }
+            try {
+                await updateDoc(doc(db, "admin_resources", id), { name, updatedAt: Date.now() });
+                await logAdminActivity("Resource Renamed", `${id} → ${name}`);
+                window.closeModal('renameModal');
+                window.showToast("Renamed successfully!");
+            } catch (err) { window.showToast(err.message, "error"); }
+        });
+
+        window.openMoveModal = (ids) => {
+            moveTargetIds = Array.isArray(ids) ? ids : [ids];
+            selectedMoveDestination = 'root';
+            document.getElementById('moveModalSubtitle').textContent = `Move ${moveTargetIds.length} item${moveTargetIds.length === 1 ? '' : 's'} to:`;
+
+            const validFolders = allResources.filter(f =>
+                f.type === 'folder' &&
+                !f.trashed &&
+                !moveTargetIds.includes(f.id) &&
+                !moveTargetIds.some(mid => isDescendantOf(f.id, mid))
+            );
+
+            const container = document.getElementById('moveFolderOptions');
+            const options = [{ id: 'root', name: 'My Drive (Root)', color: 'indigo' }, ...validFolders];
+            container.innerHTML = options.map(f => `
+                <button type="button" data-dest="${f.id}" onclick="selectMoveDest('${f.id}')" class="move-opt w-full flex items-center gap-3 p-3 rounded-xl border ${f.id === 'root' ? 'border-indigo-500 bg-indigo-500/15' : 'border-slate-200/70 dark:border-white/10 hover:bg-indigo-500/10'} text-left text-xs font-bold transition-colors">
+                    <i data-lucide="${f.id === 'root' ? 'hard-drive' : 'folder'}" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                    <span class="truncate">${window.escapeHTML(f.name)}</span>
+                </button>`).join('');
+
+            document.getElementById('moveModal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.openMoveModalForSelection = () => {
+            if (selectedIds.size > 0) window.openMoveModal(Array.from(selectedIds));
+        };
+
+        window.selectMoveDest = (destId) => {
+            selectedMoveDestination = destId;
+            document.querySelectorAll('#moveFolderOptions .move-opt').forEach(btn => {
+                const act = btn.dataset.dest === destId;
+                btn.classList.toggle('border-indigo-500', act);
+                btn.classList.toggle('bg-indigo-500/15', act);
+            });
+        };
+
+        window.confirmMoveAction = async () => {
+            if (!moveTargetIds.length) return;
+            await moveItemsToFolder(moveTargetIds, selectedMoveDestination);
+            window.closeModal('moveModal');
+        };
+
+        async function moveItemsToFolder(ids, destFolderId) {
+            const validIds = ids.filter(id => id !== destFolderId && !isDescendantOf(destFolderId, id));
+            if (!validIds.length) return window.showToast("Cannot move a folder inside itself.", "error");
+            try {
+                if (isDemoMode) {
+                    validIds.forEach(id => {
+                        const it = allResources.find(r => r.id === id);
+                        if (it) { it.parentId = destFolderId; it.updatedAt = Date.now(); }
+                    });
+                    selectedIds.clear();
+                    renderDrive();
+                } else {
+                    await Promise.all(validIds.map(id => updateDoc(doc(db, "admin_resources", id), { parentId: destFolderId, updatedAt: Date.now() })));
+                    selectedIds.clear();
+                }
+                window.showToast(`Moved ${validIds.length} item${validIds.length === 1 ? '' : 's'}!`);
+            } catch (err) { window.showToast(err.message, "error"); }
+        }
+
+        window.trashResource = async (id) => {
+            const item = allResources.find(r => r.id === id);
+            if (!item) return;
+            if (isDemoMode) { item.trashed = true; item.trashedAt = Date.now(); selectedIds.delete(id); renderDrive(); return window.showToast("Moved to Trash."); }
+            try {
+                await updateDoc(doc(db, "admin_resources", id), { trashed: true, trashedAt: Date.now() });
+                selectedIds.delete(id);
+                window.showToast(`"${item.name}" moved to Trash.`);
+            } catch (err) { window.showToast(err.message, "error"); }
+        };
+
+        window.deleteSelectedItems = async () => {
+            const ids = Array.from(selectedIds);
+            if (!ids.length) return;
+            const ok = await window.customConfirm("Move to Trash", `Move ${ids.length} selected item${ids.length === 1 ? '' : 's'} to Trash?`);
+            if (!ok) return;
+            for (const id of ids) await window.trashResource(id);
+            selectedIds.clear();
+            renderDrive();
+        };
+
+        window.restoreResource = async (id) => {
+            const item = allResources.find(r => r.id === id);
+            if (!item) return;
+            // If parent folder was deleted, restore safely to root
+            const parentExists = item.parentId === 'root' || allResources.some(r => r.id === item.parentId && !r.trashed);
+            const nextParent = parentExists ? (item.parentId || 'root') : 'root';
+            if (isDemoMode) { item.trashed = false; item.parentId = nextParent; renderDrive(); return window.showToast("Restored!"); }
+            try {
+                await updateDoc(doc(db, "admin_resources", id), { trashed: false, parentId: nextParent, updatedAt: Date.now() });
+                window.showToast(`Restored "${item.name}"!`);
+            } catch (err) { window.showToast(err.message, "error"); }
+        };
+
+        async function deleteSingleForever(item) {
+            // Also delete all descendants if deleting a folder
+            if (item.type === 'folder') {
+                const children = allResources.filter(r => r.parentId === item.id);
+                for (const child of children) await deleteSingleForever(child);
+            }
+            if (!isDemoMode && item.storagePath) {
+                try { await deleteObject(ref(storage, item.storagePath)); } catch {}
+            }
+            if (isDemoMode) {
+                allResources = allResources.filter(r => r.id !== item.id);
+            } else {
+                await deleteDoc(doc(db, "admin_resources", item.id));
+            }
+        }
+
+        window.permanentDeleteResource = async (id) => {
+            const item = allResources.find(r => r.id === id);
+            if (!item) return;
+            const ok = await window.customConfirm("Delete Permanently", `Permanently delete "${item.name}"? This cannot be undone.`);
+            if (!ok) return;
+            try {
+                await deleteSingleForever(item);
+                await logAdminActivity("Resource Deleted", item.name);
+                if (isDemoMode) renderDrive();
+                window.showToast("Deleted permanently.");
+            } catch (err) { window.showToast(err.message, "error"); }
+        };
+
+        window.emptyTrash = async () => {
+            const trashed = allResources.filter(r => r.trashed);
+            if (!trashed.length) return;
+            const ok = await window.customConfirm("Empty Trash", `Permanently delete all ${trashed.length} item${trashed.length === 1 ? '' : 's'} in Trash?`);
+            if (!ok) return;
+            try {
+                for (const item of trashed) await deleteSingleForever(item);
+                if (isDemoMode) renderDrive();
+                window.showToast("Trash emptied!");
+            } catch (err) { window.showToast(err.message, "error"); }
+        };
+
+        // --- FILE PREVIEW MODAL ---
+        window.openPreview = (id) => {
+            const item = allResources.find(r => r.id === id);
+            if (!item) return;
+            const href = window.safeUrl(item.url);
+            const meta = getFileVisualMeta(item);
+
+            document.getElementById('previewTitle').textContent = item.name || 'Resource';
+            document.getElementById('previewMeta').textContent = `${meta.label} • ${item.type === 'link' ? 'External URL' : window.formatBytes(item.size)} • Uploaded by ${item.uploadedBy || 'Admin'}`;
+            document.getElementById('previewOpenBtn').href = href;
+            document.getElementById('previewCopyBtn').onclick = () => window.copyText(href);
+
+            const body = document.getElementById('previewBody');
+            if (meta.isImage && href !== '#') {
+                body.innerHTML = `<img src="${href}" alt="${window.escapeHTML(item.name)}" class="max-h-[70vh] max-w-full rounded-2xl shadow-2xl object-contain">`;
+            } else if (meta.isPdf && href !== '#') {
+                body.innerHTML = `<iframe src="${href}" class="w-full h-[70vh] rounded-xl border border-white/10 bg-white"></iframe>`;
+            } else if (meta.isVideo && href !== '#') {
+                body.innerHTML = `<video controls src="${href}" class="max-h-[70vh] max-w-full rounded-2xl shadow-2xl"></video>`;
+            } else {
+                body.innerHTML = `
+                    <div class="text-center space-y-4 py-10 max-w-md">
+                        <div class="w-20 h-20 mx-auto rounded-3xl ${meta.bg} ${meta.color} flex items-center justify-center"><i data-lucide="${meta.icon}" class="w-10 h-10"></i></div>
+                        <div>
+                            <h4 class="text-base font-bold text-slate-900 dark:text-white break-words">${window.escapeHTML(item.name)}</h4>
+                            <p class="text-xs text-slate-400 mt-1">${item.type === 'link' ? window.escapeHTML(href) : 'Click Open / Download above to view this file in full.'}</p>
+                        </div>
+                        <a href="${href}" target="_blank" rel="noopener noreferrer" class="btn-primary inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold">
+                            <i data-lucide="external-link" class="w-4 h-4"></i> Open Resource
+                        </a>
+                    </div>`;
+            }
+
+            document.getElementById('previewModal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        };
+
+        // --- DRAG & DROP: MOVE ITEMS INTO FOLDERS + OS FILE DROP TO UPLOAD ---
+        window.handleItemDragStart = (ev, id) => {
+            ev.dataTransfer.setData('text/iedc-item-id', id);
+        };
+        window.handleFolderDragOver = (ev) => {
+            if (ev.dataTransfer.types.includes('text/iedc-item-id')) {
+                ev.preventDefault();
+                ev.currentTarget.classList.add('drop-target');
+            }
+        };
+        window.handleFolderDragLeave = (ev) => ev.currentTarget.classList.remove('drop-target');
+        window.handleFolderDrop = async (ev, targetFolderId) => {
+            ev.currentTarget.classList.remove('drop-target');
+            const draggedId = ev.dataTransfer.getData('text/iedc-item-id');
+            if (!draggedId) return;
+            ev.preventDefault();
+            const idsToMove = selectedIds.has(draggedId) ? Array.from(selectedIds) : [draggedId];
+            await moveItemsToFolder(idsToMove, targetFolderId);
+        };
+
+        // OS External File Drag-and-Drop Overlay
+        let dragCounter = 0;
+        window.addEventListener('dragenter', (e) => {
+            if (e.dataTransfer?.types?.includes('Files')) {
+                dragCounter++;
+                const chain = getFolderBreadcrumbChain(currentFolderId);
+                const folderName = chain.length ? chain[chain.length - 1].name : 'My Drive';
+                document.getElementById('dropTargetFolderLabel').textContent = `Uploading into "${folderName}"`;
+                document.getElementById('globalDropOverlay')?.classList.remove('hidden');
+            }
+        });
+        window.addEventListener('dragover', (e) => {
+            if (e.dataTransfer?.types?.includes('Files')) e.preventDefault();
+        });
+        window.addEventListener('dragleave', () => {
+            dragCounter = Math.max(0, dragCounter - 1);
+            if (dragCounter === 0) document.getElementById('globalDropOverlay')?.classList.add('hidden');
+        });
+        window.addEventListener('drop', (e) => {
+            if (e.dataTransfer?.files?.length) {
+                e.preventDefault();
+                dragCounter = 0;
+                document.getElementById('globalDropOverlay')?.classList.add('hidden');
+                window.handleFilesSelected(e.dataTransfer.files);
+            }
+        });
+
+        // --- DEMO HYDRATION (Fallback if completely offline/blocked in preview) ---
+        function activateDemoMode() {
+            if (isDemoMode) return;
+            isDemoMode = true;
+            document.getElementById('demoModeBanner')?.classList.remove('hidden');
+            const now = Date.now();
+            allResources = [
+                { id: 'f_ksum', type: 'folder', name: 'KSUM Reports & Proposals', color: 'indigo', parentId: 'root', starred: true, trashed: false, uploadedBy: 'Admin OS', createdAt: now - 86400000 * 6, updatedAt: now - 86400000 * 2 },
+                { id: 'f_brand', type: 'folder', name: 'Brand Kit & Logos', color: 'violet', parentId: 'root', starred: false, trashed: false, uploadedBy: 'Admin OS', createdAt: now - 86400000 * 10, updatedAt: now - 86400000 * 5 },
+                { id: 'f_events', type: 'folder', name: 'Event Posters & Templates', color: 'sky', parentId: 'root', starred: false, trashed: false, uploadedBy: 'Admin OS', createdAt: now - 86400000 * 3, updatedAt: now - 86400000 },
+                { id: 'l_ksum', type: 'link', name: 'KSUM Startup Portal', url: 'https://startupmission.kerala.gov.in/', parentId: 'root', size: 0, starred: true, trashed: false, uploadedBy: 'Admin OS', createdAt: now - 3600000 * 4, updatedAt: now - 3600000 * 4 },
+                { id: 'f_2026', type: 'folder', name: '2026 Submissions', color: 'emerald', parentId: 'f_ksum', starred: false, trashed: false, uploadedBy: 'Admin OS', createdAt: now - 86400000, updatedAt: now - 86400000 }
+            ];
+            renderDrive();
+        }
+
+        // --- AUTH & FIRESTORE REALTIME SYNC ---
+        window.setViewMode(viewMode);
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                try { await signInAnonymously(auth); }
+                catch { activateDemoMode(); }
+                return;
+            }
+            currentAdminEmail = user.email || 'Admin OS';
+            const lbl = document.getElementById('adminUserLabel');
+            if (lbl) lbl.textContent = currentAdminEmail;
+
+            if (!syncStarted) {
+                syncStarted = true;
+                onSnapshot(collection(db, "admin_resources"), (snap) => {
+                    isDemoMode = false;
+                    document.getElementById('demoModeBanner')?.classList.add('hidden');
+                    allResources = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderDrive();
+                }, () => {
+                    activateDemoMode();
+                });
+            }
+        });
+    </script>
+</body>
+</html>
