@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Event Portal | MET'S IEDC Event Hub</title>
+    <link rel="icon" type="image/png" href="assets/images/logos/MSEM-removebg-preview.png">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('iedc-theme') === 'light') document.documentElement.classList.remove('dark');
+                else document.documentElement.classList.add('dark');
+            } catch (e) {}
+        })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Plus Jakarta Sans', 'sans-serif'] } } } };
+    </script>
+    <style>
+        :root { --bg-canvas:#eef2fb; --bg-card:rgba(255,255,255,0.92); --bg-inner:rgba(241,245,249,0.92); --bg-input:#ffffff; --border:rgba(15,23,42,0.1); --text:#0f172a; }
+        html.dark { --bg-canvas:#050816; --bg-card:rgba(16,24,52,0.8); --bg-inner:rgba(9,14,32,0.76); --bg-input:rgba(11,17,38,0.92); --border:rgba(129,140,248,0.22); --text:#f8fafc; }
+        body { background: var(--bg-canvas); color: var(--text); overflow-x: hidden; }
+        .os-backdrop { position:fixed; inset:0; z-index:-2; pointer-events:none; background:radial-gradient(circle at 80% 10%,rgba(59,130,246,0.25),transparent 45%),radial-gradient(circle at 18% 20%,rgba(124,58,237,0.22),transparent 46%),linear-gradient(180deg,#070d22,#040712); }
+        html:not(.dark) .os-backdrop { background:radial-gradient(circle at 80% 10%,rgba(147,197,253,0.45),transparent 45%),linear-gradient(180deg,#f3f6fd,#e9eef9); }
+        .os-card { background:var(--bg-card); backdrop-filter:blur(22px); border:1px solid var(--border); border-radius:1.5rem; box-shadow:0 16px 40px -12px rgba(0,0,0,0.45); }
+        .os-input { background:var(--bg-input); border:1px solid var(--border); color:var(--text); border-radius:0.85rem; }
+        .os-input:focus { outline:none; border-color:#818cf8; box-shadow:0 0 0 3px rgba(99,102,241,0.22); }
+        html.dark select.os-input option { background:#0c132c; color:#f8fafc; }
+        html:not(.dark) select.os-input option { background:#ffffff; color:#0f172a; }
+        .btn-primary { background:linear-gradient(90deg,#2563eb,#5b52f0,#7c3aed); color:#fff; border-radius:0.9rem; box-shadow:0 8px 20px -6px rgba(99,102,241,0.6); transition:transform .16s,filter .16s; }
+        .btn-primary:hover:not(:disabled) { filter:brightness(1.08); transform:translateY(-1px); }
+        .btn-primary:disabled { opacity:0.55; cursor:not-allowed; }
+        .btn-glass { background:var(--bg-inner); color:var(--text); border:1px solid var(--border); border-radius:0.9rem; transition:all .16s; }
+        .btn-glass:hover { border-color:rgba(129,140,248,0.5); background:rgba(99,102,241,0.12); }
+        .tab-pill.active { background:linear-gradient(90deg,#2563eb,#7c3aed); color:#fff !important; border-color:transparent; }
+        #passQrBox img, #passQrBox canvas { margin:0 auto; display:block; border-radius:8px; }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+    <div class="os-backdrop"></div>
+    <div id="osToast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[10000] px-5 py-2.5 rounded-full text-xs font-bold shadow-2xl hidden border border-white/15 backdrop-blur-xl"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 border-b border-slate-200/70 dark:border-white/[0.08] backdrop-blur-xl bg-white/75 dark:bg-[#070d20]/85">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 text-white font-display font-extrabold flex items-center justify-center shadow-lg">M</div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-indigo-500 dark:text-indigo-400">MET'S IEDC Event Hub • Student Portal</p>
+                    <h1 class="text-base sm:text-lg font-display font-extrabold leading-tight">Events, Passes &amp; Certificates</h1>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <span id="syncPill" class="px-2.5 py-1 rounded-full bg-slate-500/15 text-slate-400 text-[10px] font-extrabold">● Connecting</span>
+                <button onclick="document.getElementById('studentAuthModal').classList.remove('hidden')" class="btn-glass px-3 py-1.5 text-[11px] font-bold flex items-center gap-1.5"><i data-lucide="user-circle" class="w-3.5 h-3.5 text-indigo-400"></i> <span id="studentAuthLabel">Sign In</span></button>
+                <button onclick="toggleTheme()" aria-label="Theme" class="w-9 h-9 rounded-full btn-glass flex items-center justify-center"><i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        <div id="dbErrorBanner" class="hidden os-card p-4 border-rose-500/40 bg-rose-500/10 text-xs text-rose-400 font-semibold"></div>
+
+        <!-- Hero & Role Tabs -->
+        <section class="os-card p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-500 dark:text-indigo-300 text-[10px] font-extrabold uppercase tracking-wider">Public &amp; Student Registration Open</span>
+                <h2 class="text-2xl sm:text-3xl font-display font-extrabold mt-2.5">Discover &amp; Join MET'S IEDC Events</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">Register individually or as a team, receive your instant QR Entry Pass, submit event feedback, and download attendance-verified certificates.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+                <button onclick="switchTab('browse')" data-tab="browse" class="tab-pill active btn-glass px-4 py-2.5 text-xs font-bold flex items-center gap-1.5"><i data-lucide="calendar" class="w-4 h-4"></i> Browse Events</button>
+                <button onclick="switchTab('passes')" data-tab="passes" class="tab-pill btn-glass px-4 py-2.5 text-xs font-bold flex items-center gap-1.5"><i data-lucide="qr-code" class="w-4 h-4"></i> My QR Passes</button>
+                <button onclick="switchTab('certs')" data-tab="certs" class="tab-pill btn-glass px-4 py-2.5 text-xs font-bold flex items-center gap-1.5"><i data-lucide="award" class="w-4 h-4"></i> Certificates</button>
+                <button onclick="switchTab('feedback')" data-tab="feedback" class="tab-pill btn-glass px-4 py-2.5 text-xs font-bold flex items-center gap-1.5"><i data-lucide="message-square-heart" class="w-4 h-4"></i> Feedback</button>
+            </div>
+        </section>
+
+        <!-- TAB 1: BROWSE PUBLISHED EVENTS -->
+        <section id="tab-browse" class="tab-pane space-y-5">
+            <div class="flex flex-col sm:flex-row gap-3 justify-between">
+                <input id="searchEventsInput" type="text" oninput="renderEvents()" placeholder="Search workshops, competitions, hackathons..." class="os-input flex-1 max-w-md px-4 py-2.5 text-xs">
+                <select id="filterCategory" onchange="renderEvents()" class="os-input px-3.5 py-2.5 text-xs font-semibold">
+                    <option value="all">All Categories</option>
+                    <option>Workshop</option><option>Competition</option><option>Hackathon</option><option>Seminar</option><option>Webinar</option><option>Bootcamp</option>
+                </select>
+            </div>
+            <div id="eventsCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- TAB 2: MY QR PASSES -->
+        <section id="tab-passes" class="tab-pane hidden space-y-5">
+            <div class="os-card p-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <input id="passLookupInput" type="text" oninput="renderPasses()" placeholder="Lookup your registrations by Email or Reg ID (e.g. REG-...)..." class="os-input flex-1 px-4 py-2.5 text-xs">
+                <span class="text-[11px] text-slate-400">Show your QR pass at the venue check-in desk.</span>
+            </div>
+            <div id="myPassesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- TAB 3: CERTIFICATES & PUBLIC VERIFICATION -->
+        <section id="tab-certs" class="tab-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-5 os-card p-6 space-y-4">
+                <h3 class="text-sm font-display font-extrabold flex items-center gap-2 text-amber-400"><i data-lucide="shield-check" class="w-4 h-4"></i> Verify Certificate ID</h3>
+                <p class="text-xs text-slate-400">Enter a MET'S IEDC Certificate ID to verify authenticity or scan its QR code.</p>
+                <div class="flex gap-2">
+                    <input id="verifyCertInput" type="text" placeholder="CERT-IEDC-..." class="os-input flex-1 px-3.5 py-2.5 text-xs font-mono uppercase">
+                    <button onclick="lookupCertVerification()" class="btn-primary px-4 py-2.5 text-xs font-bold">Verify</button>
+                </div>
+                <div id="verifyCertBox" class="hidden p-4 rounded-2xl border text-xs space-y-1"></div>
+            </div>
+            <div class="lg:col-span-7 os-card p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h3 class="text-sm font-display font-extrabold">Download My Verified Certificates</h3>
+                    <input id="certEmailFilter" type="text" oninput="renderCertificates()" placeholder="Filter by your name, email or Cert ID..." class="os-input px-3.5 py-2 text-xs">
+                </div>
+                <div id="studentCertsList" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- TAB 4: FEEDBACK -->
+        <section id="tab-feedback" class="tab-pane hidden max-w-2xl mx-auto">
+            <div class="os-card p-6 sm:p-7 space-y-4">
+                <h3 class="text-lg font-display font-extrabold">Event Feedback &amp; Evaluation</h3>
+                <p class="text-xs text-slate-400">Share your experience to help MET'S IEDC improve upcoming sessions.</p>
+                <form id="studentFeedbackForm" class="space-y-4 text-xs">
+                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Select Event *</label><select id="fbEventSelect" required class="os-input w-full px-3.5 py-2.5 font-semibold"></select></div>
+                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Your Name *</label><input id="fbName" type="text" required class="os-input w-full px-3.5 py-2.5" placeholder="Full name"></div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Overall (1-5)</label><select id="fbOverall" class="os-input w-full px-3 py-2.5 font-bold"><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select></div>
+                        <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Useful (1-5)</label><select id="fbUseful" class="os-input w-full px-3 py-2.5 font-bold"><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select></div>
+                        <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Organisation</label><select id="fbOrg" class="os-input w-full px-3 py-2.5 font-bold"><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select></div>
+                    </div>
+                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">What did you learn? *</label><textarea id="fbLearned" rows="3" required class="os-input w-full p-3" placeholder="Key takeaways..."></textarea></div>
+                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Suggestions for improvement</label><textarea id="fbSuggestions" rows="2" class="os-input w-full p-3" placeholder="Optional suggestions..."></textarea></div>
+                    <button type="submit" id="btnSubmitFb" class="w-full btn-primary py-3 text-xs font-bold uppercase tracking-wider">Submit Feedback</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Registration Modal -->
+    <div id="regModal" class="fixed inset-0 bg-[#040714]/80 backdrop-blur-md z-[9995] hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('regModal')">
+        <div class="os-card w-full max-w-xl p-6 sm:p-7 max-h-[90vh] overflow-y-auto border border-indigo-400/35">
+            <div class="flex items-center justify-between border-b border-slate-200/70 dark:border-white/10 pb-3 mb-4">
+                <div>
+                    <span id="regModalCode" class="text-[10px] font-mono font-bold text-indigo-400">IEDC-EVT</span>
+                    <h3 id="regModalTitle" class="text-lg font-display font-extrabold">Register for Event</h3>
+                </div>
+                <button onclick="closeModal('regModal')" class="w-8 h-8 rounded-full btn-glass flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form id="studentRegForm" class="space-y-3.5 text-xs">
+                <input type="hidden" id="regEventId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Full Name *</label><input id="regName" required class="os-input w-full px-3.5 py-2.5"></div>
+                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Email Address *</label><input id="regEmail" type="email" required class="os-input w-full px-3.5 py-2.5"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Mobile Number *</label><input id="regMobile" type="tel" required placeholder="+91 9876543210" class="os-input w-full px-3.5 py-2.5"></div>
+                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">College / Institution *</label><input id="regCollege" required value="MET'S School of Engineering" class="os-input w-full px-3.5 py-2.5"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Department *</label><select id="regDept" class="os-input w-full px-3 py-2.5 font-semibold"><option>CSE</option><option>ECE</option><option>EEE</option><option>ME</option><option>CE</option><option>BT</option><option>AI &amp; DS</option><option>Other</option></select></div>
+                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Semester *</label><select id="regSem" class="os-input w-full px-3 py-2.5 font-semibold"><option>S1</option><option>S2</option><option>S3</option><option>S4</option><option selected>S5</option><option>S6</option><option>S7</option><option>S8</option></select></div>
+                </div>
+                <div id="regTeamBox" class="hidden space-y-2.5 p-3.5 rounded-xl border border-indigo-400/25 bg-indigo-500/10">
+                    <p class="text-[10px] font-extrabold uppercase text-indigo-400">Team Details (Optional for Individual)</p>
+                    <input id="regTeamName" placeholder="Team Name" class="os-input w-full px-3.5 py-2">
+                    <input id="regTeamMembers" placeholder="Team Members (comma separated)" class="os-input w-full px-3.5 py-2">
+                </div>
+                <button type="submit" id="btnSubmitReg" class="w-full btn-primary py-3 text-xs font-bold uppercase tracking-wider">Confirm Registration &amp; Generate QR Pass</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- QR Entry Pass Modal -->
+    <div id="passModal" class="fixed inset-0 bg-[#040714]/85 backdrop-blur-md z-[9996] hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('passModal')">
+        <div class="os-card w-full max-w-sm p-6 text-center space-y-4 border border-indigo-400/35">
+            <div class="flex items-center justify-between">
+                <span id="passStatusPill" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-extrabold uppercase">Confirmed</span>
+                <button onclick="closeModal('passModal')" class="w-7 h-7 rounded-full btn-glass flex items-center justify-center"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </div>
+            <div>
+                <h3 id="passEvName" class="text-lg font-display font-extrabold">Event</h3>
+                <p id="passHolder" class="text-xs font-bold text-indigo-400 mt-0.5">Participant</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl inline-block shadow-xl"><div id="passQrBox"></div></div>
+            <div class="p-3 rounded-xl border border-slate-200/70 dark:border-white/10 text-[11px] font-mono" style="background: var(--bg-inner);">
+                <div>Reg ID: <strong id="passRegCode" class="text-indigo-400">--</strong></div>
+                <div class="text-[9px] text-slate-400 break-all mt-0.5">Token: <span id="passTokenStr">--</span></div>
+            </div>
+            <button onclick="copyText(document.getElementById('passTokenStr').textContent)" class="w-full btn-glass py-2.5 text-xs font-bold">Copy QR Token</button>
+        </div>
+    </div>
+
+    <!-- Optional Student Login Modal (Auto-fills profile & filters personal passes) -->
+    <div id="studentAuthModal" class="fixed inset-0 bg-[#040714]/80 backdrop-blur-md z-[9997] hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('studentAuthModal')">
+        <div class="os-card w-full max-w-sm p-6 space-y-4 border border-indigo-400/35 text-xs">
+            <div class="flex justify-between items-center border-b border-slate-200/70 dark:border-white/10 pb-3">
+                <h3 class="text-sm font-display font-bold">Student Account (Optional)</h3>
+                <button onclick="closeModal('studentAuthModal')" class="w-7 h-7 rounded-full btn-glass flex items-center justify-center"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </div>
+            <div id="stuSignedInBox" class="hidden space-y-3">
+                <p id="stuModalEmail" class="font-bold">--</p>
+                <button onclick="doStudentSignOut()" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/30 font-bold uppercase">Sign Out</button>
+            </div>
+            <form id="studentLoginForm" class="space-y-3">
+                <p class="text-[11px] text-slate-400">Public registration works without login, or sign in to auto-fill your IEDC student profile.</p>
+                <input id="stuEmail" type="email" required placeholder="student@mets.ac.in" class="os-input w-full px-3.5 py-2.5">
+                <input id="stuPass" type="password" required placeholder="Password" class="os-input w-full px-3.5 py-2.5">
+                <button type="submit" class="w-full btn-primary py-2.5 font-bold uppercase">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        window.esc = (s) => (s || '').toString().replace(/[&<>'"]/g, t => ({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' }[t] || t));
+        window.safeUrl = (u) => { try { const p = new URL(String(u||'').trim(), window.location.origin); return ['https:','http:','data:','blob:'].includes(p.protocol) ? p.href : '#'; } catch { return '#'; } };
+        window.genToken = () => (window.crypto?.randomUUID ? 'IEDC-' + crypto.randomUUID().replace(/-/g,'').slice(0,16).toUpperCase() : 'IEDC-' + Date.now().toString(36).toUpperCase());
+        window.closeModal = (id) => document.getElementById(id)?.classList.add('hidden');
+        window.showToast = (msg, type='info') => {
+            const el = document.getElementById('osToast'); if (!el) return;
+            el.textContent = msg;
+            el.className = `fixed top-5 left-1/2 -translate-x-1/2 z-[10000] px-5 py-2.5 rounded-full text-xs font-bold shadow-2xl border backdrop-blur-xl ${type==='error'?'bg-rose-600/95 border-rose-400/40 text-white':'bg-gradient-to-r from-blue-600 to-indigo-600 border-indigo-400/40 text-white'}`;
+            el.classList.remove('hidden'); clearTimeout(window._t); window._t = setTimeout(() => el.classList.add('hidden'), 3400);
+        };
+        window.copyText = (txt) => { const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); window.showToast('Copied!'); };
+        window.toggleTheme = () => { const d = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('iedc-theme', d?'dark':'light'); } catch {} const ic = document.getElementById('themeIcon'); if (ic) { ic.setAttribute('data-lucide', d?'moon':'sun'); if (window.lucide) lucide.createIcons(); } };
+        window.switchTab = (t) => {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+            document.getElementById('tab-' + t)?.classList.remove('hidden');
+            document.querySelectorAll('.tab-pill').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+            if (window.lucide) lucide.createIcons();
+        };
+        document.addEventListener('DOMContentLoaded', () => { if (window.lucide) lucide.createIcons(); });
+    </script>
+
+    <script type="module">
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { addDoc, doc, getDoc, collection, onSnapshot, initializeFirestore, getFirestore } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAIn9hB7Hx4Nwwk5Ar9bE3tFuo40VkBcc8",
+            authDomain: "metsiedc-3010e.firebaseapp.com",
+            projectId: "metsiedc-3010e",
+            storageBucket: "metsiedc-3010e.firebasestorage.app",
+            messagingSenderId: "954403413150",
+            appId: "1:954403413150:web:2523a3377f15a3d6002f8f"
+        };
+
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        let db;
+        try { db = initializeFirestore(app, { experimentalForceLongPolling: true }); }
+        catch { db = getFirestore(app); }
+
+        let events = [], registrations = [], certificates = [];
+        let signedProfile = null, signedEmail = '', booted = false, deepLinkHandled = false;
+
+        function setSyncState(ok, label) {
+            const p = document.getElementById('syncPill'); if (!p) return;
+            p.textContent = `● ${label}`;
+            p.className = ok ? 'px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-extrabold' : 'px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-400 text-[10px] font-extrabold';
+        }
+
+        window.renderEvents = () => {
+            const grid = document.getElementById('eventsCatalogGrid');
+            const q = (document.getElementById('searchEventsInput')?.value || '').trim().toLowerCase();
+            const cat = document.getElementById('filterCategory')?.value || 'all';
+            const pub = [...events]
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+                .filter(e => ['Published', 'Ongoing', 'Registration Closed'].includes(e.status) && (cat === 'all' || e.category === cat) && (!q || `${e.name} ${e.description} ${e.venue}`.toLowerCase().includes(q)));
+
+            grid.innerHTML = pub.length ? pub.map(e => {
+                const cnt = registrations.filter(r => r.eventId === e.id && r.status === 'Confirmed').length;
+                const full = cnt >= Number(e.capacity || 100);
+                const closed = e.status === 'Registration Closed' || (e.deadline && new Date().toISOString().split('T')[0] > e.deadline);
+                return `<article class="os-card overflow-hidden flex flex-col">
+                    <div class="h-44 bg-slate-900 relative">
+                        <img src="${window.safeUrl(e.posterUrl)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x400/101836/a5b4fc?text=MET%27S+IEDC'">
+                        <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-indigo-600/90 text-white text-[10px] font-bold">${window.esc(e.category)}</span>
+                        <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-black/75 text-white text-[10px] font-mono">${cnt}/${e.capacity} Seats</span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                        <div>
+                            <p class="text-[10px] font-mono font-bold text-indigo-400">${window.esc(e.eventCode)} • ${window.esc(e.status)}</p>
+                            <h3 class="font-display font-extrabold text-base mt-0.5">${window.esc(e.name)}</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">${window.esc(e.description)}</p>
+                            <div class="text-[11px] text-slate-400 mt-3 space-y-1">
+                                <p>📅 ${window.esc(e.startDate)} • ${window.esc(e.time)}</p>
+                                <p>📍 ${window.esc(e.venue)}</p>
+                                <p>🎓 ${window.esc(e.eligibility)}</p>
+                            </div>
+                        </div>
+                        <button onclick="openRegModal('${e.id}')" ${closed?'disabled':''} class="w-full btn-primary py-2.5 text-xs font-bold uppercase">${closed?'Registration Closed':(full?'Join Waitlist':'Register Now')}</button>
+                    </div>
+                </article>`;
+            }).join('') : '<div class="col-span-full os-card p-10 text-center text-xs text-slate-400">No published events open right now. Once the IEDC CEO approves an event, it will appear here automatically.</div>';
+
+            const fbSel = document.getElementById('fbEventSelect');
+            if (fbSel) {
+                const prev = fbSel.value;
+                const opts = events.filter(e => ['Published','Ongoing','Completed','Archived'].includes(e.status));
+                fbSel.innerHTML = opts.map(e => `<option value="${e.id}">${window.esc(e.name)}</option>`).join('') || '<option value="">No events available</option>';
+                if (opts.some(e => e.id === prev)) fbSel.value = prev;
+            }
+        };
+
+        window.openRegModal = (eventId) => {
+            const ev = events.find(e => e.id === eventId); if (!ev) return;
+            document.getElementById('studentRegForm').reset();
+            document.getElementById('regEventId').value = ev.id;
+            document.getElementById('regModalCode').textContent = `${ev.eventCode} • ${ev.regType} Registration`;
+            document.getElementById('regModalTitle').textContent = ev.name;
+            document.getElementById('regTeamBox').classList.toggle('hidden', ev.regType === 'Individual');
+            if (signedProfile) {
+                document.getElementById('regName').value = signedProfile.name || '';
+                document.getElementById('regEmail').value = signedEmail || signedProfile.email || '';
+                document.getElementById('regMobile').value = signedProfile.phone || '';
+            }
+            document.getElementById('regModal').classList.remove('hidden');
+        };
+
+        document.getElementById('studentRegForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmitReg');
+            const eventId = document.getElementById('regEventId').value;
+            const ev = events.find(x => x.id === eventId); if (!ev) return;
+            const email = document.getElementById('regEmail').value.trim().toLowerCase();
+
+            if (registrations.some(r => r.eventId === eventId && (r.email || '').toLowerCase() === email && r.status !== 'Rejected')) {
+                return window.showToast('This email is already registered for this event!', 'error');
+            }
+            btn.disabled = true; btn.textContent = 'Saving Registration...';
+            try {
+                const confirmed = registrations.filter(r => r.eventId === eventId && r.status === 'Confirmed').length;
+                const status = confirmed >= Number(ev.capacity || 100) ? 'Waitlisted' : 'Confirmed';
+                const payload = {
+                    eventId, status,
+                    uid: auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser.uid : null,
+                    regCode: 'REG-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+                    token: window.genToken(),
+                    name: document.getElementById('regName').value.trim(),
+                    email, mobile: document.getElementById('regMobile').value.trim(),
+                    college: document.getElementById('regCollege').value.trim(),
+                    dept: document.getElementById('regDept').value,
+                    sem: document.getElementById('regSem').value,
+                    teamName: document.getElementById('regTeamName')?.value.trim() || '',
+                    teamMembers: document.getElementById('regTeamMembers')?.value.trim() || '',
+                    createdAt: Date.now()
+                };
+                const ref = await addDoc(collection(db, 'event_registrations'), payload);
+                await addDoc(collection(db, 'event_audit_logs'), {
+                    action: 'Public Registration', details: `${payload.name} (${payload.regCode}) → ${ev.name} [${status}]`, actor: email, timestamp: Date.now()
+                });
+                window.closeModal('regModal');
+                window.showPassModal(ref.id, { id: ref.id, ...payload });
+                window.showToast(status === 'Waitlisted' ? 'Event full — added to Waitlist!' : 'Registration saved! Your QR Pass is ready.');
+            } catch (err) {
+                window.showToast(`Registration failed: ${err.message}`, 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Confirm Registration & Generate QR Pass';
+            }
+        });
+
+        window.showPassModal = (regId, fallbackObj = null) => {
+            const reg = registrations.find(r => r.id === regId) || fallbackObj; if (!reg) return;
+            const ev = events.find(e => e.id === reg.eventId);
+            document.getElementById('passEvName').textContent = ev ? ev.name : 'MET\'S IEDC Event';
+            document.getElementById('passHolder').textContent = `${reg.name} • ${reg.dept} ${reg.sem}`;
+            document.getElementById('passRegCode').textContent = reg.regCode;
+            document.getElementById('passTokenStr').textContent = reg.token;
+            document.getElementById('passStatusPill').textContent = reg.status === 'Waitlisted' ? 'Waitlisted' : 'Confirmed Pass';
+            const box = document.getElementById('passQrBox'); box.innerHTML = '';
+            if (typeof QRCode !== 'undefined') new QRCode(box, { text: reg.token, width: 175, height: 175, colorDark: '#050816', colorLight: '#ffffff' });
+            document.getElementById('passModal').classList.remove('hidden');
+        };
+
+        window.renderPasses = () => {
+            const grid = document.getElementById('myPassesGrid');
+            const q = (document.getElementById('passLookupInput')?.value || '').trim().toLowerCase();
+            const list = registrations.filter(r => {
+                if (q) return `${r.email} ${r.regCode} ${r.name}`.toLowerCase().includes(q);
+                if (signedEmail) return (r.email || '').toLowerCase() === signedEmail.toLowerCase();
+                return true;
+            });
+            grid.innerHTML = list.length ? list.map(r => {
+                const ev = events.find(e => e.id === r.eventId);
+                return `<div class="os-card p-5 space-y-3">
+                    <div class="flex justify-between items-center"><span class="text-[10px] font-mono font-bold text-indigo-400">${window.esc(r.regCode)}</span><span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${r.status==='Confirmed'?'bg-emerald-500/20 text-emerald-400':'bg-amber-500/20 text-amber-400'}">${window.esc(r.status)}</span></div>
+                    <div><h4 class="font-display font-bold text-base">${window.esc(ev?.name || 'IEDC Event')}</h4><p class="text-xs text-slate-400 mt-0.5">${window.esc(r.name)} (${window.esc(r.dept)} ${window.esc(r.sem)})</p></div>
+                    <button onclick="showPassModal('${r.id}')" class="w-full btn-primary py-2 text-xs font-bold flex items-center justify-center gap-1.5"><i data-lucide="qr-code" class="w-3.5 h-3.5"></i> Open QR Pass</button>
+                </div>`;
+            }).join('') : '<div class="col-span-full os-card p-10 text-center text-xs text-slate-400">No passes found. Register for an event or enter your email / Reg ID above.</div>';
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.renderCertificates = () => {
+            const box = document.getElementById('studentCertsList');
+            const q = (document.getElementById('certEmailFilter')?.value || '').trim().toLowerCase();
+            const list = certificates.filter(c => c.status !== 'Revoked' && (!q || `${c.holderName} ${c.holderEmail||''} ${c.certId} ${c.eventName}`.toLowerCase().includes(q)));
+            box.innerHTML = list.length ? list.map(c => `
+                <div class="p-4 rounded-2xl border border-slate-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-3" style="background: var(--bg-inner);">
+                    <div><span class="text-[10px] font-mono font-bold text-amber-400">${window.esc(c.certId)}</span><h4 class="font-bold text-sm">${window.esc(c.holderName)} — ${window.esc(c.eventName)}</h4><p class="text-[11px] text-slate-400">${window.esc(c.certType)}</p></div>
+                    <button onclick="downloadStudentCertPDF('${c.id}')" class="btn-primary px-4 py-2 text-xs font-bold flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i> Download PDF</button>
+                </div>`).join('') : '<p class="text-xs text-slate-400 py-6 text-center">No verified certificates issued yet.</p>';
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.lookupCertVerification = (preset = null) => {
+            const code = (preset || document.getElementById('verifyCertInput')?.value || '').trim().toUpperCase();
+            const box = document.getElementById('verifyCertBox'); if (!box || !code) return;
+            const c = certificates.find(x => (x.certId || '').toUpperCase() === code);
+            box.classList.remove('hidden');
+            if (!c) { box.className = 'p-4 rounded-2xl border border-rose-500/35 bg-rose-500/10 text-xs text-rose-400'; box.innerHTML = `<strong>✕ Not Found:</strong> No certificate with ID <code>${window.esc(code)}</code>.`; return; }
+            const ok = c.status !== 'Revoked';
+            box.className = `p-4 rounded-2xl border text-xs space-y-1 ${ok?'border-emerald-500/35 bg-emerald-500/10 text-emerald-400':'border-rose-500/35 bg-rose-500/10 text-rose-400'}`;
+            box.innerHTML = `<div class="font-extrabold uppercase">${ok?'✓ Verified Authentic':'✕ Revoked Certificate'}</div><div>Holder: <strong>${window.esc(c.holderName)}</strong></div><div>Event: <strong>${window.esc(c.eventName)}</strong></div><div>Type: ${window.esc(c.certType)}</div><div>Issued: ${new Date(c.issuedAt).toLocaleDateString('en-IN')}</div>`;
+        };
+
+        window.downloadStudentCertPDF = (id) => {
+            const cert = certificates.find(c => c.id === id); if (!cert || !window.jspdf?.jsPDF) return;
+            const { jsPDF } = window.jspdf; const pdf = new jsPDF({ orientation:'landscape', unit:'pt', format:'a4' });
+            const w = pdf.internal.pageSize.getWidth(), h = pdf.internal.pageSize.getHeight();
+            pdf.setFillColor(10,16,38); pdf.rect(0,0,w,h,'F');
+            pdf.setDrawColor(129,140,248); pdf.setLineWidth(4); pdf.rect(24,24,w-48,h-48);
+            pdf.setDrawColor(245,158,11); pdf.setLineWidth(1.5); pdf.rect(34,34,w-68,h-68);
+            pdf.setTextColor(165,180,252); pdf.setFont('helvetica','bold'); pdf.setFontSize(13); pdf.text("MET'S SCHOOL OF ENGINEERING, MALA  •  IEDC (KSUMIEDC1163)", w/2, 90, {align:'center'});
+            pdf.setTextColor(255,255,255); pdf.setFontSize(34); pdf.text(cert.certType.toUpperCase(), w/2, 165, {align:'center'});
+            pdf.setTextColor(203,213,225); pdf.setFont('helvetica','normal'); pdf.setFontSize(14); pdf.text('This is proudly presented to', w/2, 220, {align:'center'});
+            pdf.setTextColor(251,191,36); pdf.setFont('helvetica','bold'); pdf.setFontSize(30); pdf.text(cert.holderName, w/2, 272, {align:'center'});
+            pdf.setTextColor(226,232,240); pdf.setFont('helvetica','normal'); pdf.setFontSize(14); pdf.text(`for verified participation in "${cert.eventName}"`, w/2, 322, {align:'center'});
+            const tmp = document.createElement('div'); tmp.style.display='none'; document.body.appendChild(tmp);
+            const verifyUrl = `${location.origin}${location.pathname}?verify=${encodeURIComponent(cert.certId)}`;
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(tmp, { text: verifyUrl, width: 120, height: 120, colorDark:'#050816', colorLight:'#ffffff' });
+                const qr = tmp.querySelector('canvas');
+                if (qr) { pdf.setFillColor(255,255,255); pdf.roundedRect(w-150, h-158, 92, 92, 6, 6, 'F'); pdf.addImage(qr.toDataURL('image/png'), 'PNG', w-144, h-152, 80, 80); }
+            }
+            document.body.removeChild(tmp);
+            pdf.setFontSize(9); pdf.setTextColor(148,163,184); pdf.text(`Verification ID: ${cert.certId}  |  Issued: ${new Date(cert.issuedAt).toLocaleDateString('en-IN')}`, 90, h-52);
+            pdf.save(`${cert.certId}_${cert.holderName.replace(/\s+/g,'_')}.pdf`);
+            window.showToast('Certificate PDF downloaded!');
+        };
+
+        document.getElementById('studentFeedbackForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmitFb');
+            const eventId = document.getElementById('fbEventSelect').value; if (!eventId) return;
+            btn.disabled = true; btn.textContent = 'Submitting...';
+            try {
+                await addDoc(collection(db, 'event_feedback'), {
+                    eventId,
+                    name: document.getElementById('fbName').value.trim(),
+                    overall: Number(document.getElementById('fbOverall').value),
+                    useful: Number(document.getElementById('fbUseful').value),
+                    org: Number(document.getElementById('fbOrg').value),
+                    learned: document.getElementById('fbLearned').value.trim(),
+                    suggestions: document.getElementById('fbSuggestions').value.trim(),
+                    timestamp: Date.now()
+                });
+                e.target.reset();
+                window.showToast('Thank you! Feedback saved to Firebase.');
+            } catch (err) { window.showToast(`Feedback error: ${err.message}`, 'error'); }
+            finally { btn.disabled = false; btn.textContent = 'Submit Feedback'; }
+        });
+
+        document.getElementById('studentLoginForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                await signInWithEmailAndPassword(auth, document.getElementById('stuEmail').value.trim(), document.getElementById('stuPass').value);
+                window.closeModal('studentAuthModal'); window.showToast('Signed in!');
+            } catch (err) { window.showToast(err.message, 'error'); }
+        });
+
+        window.doStudentSignOut = async () => {
+            try { await signOut(auth); } catch {}
+            signedProfile = null; signedEmail = '';
+            window.closeModal('studentAuthModal');
+            window.showToast('Signed out.');
+        };
+
+        function renderAll() {
+            window.renderEvents(); window.renderPasses(); window.renderCertificates();
+            if (!deepLinkHandled && events.length) {
+                const params = new URLSearchParams(location.search);
+                const evParam = params.get('event'), vParam = params.get('verify');
+                if (evParam) {
+                    const hit = events.find(e => e.id === evParam || e.eventCode === evParam);
+                    if (hit) { deepLinkHandled = true; window.openRegModal(hit.id); }
+                }
+                if (vParam) {
+                    deepLinkHandled = true;
+                    window.switchTab('certs');
+                    document.getElementById('verifyCertInput').value = vParam;
+                    window.lookupCertVerification(vParam);
+                }
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function bootLiveSync() {
+            if (booted) return;
+            booted = true;
+            const onErr = (err) => {
+                setSyncState(false, 'Firestore Error');
+                const b = document.getElementById('dbErrorBanner');
+                if (b) { b.textContent = `Firestore Error: ${err.message}`; b.classList.remove('hidden'); }
+            };
+            const bind = (col, setter) => onSnapshot(collection(db, col), (s) => {
+                setter(s.docs.map(d => ({ id: d.id, ...d.data() })));
+                setSyncState(true, 'Live Firebase');
+                renderAll();
+            }, onErr);
+
+            bind('events', v => events = v);
+            bind('event_registrations', v => registrations = v);
+            bind('event_certificates', v => certificates = v);
+        }
+
+        onAuthStateChanged(auth, async (u) => {
+            if (!u) {
+                // Public student portal uses a real Firebase guest session if not signed in
+                try { await signInAnonymously(auth); }
+                catch (err) { bootLiveSync(); }
+                return;
+            }
+            if (!u.isAnonymous) {
+                signedEmail = u.email || '';
+                document.getElementById('studentAuthLabel').textContent = signedEmail ? signedEmail.split('@')[0] : 'Student';
+                document.getElementById('stuModalEmail').textContent = `Signed in as ${signedEmail}`;
+                document.getElementById('stuSignedInBox').classList.remove('hidden');
+                document.getElementById('studentLoginForm').classList.add('hidden');
+                try {
+                    const snap = await getDoc(doc(db, 'users', u.uid));
+                    if (snap.exists()) signedProfile = snap.data();
+                } catch {}
+            } else {
+                signedProfile = null; signedEmail = '';
+                document.getElementById('studentAuthLabel').textContent = 'Sign In';
+                document.getElementById('stuSignedInBox').classList.add('hidden');
+                document.getElementById('studentLoginForm').classList.remove('hidden');
+            }
+            bootLiveSync();
+        });
+    </script>
+</body>
+</html>
