@@ -52,31 +52,77 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <span id="syncPill" class="px-2.5 py-1 rounded-full bg-slate-500/15 text-slate-400 text-[10px] font-extrabold">● Connecting</span>
+                <button id="btnSecurityTop" onclick="openSecurityModal()" class="hidden btn-glass px-3 py-1.5 text-[11px] font-bold flex items-center gap-1.5"><i data-lucide="fingerprint" class="w-3.5 h-3.5 text-emerald-400"></i> <span class="hidden sm:inline">Biometrics</span></button>
+                <button id="btnLockTop" onclick="lockPortal()" title="Lock Portal" class="hidden btn-glass px-3 py-1.5 text-[11px] font-bold flex items-center gap-1.5 text-amber-400"><i data-lucide="lock" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Lock</span></button>
                 <button onclick="document.getElementById('volAuthModal').classList.remove('hidden')" class="btn-glass px-3 py-1.5 text-[11px] font-bold flex items-center gap-1.5"><i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-400"></i> <span id="volUserLabel">Sign In</span></button>
                 <button onclick="toggleTheme()" aria-label="Toggle Theme" class="w-9 h-9 rounded-full btn-glass flex items-center justify-center"><i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i></button>
             </div>
         </div>
     </header>
 
-    <!-- VOLUNTEER AUTH GATE -->
+    <!-- VOLUNTEER AUTH & PASSWORD / BIOMETRIC LOCK GATE -->
     <section id="volAuthGate" class="flex-1 flex items-center justify-center p-4">
         <div class="os-card w-full max-w-md p-7 sm:p-8 space-y-5 border border-emerald-400/35">
             <div class="text-center space-y-2">
-                <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-400 flex items-center justify-center mx-auto"><i data-lucide="qr-code" class="w-7 h-7"></i></div>
-                <h2 class="text-xl font-display font-extrabold">Volunteer Check-In Login</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Sign in with your MET'S IEDC Volunteer, ExCom, Coordinator, or Admin account to record live QR attendance.</p>
+                <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-400 flex items-center justify-center mx-auto"><i data-lucide="shield-check" class="w-7 h-7"></i></div>
+                <h2 id="volGateTitle" class="text-xl font-display font-extrabold">Volunteer Password Gate</h2>
+                <p id="volGateSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Sign in with your account and enter the Volunteer Portal Password. Once unlocked, you can enable Fingerprint or Face ID.</p>
             </div>
+
+            <!-- Mode 1: Full Sign In + Portal Password -->
             <form id="volGateForm" class="space-y-3.5 text-xs">
-                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Email</label><input id="vgEmail" type="email" required placeholder="volunteer@metsiedc.in" class="os-input w-full px-3.5 py-2.5"></div>
-                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Password</label><input id="vgPass" type="password" required placeholder="••••••••" class="os-input w-full px-3.5 py-2.5"></div>
-                <button type="submit" id="vgBtn" class="w-full btn-primary py-3 font-bold uppercase tracking-wider">Open QR Scanner Desk</button>
+                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Volunteer Email</label><input id="vgEmail" type="email" required placeholder="volunteer@metsiedc.in" class="os-input w-full px-3.5 py-2.5"></div>
+                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Account Password</label><input id="vgPass" type="password" required placeholder="••••••••" class="os-input w-full px-3.5 py-2.5"></div>
+                <div><label class="block text-[10px] font-bold uppercase text-emerald-400 mb-1">Volunteer Portal Access Password *</label><input id="vgPortalPass" type="password" required placeholder="Enter Volunteer Portal Password" class="os-input w-full px-3.5 py-2.5 font-mono"></div>
+                <button type="submit" id="vgBtn" class="w-full btn-primary py-3 font-bold uppercase tracking-wider">Verify &amp; Open QR Desk</button>
             </form>
+
+            <!-- Mode 2: Returning Session Lock Screen (Biometric Fingerprint/Face ID + Portal Password) -->
+            <div id="volUnlockBox" class="hidden space-y-4 text-xs">
+                <div class="p-3.5 rounded-xl border border-emerald-400/25 text-center" style="background:var(--bg-inner)">
+                    <p class="text-[10px] uppercase font-bold text-slate-400">Signed In Account</p>
+                    <p id="volLockedEmail" class="font-bold text-sm mt-0.5">--</p>
+                </div>
+
+                <!-- 1-Tap Biometric Unlock (Shown when Fingerprint / Face ID is enrolled on this device) -->
+                <div id="volBiometricUnlockWrap" class="hidden space-y-2">
+                    <button type="button" id="btnVolBioUnlock" onclick="unlockWithBiometric()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-slate-950 font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg hover:brightness-110 transition-all">
+                        <i data-lucide="fingerprint" class="w-5 h-5"></i> Unlock with Fingerprint / Face ID
+                    </button>
+                    <div class="flex items-center gap-2 text-[10px] text-slate-400 uppercase font-bold"><span class="flex-1 h-px bg-slate-300 dark:bg-white/10"></span><span>Or use password</span><span class="flex-1 h-px bg-slate-300 dark:bg-white/10"></span></div>
+                </div>
+
+                <form id="volQuickUnlockForm" class="space-y-3">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-emerald-400 mb-1">Volunteer Portal Access Password</label>
+                        <input id="volQuickPass" type="password" required placeholder="Enter Portal Password" class="os-input w-full px-3.5 py-2.5 font-mono">
+                    </div>
+                    <button type="submit" id="volQuickUnlockBtn" class="w-full btn-primary py-3 font-bold uppercase tracking-wider">Unlock with Password</button>
+                </form>
+
+                <button type="button" onclick="doVolSignOut()" class="w-full py-2 text-[11px] font-bold text-slate-400 hover:text-rose-400 transition-colors">Sign Out &amp; Switch Account</button>
+            </div>
         </div>
     </section>
 
     <!-- LIVE VOLUNTEER WORKSPACE -->
     <main id="volWorkspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
         <div id="dbErrorBanner" class="hidden os-card p-4 border-rose-500/40 bg-rose-500/10 text-xs text-rose-400 font-semibold"></div>
+
+        <!-- Post-Password Biometric Enrollment Banner -->
+        <div id="bioEnrollBanner" class="hidden os-card p-4 border-emerald-400/40 bg-emerald-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0"><i data-lucide="fingerprint" class="w-5 h-5"></i></div>
+                <div>
+                    <p class="text-xs font-extrabold text-emerald-500 dark:text-emerald-300 uppercase tracking-wider">Enable Fingerprint / Face ID</p>
+                    <p class="text-xs text-slate-600 dark:text-slate-300">Password verified! Add your device's Fingerprint or Face ID for instant 1-tap unlock next time.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openSecurityModal()" class="btn-primary px-4 py-2 text-xs font-bold flex items-center gap-1.5"><i data-lucide="scan-face" class="w-4 h-4"></i> Add Fingerprint / Face</button>
+                <button onclick="document.getElementById('bioEnrollBanner').classList.add('hidden')" class="btn-glass p-2 text-slate-400"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </div>
+        </div>
 
         <!-- Event & Session Bar -->
         <section class="os-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -162,7 +208,44 @@
                 <button onclick="document.getElementById('volAuthModal').classList.add('hidden')" class="w-7 h-7 rounded-full btn-glass flex items-center justify-center"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
             </div>
             <p id="volModalEmail" class="font-bold">--</p>
+            <button onclick="document.getElementById('volAuthModal').classList.add('hidden'); openSecurityModal();" class="w-full btn-glass py-2.5 font-bold flex items-center justify-center gap-2 text-emerald-400"><i data-lucide="fingerprint" class="w-4 h-4"></i> Fingerprint / Face &amp; Password Settings</button>
+            <button onclick="document.getElementById('volAuthModal').classList.add('hidden'); lockPortal();" class="w-full btn-glass py-2.5 font-bold flex items-center justify-center gap-2 text-amber-400"><i data-lucide="lock" class="w-4 h-4"></i> Lock Desk Now</button>
             <button onclick="doVolSignOut()" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/30 font-bold uppercase transition-colors">Sign Out</button>
+        </div>
+    </div>
+
+    <!-- Security & Biometrics Modal (Add Fingerprint / Face ID & Manage Portal Password) -->
+    <div id="securityModal" class="fixed inset-0 bg-[#040714]/85 backdrop-blur-md z-[9996] hidden flex items-center justify-center p-4" onclick="if(event.target===this) this.classList.add('hidden')">
+        <div class="os-card w-full max-w-md p-6 sm:p-7 max-h-[90vh] overflow-y-auto space-y-5 border border-emerald-400/35 text-xs">
+            <div class="flex justify-between items-center border-b border-slate-200/70 dark:border-white/10 pb-3">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="fingerprint" class="w-5 h-5 text-emerald-400"></i>
+                    <h3 class="text-base font-display font-extrabold">Biometrics &amp; Portal Security</h3>
+                </div>
+                <button onclick="document.getElementById('securityModal').classList.add('hidden')" class="w-7 h-7 rounded-full btn-glass flex items-center justify-center"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </div>
+
+            <!-- Section 1: Add Fingerprint / Face ID (WebAuthn Platform Authenticator) -->
+            <div class="p-4 rounded-2xl border border-emerald-400/25 space-y-3" style="background:var(--bg-inner)">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Fingerprint / Face ID (WebAuthn)</p>
+                    <span id="bioSupportBadge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-500/20 text-slate-400">Checking...</span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">Register this device's built-in Fingerprint sensor, Face ID, Touch ID, or Windows Hello to unlock the Volunteer Desk without typing the password.</p>
+                <div class="flex gap-2">
+                    <input id="bioDeviceLabel" type="text" placeholder="Device label (e.g. My Phone)" class="os-input flex-1 px-3 py-2 text-xs">
+                    <button type="button" id="btnEnrollBio" onclick="enrollBiometric()" class="btn-primary px-4 py-2 font-bold whitespace-nowrap flex items-center gap-1.5"><i data-lucide="scan-face" class="w-4 h-4"></i> Add Biometric</button>
+                </div>
+                <div id="enrolledBioList" class="space-y-2 pt-1"></div>
+            </div>
+
+            <!-- Section 2: Update Volunteer Portal Password -->
+            <form id="changePortalPassForm" class="p-4 rounded-2xl border border-slate-200/70 dark:border-white/10 space-y-3" style="background:var(--bg-inner)">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Update Volunteer Portal Password</p>
+                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Current Portal Password</label><input id="cpOldPass" type="password" required placeholder="Current password" class="os-input w-full px-3 py-2 font-mono"></div>
+                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">New Portal Password (min 6 chars)</label><input id="cpNewPass" type="password" required minlength="6" placeholder="New password" class="os-input w-full px-3 py-2 font-mono"></div>
+                <button type="submit" id="btnChangePortalPass" class="w-full btn-glass py-2 font-bold uppercase text-amber-400">Save New Portal Password</button>
+            </form>
         </div>
     </div>
 
@@ -171,18 +254,36 @@
         window.showToast = (msg, type='info') => {
             const el = document.getElementById('osToast'); if (!el) return;
             el.textContent = msg;
-            el.className = `fixed top-5 left-1/2 -translate-x-1/2 z-[10000] px-5 py-2.5 rounded-full text-xs font-bold shadow-2xl border backdrop-blur-xl ${type==='error'?'bg-rose-600/95 border-rose-400/40 text-white':'bg-emerald-600/95 border-emerald-400/40 text-white'}`;
+            el.className = `fixed top-5 left-1/2 -translate-x-1/2 z-[10000] px-5 py-2.5 rounded-full text-xs font-bold shadow-2xl border backdrop-blur-xl ${type==='error'?'bg-rose-600/95 border-rose-400/40 text-white':'bg-gradient-to-r from-emerald-600 to-teal-600 border-emerald-400/40 text-white'}`;
             el.classList.remove('hidden'); clearTimeout(window._t); window._t = setTimeout(() => el.classList.add('hidden'), 3200);
         };
-        window.toggleTheme = () => { const d = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('iedc-theme', d?'dark':'light'); } catch {} const ic = document.getElementById('themeIcon'); if (ic) { ic.setAttribute('data-lucide', d?'moon':'sun'); if (window.lucide) lucide.createIcons(); } };
-        window.playBeep = (ok=true) => { try { const AC = window.AudioContext||window.webkitAudioContext; if (!AC) return; const c = new AC(), o = c.createOscillator(), g = c.createGain(); o.type=ok?'sine':'triangle'; o.frequency.setValueAtTime(ok?900:250, c.currentTime); g.gain.setValueAtTime(0.08, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime+0.15); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+0.16); } catch {} };
-        document.addEventListener('DOMContentLoaded', () => { if (window.lucide) lucide.createIcons(); });
+        window.toggleTheme = () => {
+            const d = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('iedc-theme', d ? 'dark' : 'light'); } catch {}
+            const ic = document.getElementById('themeIcon');
+            if (ic) { ic.setAttribute('data-lucide', d ? 'moon' : 'sun'); if (window.lucide) lucide.createIcons(); }
+        };
+        window.playBeep = (ok = true) => {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+                const ctx = new AC(), osc = ctx.createOscillator(), g = ctx.createGain();
+                osc.type = ok ? 'sine' : 'triangle'; osc.frequency.setValueAtTime(ok ? 880 : 260, ctx.currentTime);
+                g.gain.setValueAtTime(0.08, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+                osc.connect(g); g.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.17);
+            } catch {}
+        };
+        document.addEventListener('DOMContentLoaded', () => {
+            const isDark = document.documentElement.classList.contains('dark');
+            const ic = document.getElementById('themeIcon');
+            if (ic) ic.setAttribute('data-lucide', isDark ? 'moon' : 'sun');
+            if (window.lucide) lucide.createIcons();
+        });
     </script>
 
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { addDoc, setDoc, getDoc, deleteDoc, doc, collection, onSnapshot, initializeFirestore, getFirestore } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { doc, getDoc, setDoc, addDoc, deleteDoc, collection, onSnapshot, initializeFirestore, getFirestore } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAIn9hB7Hx4Nwwk5Ar9bE3tFuo40VkBcc8",
@@ -199,8 +300,275 @@
         try { db = initializeFirestore(app, { experimentalForceLongPolling: true }); }
         catch { db = getFirestore(app); }
 
-        let events = [], registrations = [], attendance = [], volEmail = '', unsubs = [];
+        let events = [], registrations = [], attendance = [], volEmail = '', volUid = '', unsubs = [];
         let scanner = null, running = false, facing = 'environment', lastScan = { t: '', ts: 0 };
+
+        // =========================================================
+        // PORTAL PASSWORD PROTECTION + WEBAUTHN FINGERPRINT / FACE ID
+        // =========================================================
+        const PORTAL_KEY = 'volunteer';
+        const DEFAULT_PORTAL_PASS = 'VOLUNTEER2026';
+        const SESSION_UNLOCK_KEY = 'iedc_event_vol_unlocked_v1';
+        const BIO_STORAGE_KEY = 'iedc_event_vol_biometrics_v1';
+        let storedPortalPassHash = '';
+        let unsubSecurity = null;
+
+        // Deterministic SHA-256 hex helper (Web Crypto with pure-JS fallback)
+        async function sha256Hex(text) {
+            const str = String(text || '');
+            if (window.crypto && crypto.subtle) {
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            let h = 2166136261;
+            for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+            return 'fnv_' + (h >>> 0).toString(16);
+        }
+
+        function bufToBase64Url(buf) {
+            const bytes = new Uint8Array(buf);
+            let bin = '';
+            bytes.forEach(b => bin += String.fromCharCode(b));
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+        }
+        function base64UrlToBuf(b64url) {
+            const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64url.length + 3) % 4);
+            const bin = atob(b64);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            return arr;
+        }
+
+        function getSavedBiometrics() {
+            try { return JSON.parse(localStorage.getItem(BIO_STORAGE_KEY) || '[]'); } catch { return []; }
+        }
+        function saveBiometrics(list) {
+            try { localStorage.setItem(BIO_STORAGE_KEY, JSON.stringify(list)); } catch {}
+        }
+        function getUserBiometrics(email) {
+            const low = String(email || '').toLowerCase();
+            return getSavedBiometrics().filter(c => (c.email || '').toLowerCase() === low);
+        }
+
+        async function loadExpectedPassHash() {
+            try {
+                const snap = await getDoc(doc(db, 'event_security', 'passcodes'));
+                if (snap.exists() && snap.data().volunteerPassHash) {
+                    storedPortalPassHash = snap.data().volunteerPassHash;
+                    return storedPortalPassHash;
+                }
+            } catch {}
+            if (!storedPortalPassHash) storedPortalPassHash = await sha256Hex(DEFAULT_PORTAL_PASS);
+            return storedPortalPassHash;
+        }
+
+        async function verifyPortalPassword(inputPass) {
+            const expected = await loadExpectedPassHash();
+            const enteredHash = await sha256Hex(String(inputPass || '').trim());
+            return enteredHash === expected;
+        }
+
+        function isSessionUnlocked(uid) {
+            try { return sessionStorage.getItem(SESSION_UNLOCK_KEY) === uid; } catch { return false; }
+        }
+        function setSessionUnlocked(uid) {
+            try {
+                if (uid) sessionStorage.setItem(SESSION_UNLOCK_KEY, uid);
+                else sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+            } catch {}
+        }
+
+        async function checkBiometricSupport() {
+            const badge = document.getElementById('bioSupportBadge');
+            const btn = document.getElementById('btnEnrollBio');
+            let supported = false;
+            try {
+                supported = !!(window.PublicKeyCredential && window.isSecureContext && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
+            } catch { supported = false; }
+            if (badge) {
+                badge.textContent = supported ? '● Available' : '● HTTPS Device Required';
+                badge.className = supported
+                    ? 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-400'
+                    : 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-400';
+            }
+            if (btn) btn.disabled = false;
+            return supported;
+        }
+
+        function renderEnrolledBiometrics() {
+            const listEl = document.getElementById('enrolledBioList');
+            const creds = getUserBiometrics(volEmail);
+            document.getElementById('bioEnrollBanner')?.classList.toggle('hidden', creds.length > 0);
+            if (!listEl) return;
+            if (!creds.length) {
+                listEl.innerHTML = '<p class="text-[11px] text-slate-400 italic">No Fingerprint / Face ID registered on this device yet.</p>';
+                return;
+            }
+            listEl.innerHTML = creds.map(c => `
+                <div class="p-2.5 rounded-xl border border-emerald-400/25 flex items-center justify-between gap-2 bg-emerald-500/5">
+                    <div class="min-w-0">
+                        <p class="font-bold text-xs truncate flex items-center gap-1.5"><i data-lucide="fingerprint" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i> ${window.esc(c.label || 'Biometric Device')}</p>
+                        <p class="text-[10px] text-slate-400 font-mono">Added ${new Date(c.createdAt).toLocaleDateString('en-IN')}</p>
+                    </div>
+                    <button type="button" onclick="removeBiometric('${window.esc(c.credId)}')" class="btn-glass px-2.5 py-1 text-[10px] font-bold text-rose-400">Remove</button>
+                </div>`).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        window.openSecurityModal = async () => {
+            document.getElementById('securityModal')?.classList.remove('hidden');
+            await checkBiometricSupport();
+            renderEnrolledBiometrics();
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.enrollBiometric = async () => {
+            if (!volUid || !volEmail) return window.showToast('Sign in first.', 'error');
+            if (!window.PublicKeyCredential || !navigator.credentials) {
+                return window.showToast('Biometrics require a modern HTTPS browser with Fingerprint or Face ID.', 'error');
+            }
+            const btn = document.getElementById('btnEnrollBio');
+            btn.disabled = true; btn.textContent = 'Scanning...';
+            try {
+                const avail = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+                if (!avail) throw new Error('No Fingerprint / Face ID hardware detected on this device or browser.');
+
+                const rpId = window.location.hostname;
+                if (!rpId) throw new Error('Open this page over HTTPS (e.g. GitHub Pages or localhost) to register Fingerprint / Face ID.');
+
+                const challenge = new Uint8Array(32);
+                crypto.getRandomValues(challenge);
+                const userIdBytes = new TextEncoder().encode(`${PORTAL_KEY}:${volUid}`).slice(0, 64);
+                const label = document.getElementById('bioDeviceLabel')?.value.trim() || (navigator.userAgent.includes('Mobile') ? 'My Mobile Device' : 'This Device');
+
+                const credential = await navigator.credentials.create({
+                    publicKey: {
+                        challenge,
+                        rp: { name: "MET'S IEDC Volunteer Desk", id: rpId },
+                        user: { id: userIdBytes, name: volEmail, displayName: volEmail.split('@')[0] },
+                        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+                        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+                        timeout: 60000,
+                        attestation: 'none'
+                    }
+                });
+
+                if (!credential || !credential.rawId) throw new Error('Biometric registration was cancelled.');
+                const credId = bufToBase64Url(credential.rawId);
+                const all = getSavedBiometrics().filter(c => c.credId !== credId);
+                const entry = { credId, email: volEmail, uid: volUid, label, createdAt: Date.now() };
+                all.push(entry);
+                saveBiometrics(all);
+
+                try {
+                    await setDoc(doc(db, 'event_biometrics', `${volUid}_${PORTAL_KEY}`), {
+                        uid: volUid, email: volEmail, portal: PORTAL_KEY, credentialId: credId, label, updatedAt: Date.now()
+                    }, { merge: true });
+                } catch {}
+
+                document.getElementById('bioDeviceLabel').value = '';
+                renderEnrolledBiometrics();
+                window.showToast('Fingerprint / Face ID enrolled! You can now unlock with biometrics.');
+            } catch (err) {
+                const msg = err.name === 'NotAllowedError'
+                    ? 'Biometric prompt cancelled or blocked by preview iframe. Open on HTTPS to enroll.'
+                    : (err.message || 'Biometric registration failed.');
+                window.showToast(msg, 'error');
+            } finally {
+                btn.disabled = false; btn.innerHTML = '<i data-lucide="scan-face" class="w-4 h-4"></i> Add Biometric';
+                if (window.lucide) lucide.createIcons();
+            }
+        };
+
+        window.removeBiometric = (credId) => {
+            saveBiometrics(getSavedBiometrics().filter(c => c.credId !== credId));
+            renderEnrolledBiometrics();
+            window.showToast('Biometric credential removed from this device.');
+        };
+
+        window.unlockWithBiometric = async () => {
+            const creds = getUserBiometrics(volEmail);
+            if (!creds.length) return window.showToast('No Fingerprint / Face ID enrolled on this device yet.', 'error');
+            const btn = document.getElementById('btnVolBioUnlock');
+            if (btn) { btn.disabled = true; btn.innerHTML = 'Verifying Fingerprint / Face...'; }
+            try {
+                const challenge = new Uint8Array(32);
+                crypto.getRandomValues(challenge);
+                const assertion = await navigator.credentials.get({
+                    publicKey: {
+                        challenge,
+                        rpId: window.location.hostname,
+                        allowCredentials: creds.map(c => ({ id: base64UrlToBuf(c.credId), type: 'public-key', transports: ['internal'] })),
+                        userVerification: 'required',
+                        timeout: 60000
+                    }
+                });
+                if (!assertion) throw new Error('Biometric verification cancelled.');
+                setSessionUnlocked(volUid);
+                enterUnlockedWorkspace();
+                window.showToast('Unlocked via Fingerprint / Face ID!');
+            } catch (err) {
+                window.showToast(err.name === 'NotAllowedError' ? 'Biometric verification cancelled. Use portal password.' : (err.message || 'Biometric unlock failed.'), 'error');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="fingerprint" class="w-5 h-5"></i> Unlock with Fingerprint / Face ID'; if (window.lucide) lucide.createIcons(); }
+            }
+        };
+
+        window.lockPortal = async () => {
+            if (running) await window.toggleCamera();
+            detachListeners();
+            setSessionUnlocked('');
+            showLockScreen();
+            window.showToast('Volunteer Desk locked.');
+        };
+
+        function showLockScreen() {
+            document.getElementById('volWorkspace').classList.add('hidden');
+            document.getElementById('btnSecurityTop').classList.add('hidden');
+            document.getElementById('btnLockTop').classList.add('hidden');
+            document.getElementById('volAuthGate').classList.remove('hidden');
+            document.getElementById('volGateForm').classList.add('hidden');
+            document.getElementById('volUnlockBox').classList.remove('hidden');
+            document.getElementById('volGateTitle').textContent = 'Unlock Volunteer Desk';
+            document.getElementById('volGateSubtitle').textContent = 'Verify with your Fingerprint / Face ID or enter the Volunteer Portal Password.';
+            document.getElementById('volLockedEmail').textContent = volEmail;
+            document.getElementById('volQuickPass').value = '';
+            const hasBio = getUserBiometrics(volEmail).length > 0;
+            document.getElementById('volBiometricUnlockWrap').classList.toggle('hidden', !hasBio);
+            setSyncState(false, 'Locked');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function enterUnlockedWorkspace() {
+            document.getElementById('volAuthGate').classList.add('hidden');
+            document.getElementById('volWorkspace').classList.remove('hidden');
+            document.getElementById('btnSecurityTop').classList.remove('hidden');
+            document.getElementById('btnLockTop').classList.remove('hidden');
+            renderEnrolledBiometrics();
+            attachLiveFirestore();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        document.getElementById('changePortalPassForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const oldP = document.getElementById('cpOldPass').value;
+            const newP = document.getElementById('cpNewPass').value.trim();
+            if (newP.length < 6) return window.showToast('Password must be at least 6 characters.', 'error');
+            const btn = document.getElementById('btnChangePortalPass');
+            btn.disabled = true; btn.textContent = 'Updating...';
+            try {
+                if (!(await verifyPortalPassword(oldP))) throw new Error('Current portal password is incorrect.');
+                const newHash = await sha256Hex(newP);
+                await setDoc(doc(db, 'event_security', 'passcodes'), { volunteerPassHash: newHash, updatedBy: volEmail, updatedAt: Date.now() }, { merge: true });
+                storedPortalPassHash = newHash;
+                e.target.reset();
+                window.showToast('Volunteer Portal Password updated!');
+            } catch (err) {
+                window.showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Save New Portal Password';
+            }
+        });
 
         function detachListeners() { unsubs.forEach(u => { try { u(); } catch {} }); unsubs = []; }
         function setSyncState(ok, label) {
@@ -376,35 +744,82 @@
 
         document.getElementById('volGateForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const btn = document.getElementById('vgBtn'); btn.disabled = true; btn.textContent = 'Signing in...';
-            try { await signInWithEmailAndPassword(auth, document.getElementById('vgEmail').value.trim(), document.getElementById('vgPass').value); window.showToast('Signed in!'); }
-            catch (err) { window.showToast(err.message, 'error'); }
-            finally { btn.disabled = false; btn.textContent = 'Open QR Scanner Desk'; }
+            const btn = document.getElementById('vgBtn'); btn.disabled = true; btn.textContent = 'Verifying...';
+            try {
+                const portalPass = document.getElementById('vgPortalPass').value;
+                const cred = await signInWithEmailAndPassword(auth, document.getElementById('vgEmail').value.trim(), document.getElementById('vgPass').value);
+                const okPass = await verifyPortalPassword(portalPass);
+                if (!okPass) {
+                    await signOut(auth);
+                    throw new Error('Incorrect Volunteer Portal Access Password.');
+                }
+                setSessionUnlocked(cred.user.uid);
+                volUid = cred.user.uid;
+                volEmail = cred.user.email || cred.user.uid;
+                document.getElementById('vgPortalPass').value = '';
+                enterUnlockedWorkspace();
+                window.showToast('Volunteer Desk unlocked!');
+            } catch (err) {
+                window.showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Verify & Open QR Desk';
+            }
+        });
+
+        document.getElementById('volQuickUnlockForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('volQuickUnlockBtn'); btn.disabled = true; btn.textContent = 'Checking...';
+            try {
+                const ok = await verifyPortalPassword(document.getElementById('volQuickPass').value);
+                if (!ok) throw new Error('Incorrect Volunteer Portal Password.');
+                setSessionUnlocked(volUid);
+                enterUnlockedWorkspace();
+                window.showToast('Volunteer Desk unlocked!');
+            } catch (err) {
+                window.showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Unlock with Password';
+            }
         });
 
         window.doVolSignOut = async () => {
             if (running) await window.toggleCamera();
             detachListeners();
+            setSessionUnlocked('');
             try { await signOut(auth); } catch {}
             document.getElementById('volAuthModal')?.classList.add('hidden');
             window.showToast('Signed out.');
         };
 
-        onAuthStateChanged(auth, (u) => {
+        onAuthStateChanged(auth, async (u) => {
             const gate = document.getElementById('volAuthGate');
             const work = document.getElementById('volWorkspace');
             if (!u || u.isAnonymous) {
                 detachListeners();
+                setSessionUnlocked('');
+                volUid = ''; volEmail = '';
                 document.getElementById('volUserLabel').textContent = 'Sign In';
+                document.getElementById('btnSecurityTop').classList.add('hidden');
+                document.getElementById('btnLockTop').classList.add('hidden');
                 setSyncState(false, 'Sign In Required');
                 work.classList.add('hidden'); gate.classList.remove('hidden');
+                document.getElementById('volGateForm').classList.remove('hidden');
+                document.getElementById('volUnlockBox').classList.add('hidden');
+                document.getElementById('volGateTitle').textContent = 'Volunteer Password Gate';
+                document.getElementById('volGateSubtitle').textContent = 'Sign in with your account and enter the Volunteer Portal Password. Once unlocked, you can enable Fingerprint or Face ID.';
                 return;
             }
+            volUid = u.uid;
             volEmail = u.email || u.uid;
             document.getElementById('volUserLabel').textContent = u.email ? u.email.split('@')[0] : 'Volunteer';
             document.getElementById('volModalEmail').textContent = `Signed in as ${volEmail}`;
-            gate.classList.add('hidden'); work.classList.remove('hidden');
-            attachLiveFirestore();
+            await loadExpectedPassHash();
+
+            if (isSessionUnlocked(u.uid)) {
+                enterUnlockedWorkspace();
+            } else {
+                showLockScreen();
+            }
         });
     </script>
 </body>
