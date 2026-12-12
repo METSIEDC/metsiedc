@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin &amp; CEO Event Approval | MET'S IEDC Event Hub</title>
+    <link rel="icon" type="image/png" href="assets/images/logos/MSEM-removebg-preview.png">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('iedc-theme') === 'light') document.documentElement.classList.remove('dark');
+                else document.documentElement.classList.add('dark');
+            } catch (e) {}
+        })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Plus Jakarta Sans', 'sans-serif'] } } }
+        };
+    </script>
+    <style>
+        :root { --bg-canvas:#eef2fb; --bg-card:rgba(255,255,255,0.92); --bg-inner:rgba(241,245,249,0.92); --bg-input:#ffffff; --border:rgba(15,23,42,0.1); --text:#0f172a; }
+        html.dark { --bg-canvas:#050816; --bg-card:rgba(16,24,52,0.8); --bg-inner:rgba(9,14,32,0.76); --bg-input:rgba(11,17,38,0.92); --border:rgba(245,158,11,0.22); --text:#f8fafc; }
+        body { background:var(--bg-canvas); color:var(--text); overflow-x:hidden; }
+        .os-backdrop { position:fixed; inset:0; z-index:-2; pointer-events:none; background:radial-gradient(circle at 80% 10%,rgba(245,158,11,0.18),transparent 45%),radial-gradient(circle at 18% 20%,rgba(124,58,237,0.22),transparent 46%),linear-gradient(180deg,#070d22,#040712); }
+        html:not(.dark) .os-backdrop { background:radial-gradient(circle at 80% 10%,rgba(253,230,138,0.45),transparent 45%),linear-gradient(180deg,#f3f6fd,#e9eef9); }
+        .os-card { background:var(--bg-card); backdrop-filter:blur(22px); border:1px solid var(--border); border-radius:1.5rem; box-shadow:0 16px 40px -12px rgba(0,0,0,0.45); }
+        .os-input { background:var(--bg-input); border:1px solid var(--border); color:var(--text); border-radius:0.85rem; }
+        .os-input:focus { outline:none; border-color:#f59e0b; box-shadow:0 0 0 3px rgba(245,158,11,0.2); }
+        html.dark select.os-input option { background:#0c132c; color:#f8fafc; }
+        html:not(.dark) select.os-input option { background:#ffffff; color:#0f172a; }
+        .btn-primary { background:linear-gradient(90deg,#2563eb,#5b52f0,#7c3aed); color:#fff; border-radius:0.9rem; box-shadow:0 8px 20px -6px rgba(99,102,241,0.6); transition:transform .16s,filter .16s; }
+        .btn-primary:hover:not(:disabled) { filter:brightness(1.08); transform:translateY(-1px); }
+        .btn-primary:disabled { opacity:0.55; cursor:not-allowed; }
+        .btn-glass { background:var(--bg-inner); color:var(--text); border:1px solid var(--border); border-radius:0.9rem; transition:all .16s; }
+        .btn-glass:hover { border-color:rgba(245,158,11,0.45); }
+        .tab-btn.active { background:linear-gradient(90deg,#d97706,#f59e0b); color:#0f172a !important; border-color:transparent; font-weight:800; }
+        .spinner { border:2px solid rgba(148,163,184,0.3); border-top:2px solid #f59e0b; border-radius:50%; width:18px; height:18px; animation:spin .8s linear infinite; display:inline-block; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+    <div class="os-backdrop"></div>
+    <div id="osToast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[10000] px-5 py-2.5 rounded-full text-xs font-bold shadow-2xl hidden border border-white/15 backdrop-blur-xl"></div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-[#040714]/80 backdrop-blur-md z-[10000] hidden flex items-center justify-center p-4">
+        <div class="os-card w-full max-w-sm p-6 text-center space-y-4 border border-amber-400/35">
+            <h3 id="cTitle" class="text-sm font-extrabold">Confirm Action</h3>
+            <p id="cMsg" class="text-xs text-slate-400 leading-relaxed">Are you sure?</p>
+            <div class="flex gap-2.5">
+                <button id="cNo" class="flex-1 btn-glass py-2 text-xs font-bold">Cancel</button>
+                <button id="cYes" class="flex-1 btn-primary py-2 text-xs font-bold">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Governance Bar -->
+    <header class="sticky top-0 z-30 border-b border-slate-200/70 dark:border-white/[0.08] backdrop-blur-xl bg-white/75 dark:bg-[#070d20]/85">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-lg">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-amber-500 dark:text-amber-400">MET'S IEDC Event Hub • Super Admin / IEDC CEO</p>
+                    <h1 class="text-base sm:text-lg font-display font-extrabold leading-tight">Event Approval &amp; Governance Console</h1>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <span id="syncPill" class="px-2.5 py-1 rounded-full bg-slate-500/15 text-slate-400 text-[10px] font-extrabold">● Connecting</span>
+                <button id="authTriggerBtn" onclick="openAuthModal()" class="btn-glass px-3 py-1.5 text-[11px] font-bold flex items-center gap-1.5">
+                    <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span id="adminLabel">Sign In</span>
+                </button>
+                <button onclick="toggleTheme()" aria-label="Toggle Theme" class="w-9 h-9 rounded-full btn-glass flex items-center justify-center"><i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- AUTHENTICATION GATE (Shown until signed in as Admin / CEO / Super Admin) -->
+    <section id="authGateView" class="flex-1 flex items-center justify-center p-4">
+        <div class="os-card w-full max-w-md p-7 sm:p-8 space-y-5 border border-amber-400/35">
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-400/35 text-amber-400 flex items-center justify-center mx-auto">
+                    <i data-lucide="shield-check" class="w-7 h-7"></i>
+                </div>
+                <h2 class="text-xl font-display font-extrabold">Super Admin &amp; IEDC CEO Login</h2>
+                <p id="authGateMsg" class="text-xs text-slate-500 dark:text-slate-400">Sign in with your authorized MET'S IEDC CEO or Admin account to review proposals and govern live events.</p>
+            </div>
+            <form id="gateLoginForm" class="space-y-3.5 text-xs">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Admin / CEO Email</label>
+                    <input id="gateEmail" type="email" required placeholder="ceo@metsiedc.in" class="os-input w-full px-3.5 py-2.5">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Password</label>
+                    <input id="gatePass" type="password" required placeholder="••••••••" class="os-input w-full px-3.5 py-2.5">
+                </div>
+                <button type="submit" id="gateLoginBtn" class="w-full btn-primary py-3 font-bold uppercase tracking-wider">Sign In to Approval Console</button>
+            </form>
+            <div id="unauthorizedBox" class="hidden p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400 space-y-2 text-center">
+                <p id="unauthorizedText">Your account does not have CEO or Super Admin permissions.</p>
+                <button onclick="doSignOut()" class="px-4 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500 hover:text-white font-bold uppercase text-[10px] transition-colors">Sign Out &amp; Switch Account</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN LIVE GOVERNANCE WORKSPACE -->
+    <main id="govWorkspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <!-- Live Firestore Error Banner -->
+        <div id="dbErrorBanner" class="hidden os-card p-4 border-rose-500/40 bg-rose-500/10 text-xs text-rose-400 font-semibold"></div>
+
+        <!-- Executive KPI Strip -->
+        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+            <div class="os-card p-4 border-amber-400/40"><p class="text-[10px] font-bold uppercase text-amber-400">Pending Approval</p><h3 id="kpiPending" class="text-2xl font-display font-extrabold text-amber-400 mt-1">0</h3></div>
+            <div class="os-card p-4"><p class="text-[10px] font-bold uppercase text-sky-400">Published / Live</p><h3 id="kpiPublished" class="text-2xl font-display font-extrabold text-sky-400 mt-1">0</h3></div>
+            <div class="os-card p-4"><p class="text-[10px] font-bold uppercase text-indigo-400">Total Regs</p><h3 id="kpiRegs" class="text-2xl font-display font-extrabold text-indigo-400 mt-1">0</h3></div>
+            <div class="os-card p-4"><p class="text-[10px] font-bold uppercase text-emerald-400">Verified Attended</p><h3 id="kpiAtt" class="text-2xl font-display font-extrabold text-emerald-400 mt-1">0</h3></div>
+            <div class="os-card p-4"><p class="text-[10px] font-bold uppercase text-violet-400">Reports To Review</p><h3 id="kpiReports" class="text-2xl font-display font-extrabold text-violet-400 mt-1">0</h3></div>
+            <div class="os-card p-4"><p class="text-[10px] font-bold uppercase text-slate-400">Archived Events</p><h3 id="kpiArchived" class="text-2xl font-display font-extrabold mt-1">0</h3></div>
+        </section>
+
+        <!-- Governance Tabs -->
+        <div class="flex flex-wrap gap-2">
+            <button onclick="switchTab('queue')" data-tab="queue" class="tab-btn active btn-glass px-4 py-2.5 text-xs font-bold flex items-center gap-1.5"><i data-lucide="shield-alert" class="w-4 h-4"></i> Event Approval Queue <span id="tabQueueBadge" class="px-1.5 py-0.5 rounded-full bg-black/20 text-[10px]">0</span></button>
+            <button onclick="switchTab('allEvents')" data-tab="allEvents" class="tab-btn btn-glass px-4 py-2.5 text-xs font-bold flex items-center gap-1.5"><i data-lucide="layers" class="w-4 h-4"></i> All Events Lifecycle</button>
+            <button onclick="switchTab('reportReviews')" data-tab="reportReviews" class="tab-btn btn-glass px-4 py-2.5 text-xs font-bold flex items-center gap-1.5"><i data-lucide="file-check-2" class="w-4 h-4"></i> Report Approvals</button>
+            <button onclick="switchTab('certGov')" data-tab="certGov" class="tab-btn btn-glass px-4 py-2.5 text-xs font-bold flex items-center gap-1.5"><i data-lucide="award" class="w-4 h-4"></i> Certificate Revocation</button>
+            <button onclick="switchTab('analytics')" data-tab="analytics" class="tab-btn btn-glass px-4 py-2.5 text-xs font-bold flex items-center gap-1.5"><i data-lucide="bar-chart-3" class="w-4 h-4"></i> Analytics &amp; Audit</button>
+        </div>
+
+        <!-- TAB 1: PENDING APPROVAL QUEUE -->
+        <section id="tab-queue" class="tab-pane space-y-4">
+            <div id="approvalQueueGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="col-span-full os-card p-12 text-center text-xs text-slate-400"><span class="spinner mr-2"></span> Loading live approval queue...</div>
+            </div>
+        </section>
+
+        <!-- TAB 2: ALL EVENTS LIFECYCLE CONTROL -->
+        <section id="tab-allEvents" class="tab-pane hidden space-y-4">
+            <div class="os-card overflow-x-auto">
+                <table class="w-full text-left min-w-[780px]">
+                    <thead class="text-[10px] uppercase font-bold text-slate-400 border-b border-slate-200/70 dark:border-white/10 bg-slate-900/5 dark:bg-white/[0.03]">
+                        <tr><th class="px-5 py-3.5">Event</th><th class="px-4">Schedule &amp; Venue</th><th class="px-4">Coordinator</th><th class="px-4">Lifecycle Status</th><th class="px-5 text-right">Actions</th></tr>
+                    </thead>
+                    <tbody id="allEventsBody" class="divide-y divide-slate-200/50 dark:divide-white/[0.06] text-xs"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 3: EVENT REPORT APPROVALS -->
+        <section id="tab-reportReviews" class="tab-pane hidden space-y-4">
+            <div id="reportReviewsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- TAB 4: CERTIFICATE GOVERNANCE -->
+        <section id="tab-certGov" class="tab-pane hidden">
+            <div class="os-card overflow-x-auto">
+                <table class="w-full text-left min-w-[640px]">
+                    <thead class="text-[10px] uppercase font-bold text-slate-400 border-b border-slate-200/70 dark:border-white/10 bg-slate-900/5 dark:bg-white/[0.03]">
+                        <tr><th class="px-5 py-3">Certificate ID</th><th class="px-4">Holder &amp; Event</th><th class="px-4">Type</th><th class="px-4 text-center">Status</th><th class="px-5 text-right">Governance</th></tr>
+                    </thead>
+                    <tbody id="certGovBody" class="divide-y divide-slate-200/50 dark:divide-white/[0.06] text-xs"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 5: ANALYTICS & AUDIT LOGS -->
+        <section id="tab-analytics" class="tab-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7 os-card p-6 space-y-4">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Registrations vs. Verified Attendance</h3>
+                <div class="h-64"><canvas id="govChart"></canvas></div>
+            </div>
+            <div class="lg:col-span-5 os-card p-6 space-y-3">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Live Audit Logs</h3>
+                <div id="auditLogsBox" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Account Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-[#040714]/80 backdrop-blur-md z-[9995] hidden flex items-center justify-center p-4" onclick="if(event.target===this) this.classList.add('hidden')">
+        <div class="os-card w-full max-w-sm p-6 space-y-4 border border-amber-400/35">
+            <div class="flex justify-between items-center border-b border-slate-200/70 dark:border-white/10 pb-3">
+                <h3 class="text-sm font-display font-bold">Account Session</h3>
+                <button onclick="document.getElementById('loginModal').classList.add('hidden')" class="w-7 h-7 rounded-full btn-glass flex items-center justify-center"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </div>
+            <div id="signedInAccountBox" class="hidden space-y-3 text-xs">
+                <div class="p-3.5 rounded-xl border border-white/10" style="background:var(--bg-inner)">
+                    <p class="text-[10px] text-slate-400 uppercase font-bold">Signed In As</p>
+                    <p id="modalUserEmail" class="font-bold mt-0.5">--</p>
+                    <p id="modalUserRole" class="text-[10px] font-mono text-amber-400 uppercase mt-0.5">--</p>
+                </div>
+                <button onclick="doSignOut()" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/30 font-bold uppercase transition-colors">Sign Out</button>
+            </div>
+            <form id="ceoLoginForm" class="space-y-3 text-xs">
+                <input id="ceoEmail" type="email" required placeholder="ceo@metsiedc.in" class="os-input w-full px-3.5 py-2.5">
+                <input id="ceoPass" type="password" required placeholder="Password" class="os-input w-full px-3.5 py-2.5">
+                <button type="submit" class="w-full btn-primary py-2.5 font-bold uppercase">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        window.esc = (s) => (s || '').toString().replace(/[&<>'"]/g, t => ({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' }[t] || t));
+        window.safeUrl = (u) => { try { const p = new URL(String(u||'').trim(), window.location.origin); return ['https:','http:','data:','blob:'].includes(p.protocol) ? p.href : '#'; } catch { return '#'; } };
+        window.showToast = (msg, type='info') => {
+            const el = document.getElementById('osToast'); if (!el) return;
+            el.textContent = msg;
+            el.className = `fixed top-5 left-1/2 -translate-x-1/2 z-[10000] px-5 py-2.5 rounded-full text-xs font-bold shadow-2xl border backdrop-blur-xl ${type==='error'?'bg-rose-600/95 border-rose-400/40 text-white':'bg-gradient-to-r from-amber-500 to-orange-600 border-amber-300/40 text-white'}`;
+            el.classList.remove('hidden'); clearTimeout(window._t); window._t = setTimeout(() => el.classList.add('hidden'), 3500);
+        };
+        window.customConfirm = (title, msg) => new Promise(res => {
+            const m = document.getElementById('confirmModal');
+            document.getElementById('cTitle').textContent = title; document.getElementById('cMsg').textContent = msg; m.classList.remove('hidden');
+            document.getElementById('cYes').onclick = () => { m.classList.add('hidden'); res(true); };
+            document.getElementById('cNo').onclick = () => { m.classList.add('hidden'); res(false); };
+        });
+        window.openAuthModal = () => document.getElementById('loginModal')?.classList.remove('hidden');
+        window.toggleTheme = () => { const d = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('iedc-theme', d?'dark':'light'); } catch {} const ic = document.getElementById('themeIcon'); if (ic) { ic.setAttribute('data-lucide', d?'moon':'sun'); if (window.lucide) lucide.createIcons(); } };
+        window.switchTab = (t) => {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+            document.getElementById('tab-' + t)?.classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+            if (t === 'analytics' && window.renderAnalyticsChart) window.renderAnalyticsChart();
+            if (window.lucide) lucide.createIcons();
+        };
+        document.addEventListener('DOMContentLoaded', () => { if (window.lucide) lucide.createIcons(); });
+    </script>
+
+    <script type="module">
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { doc, getDoc, setDoc, addDoc, deleteDoc, collection, onSnapshot, initializeFirestore, getFirestore } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAIn9hB7Hx4Nwwk5Ar9bE3tFuo40VkBcc8",
+            authDomain: "metsiedc-3010e.firebaseapp.com",
+            projectId: "metsiedc-3010e",
+            storageBucket: "metsiedc-3010e.firebasestorage.app",
+            messagingSenderId: "954403413150",
+            appId: "1:954403413150:web:2523a3377f15a3d6002f8f"
+        };
+
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        let db;
+        try { db = initializeFirestore(app, { experimentalForceLongPolling: true }); }
+        catch { db = getFirestore(app); }
+
+        let events = [], registrations = [], attendance = [], certificates = [], reports = [], auditLogs = [];
+        let actorEmail = '', actorRole = '', unsubs = [], chartInst = null;
+
+        function detachListeners() {
+            unsubs.forEach(u => { try { u(); } catch {} });
+            unsubs = [];
+        }
+
+        function setSyncState(ok, label) {
+            const p = document.getElementById('syncPill'); if (!p) return;
+            p.textContent = `● ${label}`;
+            p.className = ok
+                ? 'px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-extrabold'
+                : 'px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-400 text-[10px] font-extrabold';
+        }
+
+        function showDbError(msg) {
+            const el = document.getElementById('dbErrorBanner');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        async function logAudit(action, details) {
+            const entry = { action, details, actor: actorEmail || 'CEO', role: actorRole, timestamp: Date.now() };
+            try {
+                await addDoc(collection(db, 'event_audit_logs'), entry);
+                await addDoc(collection(db, 'logs'), { action: `[Event Hub] ${action}`, details, admin: actorEmail || 'CEO', timestamp: entry.timestamp });
+            } catch (err) {
+                console.error('Audit log error:', err);
+            }
+        }
+
+        window.decideEvent = async (id, newStatus) => {
+            const ev = events.find(x => x.id === id); if (!ev) return;
+            const remarks = document.getElementById(`rem-${id}`)?.value.trim() || '';
+            try {
+                await setDoc(doc(db, 'events', id), {
+                    status: newStatus,
+                    approvalRemarks: remarks,
+                    approvedBy: actorEmail,
+                    approvedAt: Date.now(),
+                    updatedAt: Date.now()
+                }, { merge: true });
+                await logAudit(`CEO Event ${newStatus}`, `${ev.name}${remarks ? ' — ' + remarks : ''}`);
+                window.showToast(newStatus === 'Published' ? `"${ev.name}" approved & published live!` : `"${ev.name}" returned to Draft.`);
+            } catch (err) {
+                window.showToast(`Failed to update event: ${err.message}`, 'error');
+            }
+        };
+
+        window.overrideEventStatus = async (id, st) => {
+            const ev = events.find(x => x.id === id); if (!ev) return;
+            try {
+                await setDoc(doc(db, 'events', id), { status: st, updatedAt: Date.now() }, { merge: true });
+                await logAudit('Lifecycle Override', `${ev.name} → ${st}`);
+                window.showToast(`${ev.name} → ${st}`);
+            } catch (err) {
+                window.showToast(`Failed to change status: ${err.message}`, 'error');
+            }
+        };
+
+        window.deleteEvent = async (id) => {
+            const ev = events.find(x => x.id === id); if (!ev) return;
+            if (!(await window.customConfirm('Delete Event Permanently', `Delete "${ev.name}" from Firestore?`))) return;
+            try {
+                await deleteDoc(doc(db, 'events', id));
+                await logAudit('Event Deleted', ev.name);
+                window.showToast('Event deleted from database.');
+            } catch (err) {
+                window.showToast(`Delete failed: ${err.message}`, 'error');
+            }
+        };
+
+        window.decideReport = async (repId, evId, status) => {
+            const remarks = document.getElementById(`reprem-${repId}`)?.value.trim() || '';
+            try {
+                await setDoc(doc(db, 'event_reports', repId), {
+                    status, adminRemarks: remarks, reviewedBy: actorEmail, reviewedAt: Date.now(), updatedAt: Date.now()
+                }, { merge: true });
+                if (status === 'Approved') {
+                    await setDoc(doc(db, 'events', evId), { status: 'Archived', updatedAt: Date.now() }, { merge: true });
+                }
+                await logAudit(`Report ${status}`, `Event ${evId}`);
+                window.showToast(status === 'Approved' ? 'Report Approved & Event Archived!' : 'Report returned for revision.');
+            } catch (err) {
+                window.showToast(`Report action failed: ${err.message}`, 'error');
+            }
+        };
+
+        window.toggleCertRevoke = async (id, revoke) => {
+            const c = certificates.find(x => x.id === id); if (!c) return;
+            try {
+                await setDoc(doc(db, 'event_certificates', id), { status: revoke ? 'Revoked' : 'Active', updatedAt: Date.now() }, { merge: true });
+                await logAudit(revoke ? 'Certificate Revoked' : 'Certificate Restored', c.certId);
+                window.showToast(revoke ? `Revoked ${c.certId}` : `Restored ${c.certId}`);
+            } catch (err) {
+                window.showToast(`Certificate update failed: ${err.message}`, 'error');
+            }
+        };
+
+        window.renderAnalyticsChart = () => {
+            if (typeof Chart === 'undefined') return;
+            const canvas = document.getElementById('govChart'); if (!canvas) return;
+            const labels = events.map(e => (e.name || 'Event').slice(0, 18));
+            const regCounts = events.map(e => registrations.filter(r => r.eventId === e.id && r.status === 'Confirmed').length);
+            const attCounts = events.map(e => new Set(attendance.filter(a => a.eventId === e.id).map(a => a.regId)).size);
+            if (chartInst) chartInst.destroy();
+            chartInst = new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: 'Confirmed Regs', data: regCounts, backgroundColor: '#6366f1', borderRadius: 6 },
+                        { label: 'Verified Attended', data: attCounts, backgroundColor: '#10b981', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#94a3b8' } } },
+                    scales: { x: { ticks: { color: '#94a3b8' } }, y: { beginAtZero: true, ticks: { stepSize: 1, color: '#94a3b8' } } }
+                }
+            });
+        };
+
+        function renderAll() {
+            const sortedEvents = [...events].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            const pending = sortedEvents.filter(e => e.status === 'Pending Approval');
+            const published = sortedEvents.filter(e => ['Published', 'Ongoing'].includes(e.status));
+            const subReports = reports.filter(r => r.status === 'Submitted');
+            const archived = sortedEvents.filter(e => e.status === 'Archived');
+
+            document.getElementById('kpiPending').textContent = pending.length;
+            document.getElementById('tabQueueBadge').textContent = pending.length;
+            document.getElementById('kpiPublished').textContent = published.length;
+            document.getElementById('kpiRegs').textContent = registrations.length;
+            document.getElementById('kpiAtt').textContent = new Set(attendance.map(a => `${a.eventId}_${a.regId}`)).size;
+            document.getElementById('kpiReports').textContent = subReports.length;
+            document.getElementById('kpiArchived').textContent = archived.length;
+
+            // 1. Approval Queue
+            document.getElementById('approvalQueueGrid').innerHTML = pending.length ? pending.map(e => `
+                <article class="os-card overflow-hidden border-amber-400/40 flex flex-col">
+                    <div class="h-44 bg-slate-900 relative">
+                        <img src="${window.safeUrl(e.posterUrl)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x400/101836/fcd34d?text=Event+Proposal'">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase">Pending CEO Approval</span>
+                        <span class="absolute bottom-2.5 left-3 text-[11px] font-mono text-white font-bold bg-black/70 px-2.5 py-0.5 rounded">${window.esc(e.eventCode)} • ${window.esc(e.category)}</span>
+                    </div>
+                    <div class="p-6 space-y-3.5 flex-1 flex flex-col justify-between">
+                        <div class="space-y-2">
+                            <h3 class="text-lg font-display font-extrabold">${window.esc(e.name)}</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-300 leading-relaxed">${window.esc(e.description)}</p>
+                            <div class="grid grid-cols-2 gap-2 text-[11px] p-3 rounded-xl border border-slate-200/70 dark:border-white/10" style="background:var(--bg-inner)">
+                                <div>📅 ${window.esc(e.startDate)} • ${window.esc(e.time)}</div>
+                                <div>📍 ${window.esc(e.venue)}</div>
+                                <div>👤 Coord: <strong>${window.esc(e.coordinator)}</strong></div>
+                                <div>👥 Capacity: ${e.capacity} • ${e.attMode==='session'?'Session QR':'Single QR'}</div>
+                            </div>
+                        </div>
+                        <div class="space-y-2.5 pt-3 border-t border-slate-200/70 dark:border-white/10">
+                            <input id="rem-${e.id}" placeholder="Approval note or revision feedback for coordinator..." class="os-input w-full px-3.5 py-2 text-xs">
+                            <div class="flex gap-2">
+                                <button onclick="decideEvent('${e.id}','Published')" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold uppercase">✓ Approve &amp; Publish</button>
+                                <button onclick="decideEvent('${e.id}','Draft')" class="flex-1 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/30 text-xs font-bold uppercase transition-colors">Return for Revision</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>`).join('') : '<div class="col-span-full os-card p-12 text-center text-xs text-slate-400 font-bold uppercase">No events currently waiting in the CEO approval queue.</div>';
+
+            // 2. All Events Lifecycle Table
+            document.getElementById('allEventsBody').innerHTML = sortedEvents.length ? sortedEvents.map(e => `
+                <tr>
+                    <td class="px-5 py-3.5"><div class="font-bold">${window.esc(e.name)}</div><div class="text-[10px] font-mono text-indigo-400">${window.esc(e.eventCode)} • ${window.esc(e.category)}</div></td>
+                    <td class="px-4">${window.esc(e.startDate)} • ${window.esc(e.venue)}</td>
+                    <td class="px-4">${window.esc(e.coordinator)}</td>
+                    <td class="px-4"><select onchange="overrideEventStatus('${e.id}', this.value)" class="os-input px-2.5 py-1.5 text-[11px] font-bold">${['Draft','Pending Approval','Published','Registration Closed','Ongoing','Completed','Archived'].map(s => `<option ${e.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
+                    <td class="px-5 text-right"><button onclick="deleteEvent('${e.id}')" class="btn-glass px-3 py-1.5 text-[10px] font-bold text-rose-400">Delete</button></td>
+                </tr>`).join('') : '<tr><td colspan="5" class="text-center py-8 text-slate-400">No events created in Firestore yet.</td></tr>';
+
+            // 3. Report Approvals
+            document.getElementById('reportReviewsGrid').innerHTML = reports.length ? reports.map(r => {
+                const ev = events.find(e => e.id === r.eventId);
+                return `<div class="os-card p-6 space-y-3">
+                    <div class="flex justify-between items-start gap-2">
+                        <div><span class="text-[10px] font-mono text-indigo-400">${window.esc(ev?.eventCode || r.eventId)}</span><h4 class="font-display font-extrabold text-base">${window.esc(ev?.name || r.eventId)}</h4></div>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${r.status==='Approved'?'bg-emerald-500/20 text-emerald-400':r.status==='Returned'?'bg-rose-500/20 text-rose-400':'bg-amber-500/20 text-amber-400'}">${window.esc(r.status)}</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-300 leading-relaxed">${window.esc(r.summary)}</p>
+                    <p class="text-xs text-slate-400 whitespace-pre-line">${window.esc(r.outcomes)}</p>
+                    <div class="flex flex-wrap gap-3 text-[11px]">
+                        ${r.photosUrl ? `<a href="${window.safeUrl(r.photosUrl)}" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:underline font-bold">📷 Event Photos</a>` : ''}
+                        ${r.docsUrl ? `<a href="${window.safeUrl(r.docsUrl)}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline font-bold">📄 Supporting Docs</a>` : ''}
+                    </div>
+                    <input id="reprem-${r.id}" value="${window.esc(r.adminRemarks||'')}" placeholder="Remarks for coordinator..." class="os-input w-full px-3.5 py-2 text-xs">
+                    <div class="flex gap-2">
+                        <button onclick="decideReport('${r.id}','${r.eventId}','Approved')" class="flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold uppercase">Approve &amp; Archive</button>
+                        <button onclick="decideReport('${r.id}','${r.eventId}','Returned')" class="flex-1 py-2 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-400/30 text-xs font-bold uppercase">Return</button>
+                    </div>
+                </div>`;
+            }).join('') : '<div class="col-span-full os-card p-10 text-center text-xs text-slate-400">No event reports submitted yet.</div>';
+
+            // 4. Certificate Governance
+            document.getElementById('certGovBody').innerHTML = certificates.length ? certificates.map(c => {
+                const rev = c.status === 'Revoked';
+                return `<tr>
+                    <td class="px-5 py-3 font-mono font-bold ${rev?'text-rose-400 line-through':'text-amber-400'}">${window.esc(c.certId)}</td>
+                    <td class="px-4"><strong>${window.esc(c.holderName)}</strong> — ${window.esc(c.eventName)}</td>
+                    <td class="px-4">${window.esc(c.certType)}</td>
+                    <td class="px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${rev?'bg-rose-500/20 text-rose-400':'bg-emerald-500/20 text-emerald-400'}">${window.esc(c.status||'Active')}</span></td>
+                    <td class="px-5 text-right"><button onclick="toggleCertRevoke('${c.id}', ${!rev})" class="btn-glass px-3 py-1 text-[10px] font-bold ${rev?'text-emerald-400':'text-rose-400'}">${rev?'Restore':'Revoke'}</button></td>
+                </tr>`;
+            }).join('') : '<tr><td colspan="5" class="text-center py-8 text-slate-400">No certificates issued yet.</td></tr>';
+
+            // 5. Audit Logs
+            const logs = [...auditLogs].sort((a,b) => (b.timestamp||0) - (a.timestamp||0)).slice(0, 20);
+            document.getElementById('auditLogsBox').innerHTML = logs.length ? logs.map(l => `
+                <div class="p-3 rounded-xl border border-slate-200/70 dark:border-white/10 text-xs" style="background:var(--bg-inner)">
+                    <div class="flex justify-between"><span class="font-bold text-amber-500 dark:text-amber-400 uppercase text-[10px]">${window.esc(l.action)}</span><span class="text-[9px] font-mono text-slate-400">${l.timestamp?new Date(l.timestamp).toLocaleString():''}</span></div>
+                    <p class="mt-0.5">${window.esc(l.details)}</p>
+                    <p class="text-[10px] text-slate-400 font-mono">By ${window.esc(l.actor)}</p>
+                </div>`).join('') : '<p class="text-xs text-slate-400 text-center py-4">No audit entries yet.</p>';
+
+            if (!document.getElementById('tab-analytics').classList.contains('hidden')) window.renderAnalyticsChart();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function attachLiveFirestore() {
+            detachListeners();
+            document.getElementById('dbErrorBanner')?.classList.add('hidden');
+            const onErr = (err) => {
+                setSyncState(false, 'Firestore Error');
+                showDbError(`Live Firestore Error: ${err.message}`);
+            };
+            const bind = (col, setter) => unsubs.push(onSnapshot(collection(db, col), (s) => {
+                setter(s.docs.map(d => ({ id: d.id, ...d.data() })));
+                setSyncState(true, 'Live Firebase');
+                renderAll();
+            }, onErr));
+
+            bind('events', v => events = v);
+            bind('event_registrations', v => registrations = v);
+            bind('event_attendance', v => attendance = v);
+            bind('event_certificates', v => certificates = v);
+            bind('event_reports', v => reports = v);
+            bind('event_audit_logs', v => auditLogs = v);
+        }
+
+        async function handleEmailLogin(email, pass, btn) {
+            if (btn) { btn.disabled = true; btn.textContent = 'Signing in...'; }
+            try {
+                await signInWithEmailAndPassword(auth, email.trim(), pass);
+                document.getElementById('loginModal')?.classList.add('hidden');
+                window.showToast('Signed in successfully!');
+            } catch (err) {
+                window.showToast(err.message, 'error');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
+            }
+        }
+
+        document.getElementById('gateLoginForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleEmailLogin(document.getElementById('gateEmail').value, document.getElementById('gatePass').value, document.getElementById('gateLoginBtn'));
+        });
+        document.getElementById('ceoLoginForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleEmailLogin(document.getElementById('ceoEmail').value, document.getElementById('ceoPass').value, e.target.querySelector('button[type="submit"]'));
+        });
+
+        window.doSignOut = async () => {
+            detachListeners();
+            try { await signOut(auth); } catch {}
+            document.getElementById('loginModal')?.classList.add('hidden');
+            window.showToast('Signed out.');
+        };
+
+        onAuthStateChanged(auth, async (u) => {
+            const gate = document.getElementById('authGateView');
+            const work = document.getElementById('govWorkspace');
+            const unauthBox = document.getElementById('unauthorizedBox');
+            const gateForm = document.getElementById('gateLoginForm');
+            const signedBox = document.getElementById('signedInAccountBox');
+            const modalForm = document.getElementById('ceoLoginForm');
+
+            if (!u || u.isAnonymous) {
+                detachListeners();
+                actorEmail = ''; actorRole = '';
+                document.getElementById('adminLabel').textContent = 'Sign In';
+                setSyncState(false, 'Sign In Required');
+                work.classList.add('hidden');
+                gate.classList.remove('hidden');
+                gateForm.classList.remove('hidden');
+                unauthBox.classList.add('hidden');
+                signedBox.classList.add('hidden');
+                modalForm.classList.remove('hidden');
+                return;
+            }
+
+            actorEmail = u.email || u.uid;
+            document.getElementById('adminLabel').textContent = u.email ? u.email.split('@')[0] : 'Admin';
+            document.getElementById('modalUserEmail').textContent = actorEmail;
+            signedBox.classList.remove('hidden');
+            modalForm.classList.add('hidden');
+
+            try {
+                const uSnap = await getDoc(doc(db, 'users', u.uid));
+                const role = uSnap.exists() ? String(uSnap.data().role || '').trim().toLowerCase() : '';
+                actorRole = role || 'user';
+                document.getElementById('modalUserRole').textContent = `Role: ${actorRole}`;
+
+                const allowed = ['admin', 'super_admin', 'ceo'].includes(role) || role.includes('ceo') || role.includes('admin');
+                if (!allowed) {
+                    detachListeners();
+                    work.classList.add('hidden');
+                    gate.classList.remove('hidden');
+                    gateForm.classList.add('hidden');
+                    unauthBox.classList.remove('hidden');
+                    document.getElementById('unauthorizedText').textContent = `Signed in as ${actorEmail} (Role: ${actorRole}). Only IEDC CEO or Super Admin accounts can approve events.`;
+                    setSyncState(false, 'Access Denied');
+                    return;
+                }
+
+                gate.classList.add('hidden');
+                work.classList.remove('hidden');
+                attachLiveFirestore();
+            } catch (err) {
+                setSyncState(false, 'Auth Check Failed');
+                window.showToast(`Role verification failed: ${err.message}`, 'error');
+            }
+        });
+    </script>
+</body>
+</html>
