@@ -55,25 +55,57 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <span id="syncPill" class="px-2.5 py-1 rounded-full bg-slate-500/15 text-slate-400 text-[10px] font-extrabold">● Connecting</span>
+                <button id="btnSecurityTop" onclick="openSecurityModal()" class="hidden btn-glass px-3 py-1.5 text-[11px] font-bold flex items-center gap-1.5"><i data-lucide="fingerprint" class="w-3.5 h-3.5 text-indigo-400"></i> <span class="hidden sm:inline">Biometrics</span></button>
+                <button id="btnLockTop" onclick="lockPortal()" title="Lock Workspace" class="hidden btn-glass px-3 py-1.5 text-[11px] font-bold flex items-center gap-1.5 text-amber-400"><i data-lucide="lock" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Lock</span></button>
                 <button onclick="openAuthModal()" class="btn-glass px-3 py-1.5 text-[11px] font-bold flex items-center gap-1.5"><i data-lucide="user-check" class="w-3.5 h-3.5 text-indigo-400"></i> <span id="coordUserLabel">Sign In</span></button>
                 <button onclick="toggleTheme()" aria-label="Toggle Theme" class="w-9 h-9 rounded-full btn-glass flex items-center justify-center"><i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i></button>
             </div>
         </div>
     </header>
 
-    <!-- COORDINATOR SIGN-IN GATE -->
+    <!-- COORDINATOR SIGN-IN & PASSWORD / BIOMETRIC LOCK GATE -->
     <section id="coordAuthGate" class="flex-1 flex items-center justify-center p-4">
         <div class="os-card w-full max-w-md p-7 sm:p-8 space-y-5 border border-indigo-400/35">
             <div class="text-center space-y-2">
-                <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-400/35 text-indigo-400 flex items-center justify-center mx-auto"><i data-lucide="calendar-cog" class="w-7 h-7"></i></div>
-                <h2 class="text-xl font-display font-extrabold">Event Coordinator Login</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Sign in with your MET'S IEDC Coordinator, ExCom, Faculty, or Admin account to create and manage real events.</p>
+                <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-400/35 text-indigo-400 flex items-center justify-center mx-auto"><i data-lucide="shield-check" class="w-7 h-7"></i></div>
+                <h2 id="coordGateTitle" class="text-xl font-display font-extrabold">Event Coordinator Password Gate</h2>
+                <p id="coordGateSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Sign in with your Coordinator account and enter the Coordinator Portal Password. Once unlocked, you can enable Fingerprint or Face ID.</p>
             </div>
+
+            <!-- Mode 1: Full Sign In + Portal Password -->
             <form id="coordGateLoginForm" class="space-y-3.5 text-xs">
                 <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Email</label><input id="cgEmail" type="email" required placeholder="coordinator@metsiedc.in" class="os-input w-full px-3.5 py-2.5"></div>
-                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Password</label><input id="cgPass" type="password" required placeholder="••••••••" class="os-input w-full px-3.5 py-2.5"></div>
-                <button type="submit" id="cgBtn" class="w-full btn-primary py-3 font-bold uppercase tracking-wider">Sign In to Coordinator Workspace</button>
+                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Account Password</label><input id="cgPass" type="password" required placeholder="••••••••" class="os-input w-full px-3.5 py-2.5"></div>
+                <div><label class="block text-[10px] font-bold uppercase text-indigo-400 mb-1">Coordinator Portal Access Password *</label><input id="cgPortalPass" type="password" required placeholder="Enter Coordinator Portal Password" class="os-input w-full px-3.5 py-2.5 font-mono"></div>
+                <button type="submit" id="cgBtn" class="w-full btn-primary py-3 font-bold uppercase tracking-wider">Verify &amp; Open Workspace</button>
             </form>
+
+            <!-- Mode 2: Returning Session Lock Screen (Fingerprint / Face ID + Portal Password) -->
+            <div id="coordUnlockBox" class="hidden space-y-4 text-xs">
+                <div class="p-3.5 rounded-xl border border-indigo-400/25 text-center" style="background:var(--bg-inner)">
+                    <p class="text-[10px] uppercase font-bold text-slate-400">Signed In Coordinator</p>
+                    <p id="coordLockedEmail" class="font-bold text-sm mt-0.5">--</p>
+                </div>
+
+                <!-- 1-Tap Biometric Unlock -->
+                <div id="coordBiometricUnlockWrap" class="hidden space-y-2">
+                    <button type="button" id="btnCoordBioUnlock" onclick="unlockWithBiometric()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-600 text-white font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg hover:brightness-110 transition-all">
+                        <i data-lucide="fingerprint" class="w-5 h-5"></i> Unlock with Fingerprint / Face ID
+                    </button>
+                    <div class="flex items-center gap-2 text-[10px] text-slate-400 uppercase font-bold"><span class="flex-1 h-px bg-slate-300 dark:bg-white/10"></span><span>Or use password</span><span class="flex-1 h-px bg-slate-300 dark:bg-white/10"></span></div>
+                </div>
+
+                <form id="coordQuickUnlockForm" class="space-y-3">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-indigo-400 mb-1">Coordinator Portal Access Password</label>
+                        <input id="coordQuickPass" type="password" required placeholder="Enter Portal Password" class="os-input w-full px-3.5 py-2.5 font-mono">
+                    </div>
+                    <button type="submit" id="coordQuickUnlockBtn" class="w-full btn-primary py-3 font-bold uppercase tracking-wider">Unlock with Password</button>
+                </form>
+
+                <button type="button" onclick="doCoordSignOut()" class="w-full py-2 text-[11px] font-bold text-slate-400 hover:text-rose-400 transition-colors">Sign Out &amp; Switch Account</button>
+            </div>
+
             <div id="coordDeniedBox" class="hidden p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400 text-center space-y-2">
                 <p id="coordDeniedText">Account does not have Event Coordinator permissions.</p>
                 <button onclick="doCoordSignOut()" class="px-4 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500 hover:text-white font-bold uppercase text-[10px]">Sign Out</button>
@@ -84,6 +116,21 @@
     <!-- LIVE COORDINATOR WORKSPACE -->
     <main id="coordWorkspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
         <div id="dbErrorBanner" class="hidden os-card p-4 border-rose-500/40 bg-rose-500/10 text-xs text-rose-400 font-semibold"></div>
+
+        <!-- Post-Password Biometric Enrollment Banner -->
+        <div id="bioEnrollBanner" class="hidden os-card p-4 border-indigo-400/40 bg-indigo-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0"><i data-lucide="fingerprint" class="w-5 h-5"></i></div>
+                <div>
+                    <p class="text-xs font-extrabold text-indigo-500 dark:text-indigo-300 uppercase tracking-wider">Enable Fingerprint / Face ID</p>
+                    <p class="text-xs text-slate-600 dark:text-slate-300">Password verified! Add your device's Fingerprint or Face ID for instant 1-tap unlock next time.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openSecurityModal()" class="btn-primary px-4 py-2 text-xs font-bold flex items-center gap-1.5"><i data-lucide="scan-face" class="w-4 h-4"></i> Add Fingerprint / Face</button>
+                <button onclick="document.getElementById('bioEnrollBanner').classList.add('hidden')" class="btn-glass p-2 text-slate-400"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </div>
+        </div>
 
         <!-- Coordinator Tab Bar -->
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -110,14 +157,21 @@
             <div class="flex flex-wrap gap-2.5 justify-between">
                 <div class="flex flex-wrap gap-2">
                     <select id="partEventSel" onchange="renderParticipants()" class="os-input px-3.5 py-2 text-xs font-semibold min-w-[200px]"></select>
-                    <input id="partSearch" oninput="renderParticipants()" placeholder="Search name, Reg ID, college..." class="os-input px-3.5 py-2 text-xs">
+                    <input id="partSearch" oninput="renderParticipants()" placeholder="Search name, Reg ID, UTR, college..." class="os-input px-3.5 py-2 text-xs">
+                    <select id="partStatusFilter" onchange="renderParticipants()" class="os-input px-3 py-2 text-xs font-semibold">
+                        <option value="all">All Statuses</option>
+                        <option value="Pending Payment">Pending Payment</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Waitlisted">Waitlisted</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
                 </div>
                 <button onclick="exportPartCSV()" class="btn-primary px-4 py-2 text-xs font-bold flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i> Export CSV</button>
             </div>
             <div class="os-card overflow-x-auto">
-                <table class="w-full text-left min-w-[780px]">
+                <table class="w-full text-left min-w-[920px]">
                     <thead class="text-[10px] uppercase font-bold text-slate-400 border-b border-slate-200/70 dark:border-white/10 bg-slate-900/5 dark:bg-white/[0.03]">
-                        <tr><th class="px-5 py-3.5">Participant &amp; Reg ID</th><th class="px-4">College / Dept</th><th class="px-4">Team</th><th class="px-4 text-center">Reg Status</th><th class="px-4 text-center">Attendance</th><th class="px-5 text-right">Actions</th></tr>
+                        <tr><th class="px-5 py-3.5">Participant &amp; Reg ID</th><th class="px-4">College / Dept</th><th class="px-4">Team &amp; Answers</th><th class="px-4">Payment / UTR</th><th class="px-4 text-center">Status &amp; Att.</th><th class="px-5 text-right">Actions</th></tr>
                     </thead>
                     <tbody id="coordPartBody" class="divide-y divide-slate-200/50 dark:divide-white/[0.06] text-xs"></tbody>
                 </table>
@@ -183,15 +237,15 @@
             <form id="coordEventForm" class="space-y-3.5 text-xs">
                 <input type="hidden" id="evId">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="sm:col-span-2"><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Event Name *</label><input id="evName" required class="os-input w-full px-3.5 py-2.5" placeholder="e.g. IDEAORA 26"></div>
-                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Event ID</label><input id="evCode" readonly class="os-input w-full px-3.5 py-2.5 font-mono opacity-80"></div>
+                    <div class="sm:col-span-2"><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Event Name *</label><input id="evName" required placeholder="e.g. IDEAORA 26" class="os-input w-full px-3.5 py-2.5"></div>
+                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Event ID (Auto)</label><input id="evCode" readonly class="os-input w-full px-3.5 py-2.5 font-mono opacity-80"></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Category</label><select id="evCategory" class="os-input w-full px-3 py-2.5 font-semibold"><option>Workshop</option><option>Competition</option><option>Hackathon</option><option>Seminar</option><option>Webinar</option><option>Bootcamp</option></select></div>
+                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Category *</label><select id="evCategory" class="os-input w-full px-3 py-2.5 font-semibold"><option>Workshop</option><option>Competition</option><option>Hackathon</option><option>Seminar</option><option>Webinar</option><option>Bootcamp</option></select></div>
                     <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Organiser *</label><input id="evOrganiser" required value="MET'S IEDC" class="os-input w-full px-3.5 py-2.5"></div>
-                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Coordinator *</label><input id="evCoordinator" required class="os-input w-full px-3.5 py-2.5" placeholder="Your Name"></div>
+                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Coordinator *</label><input id="evCoordinator" required placeholder="Your Name" class="os-input w-full px-3.5 py-2.5"></div>
                 </div>
-                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Description *</label><textarea id="evDesc" rows="3" required class="os-input w-full p-3"></textarea></div>
+                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Description *</label><textarea id="evDesc" rows="3" required placeholder="Complete event overview, rules &amp; agenda..." class="os-input w-full p-3"></textarea></div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Start Date *</label><input id="evStart" type="date" required class="os-input w-full px-3 py-2"></div>
                     <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">End Date *</label><input id="evEnd" type="date" required class="os-input w-full px-3 py-2"></div>
@@ -199,16 +253,99 @@
                     <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Reg Deadline *</label><input id="evDeadline" type="date" required class="os-input w-full px-3 py-2"></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Venue / Link *</label><input id="evVenue" required class="os-input w-full px-3.5 py-2.5"></div>
+                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Venue / Online Link *</label><input id="evVenue" required placeholder="Seminar Hall, MET'S SoE" class="os-input w-full px-3.5 py-2.5"></div>
                     <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Capacity *</label><input id="evCapacity" type="number" min="1" value="100" required class="os-input w-full px-3.5 py-2.5"></div>
                     <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Eligibility *</label><input id="evEligibility" required value="Open to All Students" class="os-input w-full px-3.5 py-2.5"></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Reg Type</label><select id="evRegType" class="os-input w-full px-3 py-2.5 font-semibold"><option>Both</option><option>Individual</option><option>Team</option></select></div>
-                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Certificates</label><select id="evCertPolicy" class="os-input w-full px-3 py-2.5 font-semibold"><option>Participation &amp; Winner</option><option>Participation Only</option><option>None</option></select></div>
-                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">QR Attendance</label><select id="evAttMode" onchange="document.getElementById('evSessWrap').classList.toggle('hidden', this.value!=='session')" class="os-input w-full px-3 py-2.5 font-semibold"><option value="single">Single-Event QR</option><option value="session">Session-Wise QR</option></select></div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Registration Format</label>
+                        <select id="evRegType" onchange="toggleFormatOptions()" class="os-input w-full px-3 py-2.5 font-semibold">
+                            <option value="Individual">Individual Only</option>
+                            <option value="Team">Team Only</option>
+                            <option value="Both">Individual or Team</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Entry Fee Type</label>
+                        <select id="evFeeType" onchange="toggleFormatOptions()" class="os-input w-full px-3 py-2.5 font-semibold">
+                            <option value="free">Free Event</option>
+                            <option value="paid">Paid Event (UPI)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">QR Attendance</label>
+                        <select id="evAttMode" onchange="document.getElementById('evSessWrap').classList.toggle('hidden', this.value!=='session')" class="os-input w-full px-3 py-2.5 font-semibold">
+                            <option value="single">Single-Event QR</option>
+                            <option value="session">Session-Wise QR</option>
+                        </select>
+                    </div>
                 </div>
+
+                <!-- Team Size Settings (Shown for Team / Both) -->
+                <div id="evTeamConfigWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl border border-indigo-400/25 bg-indigo-500/10">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-indigo-300 mb-1">Min Team Members</label>
+                        <input id="evMinTeam" type="number" min="2" max="15" value="2" class="os-input w-full px-3.5 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-indigo-300 mb-1">Max Team Members</label>
+                        <input id="evMaxTeam" type="number" min="2" max="20" value="4" class="os-input w-full px-3.5 py-2">
+                    </div>
+                </div>
+
+                <!-- Paid Event UPI Payment Configuration -->
+                <div id="evPaymentConfigWrap" class="hidden space-y-3 p-4 rounded-xl border border-amber-400/30 bg-amber-500/10">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5"><i data-lucide="indian-rupee" class="w-3.5 h-3.5"></i> Paid Event UPI Payment Settings</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fee Amount (₹) *</label>
+                            <input id="evFeeAmount" type="number" min="1" placeholder="e.g. 150" class="os-input w-full px-3.5 py-2 font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fee Applies</label>
+                            <select id="evFeeMode" class="os-input w-full px-3 py-2 font-semibold">
+                                <option value="per_person">Per Person</option>
+                                <option value="per_team">Flat Per Team / Entry</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Certificates</label>
+                            <select id="evCertPolicy" class="os-input w-full px-3 py-2 font-semibold"><option>Participation &amp; Winner</option><option>Participation Only</option><option>None</option></select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Receiver UPI ID *</label>
+                            <input id="evUpiId" type="text" placeholder="e.g. metsiedc@oksbi" class="os-input w-full px-3.5 py-2 font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">UPI Payee Name</label>
+                            <input id="evUpiName" type="text" value="MET'S IEDC" class="os-input w-full px-3.5 py-2">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Certificate Policy (Visible when Free Event is selected so user can still set it) -->
+                <div id="evFreeCertWrap">
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Certificates Policy</label>
+                    <select id="evFreeCertPolicy" onchange="document.getElementById('evCertPolicy').value=this.value" class="os-input w-full px-3 py-2.5 font-semibold"><option>Participation &amp; Winner</option><option>Participation Only</option><option>None</option></select>
+                </div>
+
                 <div id="evSessWrap" class="hidden"><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Sessions (Comma separated)</label><input id="evSessions" value="Morning Session, Afternoon Session" class="os-input w-full px-3.5 py-2"></div>
+
+                <!-- Custom Event-Specific Registration Fields Builder -->
+                <div class="p-4 rounded-xl border border-slate-200/70 dark:border-white/10 space-y-3" style="background:var(--bg-inner)">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-400">Custom Registration Fields (Optional)</p>
+                            <p class="text-[10px] text-slate-400">Add event-specific questions (e.g. Project Idea, GitHub URL, T-Shirt Size, Track).</p>
+                        </div>
+                        <button type="button" onclick="addCustomFieldRow()" class="btn-glass px-3 py-1.5 text-[10px] font-bold uppercase flex items-center gap-1"><i data-lucide="plus" class="w-3 h-3 text-indigo-400"></i> Add Field</button>
+                    </div>
+                    <div id="customFieldsBuilderList" class="space-y-2"></div>
+                </div>
+
                 <div>
                     <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Event Poster (Cloud Upload or Direct URL)</label>
                     <div class="flex gap-2">
@@ -237,7 +374,51 @@
                 <p id="modalCoordEmail" class="font-bold mt-0.5">--</p>
                 <p id="modalCoordRole" class="text-[10px] font-mono text-indigo-400 uppercase mt-0.5">--</p>
             </div>
+            <button onclick="closeModal('authModal'); openSecurityModal();" class="w-full btn-glass py-2.5 font-bold flex items-center justify-center gap-2 text-indigo-400"><i data-lucide="fingerprint" class="w-4 h-4"></i> Fingerprint / Face &amp; Password Settings</button>
+            <button onclick="closeModal('authModal'); lockPortal();" class="w-full btn-glass py-2.5 font-bold flex items-center justify-center gap-2 text-amber-400"><i data-lucide="lock" class="w-4 h-4"></i> Lock Workspace Now</button>
             <button onclick="doCoordSignOut()" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/30 font-bold uppercase transition-colors">Sign Out</button>
+        </div>
+    </div>
+
+    <!-- Security & Biometrics Modal (Add Fingerprint / Face ID & Manage Portal Passwords) -->
+    <div id="securityModal" class="fixed inset-0 bg-[#040714]/85 backdrop-blur-md z-[9996] hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('securityModal')">
+        <div class="os-card w-full max-w-md p-6 sm:p-7 max-h-[90vh] overflow-y-auto space-y-5 border border-indigo-400/35 text-xs">
+            <div class="flex justify-between items-center border-b border-slate-200/70 dark:border-white/10 pb-3">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="fingerprint" class="w-5 h-5 text-indigo-400"></i>
+                    <h3 class="text-base font-display font-extrabold">Biometrics &amp; Portal Security</h3>
+                </div>
+                <button onclick="closeModal('securityModal')" class="w-7 h-7 rounded-full btn-glass flex items-center justify-center"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </div>
+
+            <!-- Section 1: Add Fingerprint / Face ID -->
+            <div class="p-4 rounded-2xl border border-indigo-400/25 space-y-3" style="background:var(--bg-inner)">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-400">Fingerprint / Face ID (WebAuthn)</p>
+                    <span id="bioSupportBadge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-500/20 text-slate-400">Checking...</span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">Register your device's Fingerprint sensor, Face ID, Touch ID, or Windows Hello to unlock the Coordinator Workspace with 1 tap.</p>
+                <div class="flex gap-2">
+                    <input id="bioDeviceLabel" type="text" placeholder="Device label (e.g. My Laptop)" class="os-input flex-1 px-3 py-2 text-xs">
+                    <button type="button" id="btnEnrollBio" onclick="enrollBiometric()" class="btn-primary px-4 py-2 font-bold whitespace-nowrap flex items-center gap-1.5"><i data-lucide="scan-face" class="w-4 h-4"></i> Add Biometric</button>
+                </div>
+                <div id="enrolledBioList" class="space-y-2 pt-1"></div>
+            </div>
+
+            <!-- Section 2: Update Coordinator or Volunteer Portal Passwords -->
+            <form id="changePortalPassForm" class="p-4 rounded-2xl border border-slate-200/70 dark:border-white/10 space-y-3" style="background:var(--bg-inner)">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Update Portal Access Password</p>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Target Portal</label>
+                    <select id="cpTargetPortal" class="os-input w-full px-3 py-2 font-semibold">
+                        <option value="coordinator">Coordinator Portal Password</option>
+                        <option value="volunteer">Volunteer Portal Password</option>
+                    </select>
+                </div>
+                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Current Coordinator Password (to authorize)</label><input id="cpOldPass" type="password" required placeholder="Current Coordinator Password" class="os-input w-full px-3 py-2 font-mono"></div>
+                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">New Password (min 6 chars)</label><input id="cpNewPass" type="password" required minlength="6" placeholder="New password" class="os-input w-full px-3 py-2 font-mono"></div>
+                <button type="submit" id="btnChangePortalPass" class="w-full btn-glass py-2 font-bold uppercase text-amber-400">Save New Password</button>
+            </form>
         </div>
     </div>
 
@@ -266,6 +447,51 @@
             window.selectedPosterFile = f;
             document.getElementById('posterMsg').textContent = `✓ Selected for cloud upload: ${f.name}`;
         };
+
+        // Per-Event Format & Custom Registration Fields Builder
+        window.customFieldsDraft = [];
+        window.toggleFormatOptions = () => {
+            const regType = document.getElementById('evRegType')?.value || 'Individual';
+            const feeType = document.getElementById('evFeeType')?.value || 'free';
+            const isTeam = regType === 'Team' || regType === 'Both';
+            const isPaid = feeType === 'paid';
+            document.getElementById('evTeamConfigWrap')?.classList.toggle('hidden', !isTeam);
+            document.getElementById('evPaymentConfigWrap')?.classList.toggle('hidden', !isPaid);
+            document.getElementById('evFreeCertWrap')?.classList.toggle('hidden', isPaid);
+            const feeInp = document.getElementById('evFeeAmount'), upiInp = document.getElementById('evUpiId');
+            if (feeInp) feeInp.required = isPaid;
+            if (upiInp) upiInp.required = isPaid;
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.renderCustomFieldsBuilder = () => {
+            const box = document.getElementById('customFieldsBuilderList'); if (!box) return;
+            if (!window.customFieldsDraft.length) {
+                box.innerHTML = '<p class="text-[11px] text-slate-400 italic">Standard fields (Name, Email, Mobile, College, Dept, Sem) are included automatically.</p>';
+                return;
+            }
+            box.innerHTML = window.customFieldsDraft.map((f, idx) => `
+                <div class="p-2.5 rounded-xl border border-slate-200/70 dark:border-white/10 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white/40 dark:bg-black/20">
+                    <input type="text" value="${window.esc(f.label)}" oninput="window.customFieldsDraft[${idx}].label=this.value" placeholder="Field Label (e.g. GitHub / Track)" class="sm:col-span-4 os-input px-2.5 py-1.5 text-[11px]">
+                    <select onchange="window.customFieldsDraft[${idx}].type=this.value; renderCustomFieldsBuilder();" class="sm:col-span-3 os-input px-2 py-1.5 text-[11px]">
+                        <option value="text" ${f.type==='text'?'selected':''}>Short Text</option>
+                        <option value="textarea" ${f.type==='textarea'?'selected':''}>Paragraph</option>
+                        <option value="select" ${f.type==='select'?'selected':''}>Dropdown</option>
+                        <option value="url" ${f.type==='url'?'selected':''}>Link / URL</option>
+                        <option value="number" ${f.type==='number'?'selected':''}>Number</option>
+                    </select>
+                    <input type="text" value="${window.esc(f.options||'')}" oninput="window.customFieldsDraft[${idx}].options=this.value" placeholder="${f.type==='select'?'Options: A, B, C':'Placeholder (optional)'}" class="sm:col-span-3 os-input px-2.5 py-1.5 text-[11px]">
+                    <div class="sm:col-span-2 flex items-center justify-end gap-2">
+                        <label class="inline-flex items-center gap-1 text-[10px] text-slate-400 cursor-pointer"><input type="checkbox" ${f.required?'checked':''} onchange="window.customFieldsDraft[${idx}].required=this.checked" class="accent-indigo-600"> Req</label>
+                        <button type="button" onclick="window.customFieldsDraft.splice(${idx},1); renderCustomFieldsBuilder();" class="text-rose-400 hover:text-rose-300 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                </div>`).join('');
+            if (window.lucide) lucide.createIcons();
+        };
+        window.addCustomFieldRow = () => {
+            window.customFieldsDraft.push({ id: 'cf_' + Date.now() + '_' + window.customFieldsDraft.length, label: '', type: 'text', options: '', required: false });
+            window.renderCustomFieldsBuilder();
+        };
         document.addEventListener('DOMContentLoaded', () => { if (window.lucide) lucide.createIcons(); });
     </script>
 
@@ -293,7 +519,271 @@
         const storage = getStorage(app);
 
         let events = [], registrations = [], attendance = [], certificates = [], reports = [], feedbacks = [];
-        let coordEmail = '', coordName = '', unsubs = [];
+        let coordEmail = '', coordName = '', coordUid = '', unsubs = [];
+
+        // =========================================================
+        // PORTAL PASSWORD PROTECTION + WEBAUTHN FINGERPRINT / FACE ID
+        // =========================================================
+        const PORTAL_KEY = 'coordinator';
+        const DEFAULT_PORTAL_PASS = 'COORDINATOR2026';
+        const SESSION_UNLOCK_KEY = 'iedc_event_coord_unlocked_v1';
+        const BIO_STORAGE_KEY = 'iedc_event_coord_biometrics_v1';
+        let storedPortalPassHash = '';
+
+        async function sha256Hex(text) {
+            const str = String(text || '');
+            if (window.crypto && crypto.subtle) {
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            let h = 2166136261;
+            for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+            return 'fnv_' + (h >>> 0).toString(16);
+        }
+
+        function bufToBase64Url(buf) {
+            const bytes = new Uint8Array(buf);
+            let bin = '';
+            bytes.forEach(b => bin += String.fromCharCode(b));
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+        }
+        function base64UrlToBuf(b64url) {
+            const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64url.length + 3) % 4);
+            const bin = atob(b64);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            return arr;
+        }
+
+        function getSavedBiometrics() {
+            try { return JSON.parse(localStorage.getItem(BIO_STORAGE_KEY) || '[]'); } catch { return []; }
+        }
+        function saveBiometrics(list) {
+            try { localStorage.setItem(BIO_STORAGE_KEY, JSON.stringify(list)); } catch {}
+        }
+        function getUserBiometrics(email) {
+            const low = String(email || '').toLowerCase();
+            return getSavedBiometrics().filter(c => (c.email || '').toLowerCase() === low);
+        }
+
+        async function loadExpectedPassHash() {
+            try {
+                const snap = await getDoc(doc(db, 'event_security', 'passcodes'));
+                if (snap.exists() && snap.data().coordinatorPassHash) {
+                    storedPortalPassHash = snap.data().coordinatorPassHash;
+                    return storedPortalPassHash;
+                }
+            } catch {}
+            if (!storedPortalPassHash) storedPortalPassHash = await sha256Hex(DEFAULT_PORTAL_PASS);
+            return storedPortalPassHash;
+        }
+
+        async function verifyPortalPassword(inputPass) {
+            const expected = await loadExpectedPassHash();
+            const enteredHash = await sha256Hex(String(inputPass || '').trim());
+            return enteredHash === expected;
+        }
+
+        function isSessionUnlocked(uid) {
+            try { return sessionStorage.getItem(SESSION_UNLOCK_KEY) === uid; } catch { return false; }
+        }
+        function setSessionUnlocked(uid) {
+            try {
+                if (uid) sessionStorage.setItem(SESSION_UNLOCK_KEY, uid);
+                else sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+            } catch {}
+        }
+
+        async function checkBiometricSupport() {
+            const badge = document.getElementById('bioSupportBadge');
+            let supported = false;
+            try {
+                supported = !!(window.PublicKeyCredential && window.isSecureContext && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
+            } catch { supported = false; }
+            if (badge) {
+                badge.textContent = supported ? '● Available' : '● HTTPS Device Required';
+                badge.className = supported
+                    ? 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-400'
+                    : 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-400';
+            }
+            return supported;
+        }
+
+        function renderEnrolledBiometrics() {
+            const listEl = document.getElementById('enrolledBioList');
+            const creds = getUserBiometrics(coordEmail);
+            document.getElementById('bioEnrollBanner')?.classList.toggle('hidden', creds.length > 0);
+            if (!listEl) return;
+            if (!creds.length) {
+                listEl.innerHTML = '<p class="text-[11px] text-slate-400 italic">No Fingerprint / Face ID registered on this device yet.</p>';
+                return;
+            }
+            listEl.innerHTML = creds.map(c => `
+                <div class="p-2.5 rounded-xl border border-indigo-400/25 flex items-center justify-between gap-2 bg-indigo-500/5">
+                    <div class="min-w-0">
+                        <p class="font-bold text-xs truncate flex items-center gap-1.5"><i data-lucide="fingerprint" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i> ${window.esc(c.label || 'Biometric Device')}</p>
+                        <p class="text-[10px] text-slate-400 font-mono">Added ${new Date(c.createdAt).toLocaleDateString('en-IN')}</p>
+                    </div>
+                    <button type="button" onclick="removeBiometric('${window.esc(c.credId)}')" class="btn-glass px-2.5 py-1 text-[10px] font-bold text-rose-400">Remove</button>
+                </div>`).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        window.openSecurityModal = async () => {
+            document.getElementById('securityModal')?.classList.remove('hidden');
+            await checkBiometricSupport();
+            renderEnrolledBiometrics();
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.enrollBiometric = async () => {
+            if (!coordUid || !coordEmail) return window.showToast('Sign in first.', 'error');
+            if (!window.PublicKeyCredential || !navigator.credentials) {
+                return window.showToast('Biometrics require a modern HTTPS browser with Fingerprint or Face ID.', 'error');
+            }
+            const btn = document.getElementById('btnEnrollBio');
+            btn.disabled = true; btn.textContent = 'Scanning...';
+            try {
+                const avail = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+                if (!avail) throw new Error('No Fingerprint / Face ID hardware detected on this device or browser.');
+
+                const rpId = window.location.hostname;
+                if (!rpId) throw new Error('Open this page over HTTPS (e.g. GitHub Pages or localhost) to register Fingerprint / Face ID.');
+
+                const challenge = new Uint8Array(32);
+                crypto.getRandomValues(challenge);
+                const userIdBytes = new TextEncoder().encode(`${PORTAL_KEY}:${coordUid}`).slice(0, 64);
+                const label = document.getElementById('bioDeviceLabel')?.value.trim() || (navigator.userAgent.includes('Mobile') ? 'My Mobile Device' : 'This Device');
+
+                const credential = await navigator.credentials.create({
+                    publicKey: {
+                        challenge,
+                        rp: { name: "MET'S IEDC Coordinator Workspace", id: rpId },
+                        user: { id: userIdBytes, name: coordEmail, displayName: coordName || coordEmail.split('@')[0] },
+                        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+                        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+                        timeout: 60000,
+                        attestation: 'none'
+                    }
+                });
+
+                if (!credential || !credential.rawId) throw new Error('Biometric registration was cancelled.');
+                const credId = bufToBase64Url(credential.rawId);
+                const all = getSavedBiometrics().filter(c => c.credId !== credId);
+                all.push({ credId, email: coordEmail, uid: coordUid, label, createdAt: Date.now() });
+                saveBiometrics(all);
+
+                try {
+                    await setDoc(doc(db, 'event_biometrics', `${coordUid}_${PORTAL_KEY}`), {
+                        uid: coordUid, email: coordEmail, portal: PORTAL_KEY, credentialId: credId, label, updatedAt: Date.now()
+                    }, { merge: true });
+                } catch {}
+
+                document.getElementById('bioDeviceLabel').value = '';
+                renderEnrolledBiometrics();
+                window.showToast('Fingerprint / Face ID enrolled! You can now unlock with biometrics.');
+            } catch (err) {
+                const msg = err.name === 'NotAllowedError'
+                    ? 'Biometric prompt cancelled or blocked by preview iframe. Open on HTTPS to enroll.'
+                    : (err.message || 'Biometric registration failed.');
+                window.showToast(msg, 'error');
+            } finally {
+                btn.disabled = false; btn.innerHTML = '<i data-lucide="scan-face" class="w-4 h-4"></i> Add Biometric';
+                if (window.lucide) lucide.createIcons();
+            }
+        };
+
+        window.removeBiometric = (credId) => {
+            saveBiometrics(getSavedBiometrics().filter(c => c.credId !== credId));
+            renderEnrolledBiometrics();
+            window.showToast('Biometric credential removed from this device.');
+        };
+
+        window.unlockWithBiometric = async () => {
+            const creds = getUserBiometrics(coordEmail);
+            if (!creds.length) return window.showToast('No Fingerprint / Face ID enrolled on this device yet.', 'error');
+            const btn = document.getElementById('btnCoordBioUnlock');
+            if (btn) { btn.disabled = true; btn.innerHTML = 'Verifying Fingerprint / Face...'; }
+            try {
+                const challenge = new Uint8Array(32);
+                crypto.getRandomValues(challenge);
+                const assertion = await navigator.credentials.get({
+                    publicKey: {
+                        challenge,
+                        rpId: window.location.hostname,
+                        allowCredentials: creds.map(c => ({ id: base64UrlToBuf(c.credId), type: 'public-key', transports: ['internal'] })),
+                        userVerification: 'required',
+                        timeout: 60000
+                    }
+                });
+                if (!assertion) throw new Error('Biometric verification cancelled.');
+                setSessionUnlocked(coordUid);
+                enterUnlockedWorkspace();
+                window.showToast('Unlocked via Fingerprint / Face ID!');
+            } catch (err) {
+                window.showToast(err.name === 'NotAllowedError' ? 'Biometric verification cancelled. Use portal password.' : (err.message || 'Biometric unlock failed.'), 'error');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="fingerprint" class="w-5 h-5"></i> Unlock with Fingerprint / Face ID'; if (window.lucide) lucide.createIcons(); }
+            }
+        };
+
+        window.lockPortal = () => {
+            detachListeners();
+            setSessionUnlocked('');
+            showLockScreen();
+            window.showToast('Coordinator Workspace locked.');
+        };
+
+        function showLockScreen() {
+            document.getElementById('coordWorkspace').classList.add('hidden');
+            document.getElementById('btnSecurityTop').classList.add('hidden');
+            document.getElementById('btnLockTop').classList.add('hidden');
+            document.getElementById('coordAuthGate').classList.remove('hidden');
+            document.getElementById('coordGateLoginForm').classList.add('hidden');
+            document.getElementById('coordDeniedBox').classList.add('hidden');
+            document.getElementById('coordUnlockBox').classList.remove('hidden');
+            document.getElementById('coordGateTitle').textContent = 'Unlock Coordinator Workspace';
+            document.getElementById('coordGateSubtitle').textContent = 'Verify with Fingerprint / Face ID or enter the Coordinator Portal Password.';
+            document.getElementById('coordLockedEmail').textContent = coordEmail;
+            document.getElementById('coordQuickPass').value = '';
+            const hasBio = getUserBiometrics(coordEmail).length > 0;
+            document.getElementById('coordBiometricUnlockWrap').classList.toggle('hidden', !hasBio);
+            setSyncState(false, 'Locked');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function enterUnlockedWorkspace() {
+            document.getElementById('coordAuthGate').classList.add('hidden');
+            document.getElementById('coordWorkspace').classList.remove('hidden');
+            document.getElementById('btnSecurityTop').classList.remove('hidden');
+            document.getElementById('btnLockTop').classList.remove('hidden');
+            renderEnrolledBiometrics();
+            attachLiveFirestore();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        document.getElementById('changePortalPassForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const target = document.getElementById('cpTargetPortal').value;
+            const oldP = document.getElementById('cpOldPass').value;
+            const newP = document.getElementById('cpNewPass').value.trim();
+            if (newP.length < 6) return window.showToast('Password must be at least 6 characters.', 'error');
+            const btn = document.getElementById('btnChangePortalPass');
+            btn.disabled = true; btn.textContent = 'Updating...';
+            try {
+                if (!(await verifyPortalPassword(oldP))) throw new Error('Current Coordinator Portal Password is incorrect.');
+                const newHash = await sha256Hex(newP);
+                const fieldKey = target === 'volunteer' ? 'volunteerPassHash' : 'coordinatorPassHash';
+                await setDoc(doc(db, 'event_security', 'passcodes'), { [fieldKey]: newHash, updatedBy: coordEmail, updatedAt: Date.now() }, { merge: true });
+                if (target === 'coordinator') storedPortalPassHash = newHash;
+                e.target.reset();
+                window.showToast(`${target === 'volunteer' ? 'Volunteer' : 'Coordinator'} Portal Password updated!`);
+            } catch (err) {
+                window.showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Save New Password';
+            }
+        });
 
         function detachListeners() { unsubs.forEach(u => { try { u(); } catch {} }); unsubs = []; }
         function setSyncState(ok, label) {
@@ -342,17 +832,33 @@
                 document.getElementById('evStart').value = e.startDate || ''; document.getElementById('evEnd').value = e.endDate || '';
                 document.getElementById('evTime').value = e.time || ''; document.getElementById('evDeadline').value = e.deadline || '';
                 document.getElementById('evVenue').value = e.venue || ''; document.getElementById('evCapacity').value = e.capacity || 100;
-                document.getElementById('evEligibility').value = e.eligibility || ''; document.getElementById('evRegType').value = e.regType || 'Both';
-                document.getElementById('evCertPolicy').value = e.certPolicy || 'Participation & Winner'; document.getElementById('evAttMode').value = e.attMode || 'single';
+                document.getElementById('evEligibility').value = e.eligibility || ''; document.getElementById('evRegType').value = e.regType || 'Individual';
+                document.getElementById('evMinTeam').value = e.minTeamSize || 2; document.getElementById('evMaxTeam').value = e.maxTeamSize || 4;
+                document.getElementById('evFeeType').value = e.isPaid ? 'paid' : 'free';
+                document.getElementById('evFeeAmount').value = e.fee || '';
+                document.getElementById('evFeeMode').value = e.feeMode || 'per_person';
+                document.getElementById('evUpiId').value = e.upiId || '';
+                document.getElementById('evUpiName').value = e.upiName || "MET'S IEDC";
+                document.getElementById('evCertPolicy').value = e.certPolicy || 'Participation & Winner';
+                document.getElementById('evFreeCertPolicy').value = e.certPolicy || 'Participation & Winner';
+                document.getElementById('evAttMode').value = e.attMode || 'single';
                 document.getElementById('evSessions').value = (e.sessions || []).join(', ');
                 document.getElementById('evPosterUrl').value = e.posterUrl || '';
+                window.customFieldsDraft = Array.isArray(e.customFields) ? e.customFields.map(f => ({ ...f })) : [];
             } else {
                 document.getElementById('evModalTitle').textContent = 'Create Event Proposal';
                 document.getElementById('evCode').value = 'IEDC-EVT-' + Math.floor(1000 + Math.random() * 9000);
                 document.getElementById('evCoordinator').value = coordName || '';
+                document.getElementById('evRegType').value = 'Individual';
+                document.getElementById('evFeeType').value = 'free';
+                document.getElementById('evMinTeam').value = 2; document.getElementById('evMaxTeam').value = 4;
+                document.getElementById('evUpiName').value = "MET'S IEDC";
+                window.customFieldsDraft = [];
                 const today = new Date().toISOString().split('T')[0];
                 ['evStart','evEnd','evDeadline'].forEach(id => document.getElementById(id).value = today);
             }
+            window.toggleFormatOptions();
+            window.renderCustomFieldsBuilder();
             document.getElementById('evSessWrap').classList.toggle('hidden', document.getElementById('evAttMode').value !== 'session');
             document.getElementById('eventModal').classList.remove('hidden');
         };
@@ -365,7 +871,19 @@
             try {
                 const editId = document.getElementById('evId').value.trim();
                 const attMode = document.getElementById('evAttMode').value;
+                const regType = document.getElementById('evRegType').value;
+                const isPaid = document.getElementById('evFeeType').value === 'paid';
+                const fee = isPaid ? Math.max(1, parseFloat(document.getElementById('evFeeAmount').value) || 0) : 0;
+                const minTeamSize = Math.max(2, parseInt(document.getElementById('evMinTeam').value, 10) || 2);
+                const maxTeamSize = Math.max(minTeamSize, parseInt(document.getElementById('evMaxTeam').value, 10) || 4);
                 const rawSess = document.getElementById('evSessions').value.split(',').map(s => s.trim()).filter(Boolean);
+                const customFields = (window.customFieldsDraft || []).filter(f => (f.label || '').trim()).map(f => ({
+                    id: f.id || ('cf_' + Math.random().toString(36).slice(2, 8)),
+                    label: f.label.trim(),
+                    type: f.type || 'text',
+                    options: (f.options || '').trim(),
+                    required: !!f.required
+                }));
 
                 let posterUrl = document.getElementById('evPosterUrl').value.trim();
                 if (window.selectedPosterFile) {
@@ -390,8 +908,16 @@
                     venue: document.getElementById('evVenue').value.trim(),
                     capacity: parseInt(document.getElementById('evCapacity').value, 10) || 100,
                     eligibility: document.getElementById('evEligibility').value.trim(),
-                    regType: document.getElementById('evRegType').value,
-                    certPolicy: document.getElementById('evCertPolicy').value,
+                    regType,
+                    minTeamSize,
+                    maxTeamSize,
+                    isPaid,
+                    fee,
+                    feeMode: isPaid ? document.getElementById('evFeeMode').value : 'per_person',
+                    upiId: isPaid ? document.getElementById('evUpiId').value.trim() : '',
+                    upiName: isPaid ? (document.getElementById('evUpiName').value.trim() || "MET'S IEDC") : '',
+                    customFields,
+                    certPolicy: isPaid ? document.getElementById('evCertPolicy').value : document.getElementById('evFreeCertPolicy').value,
                     attMode,
                     sessions: attMode === 'session' ? (rawSess.length ? rawSess : ['Session 1', 'Session 2']) : ['Main Event'],
                     posterUrl,
@@ -405,7 +931,7 @@
 
                 await addDoc(collection(db, 'event_audit_logs'), {
                     action: status === 'Pending Approval' ? 'Submitted for CEO Approval' : 'Event Draft Saved',
-                    details: `${payload.name} (${payload.eventCode})`,
+                    details: `${payload.name} (${payload.regType}${isPaid ? ` • Paid ₹${fee}` : ' • Free'})`,
                     actor: coordEmail,
                     timestamp: Date.now()
                 });
@@ -444,11 +970,13 @@
             document.getElementById('coordEventsGrid').innerHTML = sorted.length ? sorted.map(e => {
                 const cnt = registrations.filter(r => r.eventId === e.id && r.status !== 'Rejected').length;
                 const badgeCls = e.status==='Published'?'bg-sky-500/20 text-sky-400':e.status==='Pending Approval'?'bg-amber-500/20 text-amber-400':e.status==='Ongoing'?'bg-emerald-500/20 text-emerald-400':e.status==='Completed'?'bg-violet-500/20 text-violet-400':'bg-slate-500/20 text-slate-400';
+                const feePill = e.isPaid ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">₹${e.fee} ${e.feeMode==='per_team'?'/ Team':'/ Person'}</span>` : `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[9px] font-extrabold">FREE</span>`;
+                const fmtLabel = e.regType === 'Team' ? `Team (${e.minTeamSize||2}-${e.maxTeamSize||4})` : e.regType === 'Both' ? `Solo / Team (${e.minTeamSize||2}-${e.maxTeamSize||4})` : 'Individual';
                 return `<article class="os-card overflow-hidden flex flex-col">
-                    <div class="h-36 bg-slate-900 relative"><img src="${window.safeUrl(e.posterUrl)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x400/101836/a5b4fc?text=IEDC'"><span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${badgeCls}">${window.esc(e.status)}</span></div>
+                    <div class="h-36 bg-slate-900 relative"><img src="${window.safeUrl(e.posterUrl)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x400/101836/a5b4fc?text=IEDC'"><span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${badgeCls}">${window.esc(e.status)}</span><div class="absolute top-3 right-3">${feePill}</div></div>
                     <div class="p-5 flex-1 flex flex-col justify-between gap-3">
                         <div>
-                            <p class="text-[10px] font-mono text-indigo-400">${window.esc(e.eventCode)} • ${window.esc(e.category)}</p>
+                            <p class="text-[10px] font-mono text-indigo-400">${window.esc(e.eventCode)} • ${window.esc(e.category)} • ${window.esc(fmtLabel)}</p>
                             <h3 class="font-display font-extrabold text-base mt-0.5">${window.esc(e.name)}</h3>
                             <p class="text-[11px] text-slate-400 mt-1">📅 ${window.esc(e.startDate)} • 📍 ${window.esc(e.venue)} • 👥 ${cnt}/${e.capacity}</p>
                             ${e.approvalRemarks ? `<div class="mt-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-300"><strong>CEO Remarks:</strong> ${window.esc(e.approvalRemarks)}</div>` : ''}
@@ -468,30 +996,71 @@
         window.renderParticipants = () => {
             const evId = document.getElementById('partEventSel')?.value;
             const q = (document.getElementById('partSearch')?.value || '').trim().toLowerCase();
-            const list = registrations.filter(r => (!evId || r.eventId === evId) && (!q || `${r.name} ${r.regCode} ${r.college} ${r.dept}`.toLowerCase().includes(q)));
+            const stFilter = document.getElementById('partStatusFilter')?.value || 'all';
+            const list = registrations.filter(r => (!evId || r.eventId === evId) && (stFilter === 'all' || r.status === stFilter) && (!q || `${r.name} ${r.regCode} ${r.utr||''} ${r.college} ${r.dept} ${r.teamName||''}`.toLowerCase().includes(q)));
             document.getElementById('coordPartBody').innerHTML = list.length ? list.map(r => {
                 const att = attendance.some(a => a.eventId === r.eventId && a.regId === r.id);
+                const statusCls = r.status==='Confirmed' ? 'bg-emerald-500/20 text-emerald-400' : r.status==='Pending Payment' ? 'bg-amber-500/20 text-amber-400' : r.status==='Waitlisted' ? 'bg-sky-500/20 text-sky-400' : 'bg-rose-500/20 text-rose-400';
+                const membersText = Array.isArray(r.teamMembersList) && r.teamMembersList.length
+                    ? r.teamMembersList.map(m => `${m.name}${m.dept ? ' ('+m.dept+')' : ''}`).join(', ')
+                    : (r.teamMembers || '');
+                const customHtml = Array.isArray(r.customAnswers) && r.customAnswers.length
+                    ? `<div class="mt-1 space-y-0.5 text-[10px] text-slate-400">${r.customAnswers.map(a => `<div><strong>${window.esc(a.label)}:</strong> ${window.esc(a.value)}</div>`).join('')}</div>`
+                    : '';
+                const payHtml = r.amountPaid > 0
+                    ? `<div class="font-bold text-amber-400">₹${r.amountPaid} <span class="text-[10px] font-normal text-slate-400">(${window.esc(r.paymentStatus || 'Pending')})</span></div>
+                       <div class="text-[10px] font-mono text-slate-400">UTR: ${window.esc(r.utr || 'N/A')}</div>
+                       ${r.paymentProofUrl && window.safeUrl(r.paymentProofUrl) !== '#' ? `<a href="${window.safeUrl(r.paymentProofUrl)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-sky-400 hover:underline">View Receipt ↗</a>` : ''}`
+                    : '<span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 text-[10px] font-bold">Free Entry</span>';
+
                 return `<tr>
-                    <td class="px-5 py-3"><div class="font-bold">${window.esc(r.name)}</div><div class="text-[10px] font-mono text-indigo-400">${window.esc(r.regCode)} • ${window.esc(r.email)}</div></td>
-                    <td class="px-4">${window.esc(r.college)} <span class="text-slate-400">(${window.esc(r.dept)} ${window.esc(r.sem)})</span></td>
-                    <td class="px-4">${window.esc(r.teamName || 'Individual')}</td>
-                    <td class="px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status==='Confirmed'?'bg-emerald-500/20 text-emerald-400':r.status==='Waitlisted'?'bg-amber-500/20 text-amber-400':'bg-rose-500/20 text-rose-400'}">${window.esc(r.status)}</span></td>
-                    <td class="px-4 text-center">${att ? '<span class="text-emerald-400 font-bold">✓ Present</span>' : '<span class="text-slate-400">Absent</span>'}</td>
-                    <td class="px-5 text-right space-x-1"><button onclick="setPartStatus('${r.id}','Confirmed')" class="btn-glass px-2.5 py-1 text-[10px] font-bold text-emerald-400">Confirm</button><button onclick="setPartStatus('${r.id}','Rejected')" class="btn-glass px-2.5 py-1 text-[10px] font-bold text-rose-400">Reject</button></td>
+                    <td class="px-5 py-3 align-top"><div class="font-bold">${window.esc(r.name)}</div><div class="text-[10px] font-mono text-indigo-400">${window.esc(r.regCode)} • ${window.esc(r.email)}</div><div class="text-[10px] text-slate-400">${window.esc(r.mobile)}</div></td>
+                    <td class="px-4 py-3 align-top">${window.esc(r.college)} <div class="text-[10px] text-slate-400">${window.esc(r.dept)} ${window.esc(r.sem)}</div></td>
+                    <td class="px-4 py-3 align-top">
+                        ${r.teamName ? `<div class="font-bold text-indigo-300">${window.esc(r.teamName)} (${r.teamSize || 1})</div><div class="text-[10px] text-slate-400">${window.esc(membersText)}</div>` : '<span class="text-slate-400">Individual</span>'}
+                        ${customHtml}
+                    </td>
+                    <td class="px-4 py-3 align-top">${payHtml}</td>
+                    <td class="px-4 py-3 text-center align-top space-y-1">
+                        <div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${statusCls}">${window.esc(r.status)}</span></div>
+                        <div class="text-[10px]">${att ? '<span class="text-emerald-400 font-bold">✓ Present</span>' : '<span class="text-slate-400">Absent</span>'}</div>
+                    </td>
+                    <td class="px-5 py-3 text-right align-top space-x-1 whitespace-nowrap">
+                        <button onclick="setPartStatus('${r.id}','Confirmed')" class="btn-glass px-2.5 py-1 text-[10px] font-bold text-emerald-400">${r.status==='Pending Payment' ? '✓ Verify & Confirm' : 'Confirm'}</button>
+                        <button onclick="setPartStatus('${r.id}','Rejected')" class="btn-glass px-2.5 py-1 text-[10px] font-bold text-rose-400">Reject</button>
+                    </td>
                 </tr>`;
-            }).join('') : '<tr><td colspan="6" class="text-center py-8 text-slate-400">No registrations for this event yet.</td></tr>';
+            }).join('') : '<tr><td colspan="6" class="text-center py-8 text-slate-400">No registrations match your filter.</td></tr>';
         };
 
         window.setPartStatus = async (id, status) => {
-            try { await setDoc(doc(db, 'event_registrations', id), { status, updatedAt: Date.now() }, { merge: true }); window.showToast(`Marked ${status}.`); }
-            catch (err) { window.showToast(err.message, 'error'); }
+            const reg = registrations.find(r => r.id === id);
+            try {
+                const updates = { status, updatedAt: Date.now() };
+                if (reg && reg.amountPaid > 0) {
+                    updates.paymentStatus = status === 'Confirmed' ? 'Verified' : (status === 'Rejected' ? 'Rejected' : reg.paymentStatus);
+                    updates.verifiedBy = coordEmail;
+                }
+                await setDoc(doc(db, 'event_registrations', id), updates, { merge: true });
+                await addDoc(collection(db, 'event_audit_logs'), {
+                    action: status === 'Confirmed' && reg?.amountPaid > 0 ? 'Payment Verified & Confirmed' : `Registration ${status}`,
+                    details: `${reg?.name || id} (${reg?.regCode || ''})${reg?.utr ? ' • UTR: ' + reg.utr : ''}`,
+                    actor: coordEmail,
+                    timestamp: Date.now()
+                });
+                window.showToast(status === 'Confirmed' && reg?.amountPaid > 0 ? 'Payment verified & QR pass activated!' : `Marked ${status}.`);
+            } catch (err) { window.showToast(err.message, 'error'); }
         };
 
         window.exportPartCSV = () => {
             const evId = document.getElementById('partEventSel')?.value;
             const list = registrations.filter(r => !evId || r.eventId === evId);
             if (!list.length) return window.showToast('No registrations to export.', 'error');
-            const rows = [['Reg ID','Name','Email','Mobile','College','Dept','Sem','Team','Status','Attended'], ...list.map(r => [r.regCode,r.name,r.email,r.mobile,r.college,r.dept,r.sem,r.teamName||'Individual',r.status,attendance.some(a=>a.eventId===r.eventId&&a.regId===r.id)?'Present':'Absent'])];
+            const rows = [['Reg ID','Name','Email','Mobile','College','Dept','Sem','Mode','Team Name','Team Members','Fee (INR)','UTR','Payment Status','Reg Status','Custom Answers','Attended'], ...list.map(r => {
+                const mems = Array.isArray(r.teamMembersList) ? r.teamMembersList.map(m => m.name).join('; ') : (r.teamMembers || '');
+                const custom = Array.isArray(r.customAnswers) ? r.customAnswers.map(a => `${a.label}: ${a.value}`).join(' | ') : '';
+                return [r.regCode, r.name, r.email, r.mobile, r.college, r.dept, r.sem, r.registrationMode || (r.teamName ? 'Team' : 'Individual'), r.teamName || '', mems, r.amountPaid || 0, r.utr || '', r.paymentStatus || 'Free', r.status, custom, attendance.some(a=>a.eventId===r.eventId&&a.regId===r.id)?'Present':'Absent'];
+            })];
             const csv = rows.map(r => r.map(v => `"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = 'METS_IEDC_Participants.csv'; a.click();
             window.showToast('Participants CSV exported!');
@@ -662,16 +1231,44 @@
 
         document.getElementById('coordGateLoginForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const btn = document.getElementById('cgBtn'); btn.disabled = true; btn.textContent = 'Signing in...';
+            const btn = document.getElementById('cgBtn'); btn.disabled = true; btn.textContent = 'Verifying...';
             try {
-                await signInWithEmailAndPassword(auth, document.getElementById('cgEmail').value.trim(), document.getElementById('cgPass').value);
-                window.showToast('Signed in!');
-            } catch (err) { window.showToast(err.message, 'error'); }
-            finally { btn.disabled = false; btn.textContent = 'Sign In to Coordinator Workspace'; }
+                const portalPass = document.getElementById('cgPortalPass').value;
+                const cred = await signInWithEmailAndPassword(auth, document.getElementById('cgEmail').value.trim(), document.getElementById('cgPass').value);
+                const okPass = await verifyPortalPassword(portalPass);
+                if (!okPass) {
+                    await signOut(auth);
+                    throw new Error('Incorrect Coordinator Portal Access Password.');
+                }
+                setSessionUnlocked(cred.user.uid);
+                document.getElementById('cgPortalPass').value = '';
+                window.showToast('Coordinator Workspace unlocked!');
+            } catch (err) {
+                window.showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Verify & Open Workspace';
+            }
+        });
+
+        document.getElementById('coordQuickUnlockForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('coordQuickUnlockBtn'); btn.disabled = true; btn.textContent = 'Checking...';
+            try {
+                const ok = await verifyPortalPassword(document.getElementById('coordQuickPass').value);
+                if (!ok) throw new Error('Incorrect Coordinator Portal Password.');
+                setSessionUnlocked(coordUid);
+                enterUnlockedWorkspace();
+                window.showToast('Coordinator Workspace unlocked!');
+            } catch (err) {
+                window.showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Unlock with Password';
+            }
         });
 
         window.doCoordSignOut = async () => {
             detachListeners();
+            setSessionUnlocked('');
             try { await signOut(auth); } catch {}
             window.closeModal('authModal');
             window.showToast('Signed out.');
@@ -682,16 +1279,24 @@
             const work = document.getElementById('coordWorkspace');
             const denied = document.getElementById('coordDeniedBox');
             const form = document.getElementById('coordGateLoginForm');
+            const unlockBox = document.getElementById('coordUnlockBox');
 
             if (!u || u.isAnonymous) {
                 detachListeners();
+                setSessionUnlocked('');
+                coordUid = ''; coordEmail = '';
                 document.getElementById('coordUserLabel').textContent = 'Sign In';
+                document.getElementById('btnSecurityTop').classList.add('hidden');
+                document.getElementById('btnLockTop').classList.add('hidden');
                 setSyncState(false, 'Sign In Required');
                 work.classList.add('hidden'); gate.classList.remove('hidden');
-                form.classList.remove('hidden'); denied.classList.add('hidden');
+                form.classList.remove('hidden'); denied.classList.add('hidden'); unlockBox.classList.add('hidden');
+                document.getElementById('coordGateTitle').textContent = 'Event Coordinator Password Gate';
+                document.getElementById('coordGateSubtitle').textContent = 'Sign in with your Coordinator account and enter the Coordinator Portal Password. Once unlocked, you can enable Fingerprint or Face ID.';
                 return;
             }
 
+            coordUid = u.uid;
             coordEmail = u.email || u.uid;
             document.getElementById('coordUserLabel').textContent = u.email ? u.email.split('@')[0] : 'Coordinator';
             document.getElementById('modalCoordEmail').textContent = coordEmail;
@@ -706,16 +1311,20 @@
                 const allowed = ['admin','super_admin','ceo','faculty','excom','coordinator'].some(r => role.includes(r));
                 if (!allowed) {
                     detachListeners();
+                    setSessionUnlocked('');
                     work.classList.add('hidden'); gate.classList.remove('hidden');
-                    form.classList.add('hidden'); denied.classList.remove('hidden');
+                    form.classList.add('hidden'); unlockBox.classList.add('hidden'); denied.classList.remove('hidden');
                     document.getElementById('coordDeniedText').textContent = `Signed in as ${coordEmail} (Role: ${role || 'student'}). Coordinator, ExCom, Faculty, or Admin role required.`;
                     setSyncState(false, 'Access Denied');
                     return;
                 }
 
-                gate.classList.add('hidden');
-                work.classList.remove('hidden');
-                attachLiveFirestore();
+                await loadExpectedPassHash();
+                if (isSessionUnlocked(u.uid)) {
+                    enterUnlockedWorkspace();
+                } else {
+                    showLockScreen();
+                }
             } catch (err) {
                 window.showToast(`Auth check failed: ${err.message}`, 'error');
             }
