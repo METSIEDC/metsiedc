@@ -466,10 +466,6 @@
                     <button onclick="showTab('certificates')" data-tab="certificates" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5 text-left">
                         <i data-lucide="award" class="w-4 h-4 shrink-0 text-slate-400"></i><span>Certificates</span>
                     </button>
-                    <a href="event.volunteer.html" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5">
-    <i data-lucide="id-card" class="w-4 h-4 shrink-0 text-emerald-400"></i>
-    <span class="truncate">ExeCom Profiles</span>
-</a>
                     <button onclick="openSettingsModal()" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5 text-left">
                         <i data-lucide="settings" class="w-4 h-4 shrink-0 text-slate-400"></i><span>Settings</span>
                     </button>
@@ -2194,22 +2190,47 @@
             return { label: 'PDF', cls: 'bg-rose-600 text-white' };
         }
 
-        // Normalizes both new multi-file `attachments` array and legacy single `attachmentUrl`
+        // Normalizes multi-file `attachments` array, `attachment2Url`, and legacy single `attachmentUrl`
         function getReportAttachments(report) {
             if (!report) return [];
-            if (Array.isArray(report.attachments) && report.attachments.length > 0) {
-                return report.attachments.filter(a => a && a.url);
+            const seen = new Set();
+            const list = [];
+            const pushUnique = (item, fallbackName) => {
+                if (!item || !item.url) return;
+                const cleanUrl = String(item.url).trim();
+                if (!cleanUrl || seen.has(cleanUrl)) return;
+                seen.add(cleanUrl);
+                list.push({
+                    url: cleanUrl,
+                    name: item.name || fallbackName,
+                    size: Number(item.size || 0),
+                    type: item.type || '',
+                    storagePath: item.storagePath || ''
+                });
+            };
+
+            if (Array.isArray(report.attachments)) {
+                report.attachments.forEach((a, i) => pushUnique(a, `Report File ${i + 1}`));
             }
             if (report.attachmentUrl) {
-                return [{
+                pushUnique({
                     url: report.attachmentUrl,
-                    name: report.attachmentName || 'Uploaded Monthly Report',
+                    name: report.attachmentName || 'Report File 1',
                     size: report.attachmentSize || 0,
                     type: report.attachmentType || '',
                     storagePath: report.storagePath || ''
-                }];
+                }, 'Report File 1');
             }
-            return [];
+            if (report.attachment2Url) {
+                pushUnique({
+                    url: report.attachment2Url,
+                    name: report.attachment2Name || 'Report File 2',
+                    size: report.attachment2Size || 0,
+                    type: report.attachment2Type || '',
+                    storagePath: report.storagePath2 || ''
+                }, 'Report File 2');
+            }
+            return list;
         }
 
         function renderReportFilesSelectionUI(isLocked = false) {
@@ -2242,8 +2263,8 @@
                 if (lbl) lbl.textContent = 'Maximum 2 files selected';
                 if (sub) sub.textContent = 'Remove a file below if you want to upload a different one';
             } else if (totalCount === 1) {
-                if (lbl) lbl.textContent = 'Add 1 more PDF or Word file (optional)';
-                if (sub) sub.textContent = 'Click or drag & drop • Supports .pdf, .doc, .docx (Max 15 MB each)';
+                if (lbl) lbl.textContent = 'Add 2nd PDF or Word file (optional)';
+                if (sub) sub.textContent = 'Click here or tap "+ Add 2nd File" below • Max 15 MB each';
             } else {
                 if (lbl) lbl.textContent = 'Click to upload or drag & drop (Max 2 files)';
                 if (sub) sub.textContent = 'Supports PDF (.pdf) & Word (.doc, .docx) • Max 15 MB each';
@@ -2256,6 +2277,7 @@
             }
 
             const rows = [];
+            let fileNum = 1;
 
             keptExistingReportAttachments.forEach((att, idx) => {
                 const badge = getReportTypeBadge(att.name);
@@ -2263,12 +2285,13 @@
                 const href = safeUrl(att.url);
                 rows.push(`
                     <div class="p-3 rounded-xl border border-indigo-400/30 bg-indigo-500/10 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-[9px] font-extrabold uppercase text-indigo-500 dark:text-indigo-300 shrink-0">File ${fileNum++}</span>
                             <span class="px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase shrink-0 ${badge.cls}">${badge.label}</span>
                             <a href="${href}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-900 dark:text-white hover:underline truncate">${esc(att.name || 'Report File')}${esc(sizeText)}</a>
                         </div>
                         ${isLocked
-                            ? `<span class="text-[9px] font-bold uppercase text-slate-400 shrink-0">Saved</span>`
+                            ? `<a href="${href}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-300 hover:underline shrink-0">Open</a>`
                             : `<button type="button" onclick="removeExistingMonthlyReportFile(${idx})" class="text-[10px] font-bold text-rose-500 hover:underline shrink-0">Remove</button>`}
                     </div>`);
             });
@@ -2277,13 +2300,21 @@
                 const badge = getReportTypeBadge(file.name);
                 rows.push(`
                     <div class="p-3 rounded-xl border border-emerald-400/35 bg-emerald-500/10 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-[9px] font-extrabold uppercase text-emerald-600 dark:text-emerald-300 shrink-0">File ${fileNum++}</span>
                             <span class="px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase shrink-0 ${badge.cls}">${badge.label}</span>
                             <span class="text-xs font-semibold text-slate-900 dark:text-white truncate">${esc(file.name)} (${formatFileSize(file.size)})</span>
                         </div>
                         <button type="button" onclick="removeNewMonthlyReportFile(${idx})" class="text-[10px] font-bold text-rose-500 hover:underline shrink-0">Remove</button>
                     </div>`);
             });
+
+            if (!isLocked && totalCount === 1) {
+                rows.push(`
+                    <button type="button" onclick="document.getElementById('mrFileInput')?.click()" class="w-full py-2 rounded-xl border border-dashed border-indigo-400/45 bg-indigo-500/[0.06] hover:bg-indigo-500/15 text-[11px] font-bold text-indigo-600 dark:text-indigo-300 transition-colors">
+                        + Add 2nd File (PDF / Word)
+                    </button>`);
+            }
 
             listWrap.innerHTML = rows.join('');
             listWrap.classList.remove('hidden');
@@ -2559,10 +2590,15 @@
                             const filesHtml = files.map((f, idx) => {
                                 const href = safeUrl(f.url);
                                 const b = getReportTypeBadge(f.name);
+                                const sizeTag = f.size ? ` (${formatFileSize(f.size)})` : '';
                                 return `
-                                    <a href="${href}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-400/25 text-[11px] font-bold text-indigo-600 dark:text-indigo-300 transition-colors max-w-full">
-                                        <span class="px-1.5 py-0.5 rounded text-[8px] font-extrabold ${b.cls}">${b.label}</span>
-                                        <span class="truncate max-w-[180px]">${esc(f.name || `Report File ${idx + 1}`)}</span>
+                                    <a href="${href}" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-400/25 text-[11px] font-bold text-indigo-700 dark:text-indigo-200 transition-colors">
+                                        <span class="flex items-center gap-2 min-w-0">
+                                            <span class="text-[9px] font-extrabold uppercase text-slate-500 dark:text-slate-400 shrink-0">File ${idx + 1}</span>
+                                            <span class="px-1.5 py-0.5 rounded text-[8px] font-extrabold shrink-0 ${b.cls}">${b.label}</span>
+                                            <span class="truncate">${esc(f.name || `Report File ${idx + 1}`)}${esc(sizeTag)}</span>
+                                        </span>
+                                        <span class="text-[10px] font-extrabold text-indigo-600 dark:text-indigo-300 shrink-0">View ↗</span>
                                     </a>`;
                             }).join('');
 
@@ -2580,15 +2616,18 @@
                                         <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-400/25 text-xs text-slate-700 dark:text-slate-200">
                                             <span class="font-bold text-indigo-600 dark:text-indigo-300">Admin Remarks:</span> ${esc(r.adminRemarks)}
                                         </div>` : ''}
-                                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
-                                        <div class="flex flex-wrap gap-1.5 min-w-0">
+                                    <div class="space-y-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
+                                        <div class="flex items-center justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                                            <span>Attached Files (${files.length})</span>
+                                            ${status === 'Rejected' ? `
+                                                <button onclick="selectReportMonthForEdit('${esc(r.month)}')" class="px-3 py-1 rounded-full bg-rose-500 text-white text-[10px] font-bold hover:bg-rose-600 transition-colors shrink-0">
+                                                    Edit &amp; Resubmit
+                                                </button>` : `
+                                                <span class="font-mono">${r.updatedAt ? new Date(r.updatedAt).toLocaleDateString() : ''}</span>`}
+                                        </div>
+                                        <div class="space-y-1.5">
                                             ${filesHtml || '<span class="text-[11px] text-slate-400">No files attached</span>'}
                                         </div>
-                                        ${status === 'Rejected' ? `
-                                            <button onclick="selectReportMonthForEdit('${esc(r.month)}')" class="px-3 py-1 rounded-full bg-rose-500 text-white text-[10px] font-bold hover:bg-rose-600 transition-colors shrink-0">
-                                                Edit &amp; Resubmit
-                                            </button>` : `
-                                            <span class="text-[10px] text-slate-400 font-mono shrink-0">${r.updatedAt ? new Date(r.updatedAt).toLocaleDateString() : ''}</span>`}
                                     </div>
                                 </div>`;
                         }).join('');
@@ -2673,6 +2712,7 @@
                 }
 
                 const primaryFile = uploadedAttachments[0] || {};
+                const secondFile = uploadedAttachments[1] || {};
                 const docId = `${window.currentUserId}_${month}`;
                 const now = Date.now();
 
@@ -2687,12 +2727,18 @@
                     activities,
                     summary,
                     attachments: uploadedAttachments,
-                    // Backward-compatible primary fields for legacy viewers
+                    attachmentCount: uploadedAttachments.length,
+                    // Primary & secondary explicit fields for full compatibility across all views
                     attachmentUrl: primaryFile.url || '',
                     attachmentName: primaryFile.name || '',
                     attachmentSize: primaryFile.size || 0,
                     attachmentType: primaryFile.type || '',
                     storagePath: primaryFile.storagePath || '',
+                    attachment2Url: secondFile.url || '',
+                    attachment2Name: secondFile.name || '',
+                    attachment2Size: secondFile.size || 0,
+                    attachment2Type: secondFile.type || '',
+                    storagePath2: secondFile.storagePath || '',
                     status: 'Pending',
                     adminRemarks: existing ? (existing.adminRemarks || '') : '',
                     submittedAt: existing?.submittedAt || now,
