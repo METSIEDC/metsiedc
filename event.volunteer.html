@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer QR Desk | MET'S IEDC Event Hub</title>
+    <link rel="icon" type="image/png" href="assets/images/logos/MSEM-removebg-preview.png">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('iedc-theme') === 'light') document.documentElement.classList.remove('dark');
+                else document.documentElement.classList.add('dark');
+            } catch (e) {}
+        })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Plus Jakarta Sans', 'sans-serif'] } } } };
+    </script>
+    <style>
+        :root { --bg-canvas:#eef2fb; --bg-card:rgba(255,255,255,0.92); --bg-inner:rgba(241,245,249,0.92); --bg-input:#ffffff; --border:rgba(15,23,42,0.1); --text:#0f172a; }
+        html.dark { --bg-canvas:#050816; --bg-card:rgba(16,24,52,0.8); --bg-inner:rgba(9,14,32,0.76); --bg-input:rgba(11,17,38,0.92); --border:rgba(16,185,129,0.22); --text:#f8fafc; }
+        body { background:var(--bg-canvas); color:var(--text); overflow-x:hidden; }
+        .os-backdrop { position:fixed; inset:0; z-index:-2; pointer-events:none; background:radial-gradient(circle at 80% 10%,rgba(16,185,129,0.2),transparent 45%),radial-gradient(circle at 18% 20%,rgba(59,130,246,0.2),transparent 46%),linear-gradient(180deg,#070d22,#040712); }
+        html:not(.dark) .os-backdrop { background:radial-gradient(circle at 80% 10%,rgba(167,243,208,0.45),transparent 45%),linear-gradient(180deg,#f3f6fd,#e9eef9); }
+        .os-card { background:var(--bg-card); backdrop-filter:blur(22px); border:1px solid var(--border); border-radius:1.5rem; box-shadow:0 16px 40px -12px rgba(0,0,0,0.45); }
+        .os-input { background:var(--bg-input); border:1px solid var(--border); color:var(--text); border-radius:0.85rem; }
+        .os-input:focus { outline:none; border-color:#10b981; box-shadow:0 0 0 3px rgba(16,185,129,0.2); }
+        html.dark select.os-input option { background:#0c132c; color:#f8fafc; }
+        html:not(.dark) select.os-input option { background:#ffffff; color:#0f172a; }
+        .btn-primary { background:linear-gradient(90deg,#059669,#10b981,#0d9488); color:#fff; border-radius:0.9rem; box-shadow:0 8px 20px -6px rgba(16,185,129,0.55); transition:transform .16s,filter .16s; }
+        .btn-primary:hover:not(:disabled) { filter:brightness(1.08); transform:translateY(-1px); }
+        .btn-glass { background:var(--bg-inner); color:var(--text); border:1px solid var(--border); border-radius:0.9rem; }
+        #vol-qr-reader video { border-radius:0.75rem; width:100% !important; object-fit:cover; }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+    <div class="os-backdrop"></div>
+    <div id="osToast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[10000] px-5 py-2.5 rounded-full text-xs font-bold shadow-2xl hidden border border-white/15 backdrop-blur-xl"></div>
+
+    <header class="sticky top-0 z-30 border-b border-slate-200/70 dark:border-white/[0.08] backdrop-blur-xl bg-white/75 dark:bg-[#070d20]/85">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg"><i data-lucide="qr-code" class="w-5 h-5"></i></div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-500">MET'S IEDC Event Hub • Volunteer Terminal</p>
+                    <h1 class="text-base sm:text-lg font-display font-extrabold leading-tight">QR Attendance Check-In Desk</h1>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <span id="syncPill" class="px-2.5 py-1 rounded-full bg-slate-500/15 text-slate-400 text-[10px] font-extrabold">● Connecting</span>
+                <button onclick="document.getElementById('volAuthModal').classList.remove('hidden')" class="btn-glass px-3 py-1.5 text-[11px] font-bold flex items-center gap-1.5"><i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-400"></i> <span id="volUserLabel">Sign In</span></button>
+                <button onclick="toggleTheme()" aria-label="Toggle Theme" class="w-9 h-9 rounded-full btn-glass flex items-center justify-center"><i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- VOLUNTEER AUTH GATE -->
+    <section id="volAuthGate" class="flex-1 flex items-center justify-center p-4">
+        <div class="os-card w-full max-w-md p-7 sm:p-8 space-y-5 border border-emerald-400/35">
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-400 flex items-center justify-center mx-auto"><i data-lucide="qr-code" class="w-7 h-7"></i></div>
+                <h2 class="text-xl font-display font-extrabold">Volunteer Check-In Login</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Sign in with your MET'S IEDC Volunteer, ExCom, Coordinator, or Admin account to record live QR attendance.</p>
+            </div>
+            <form id="volGateForm" class="space-y-3.5 text-xs">
+                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Email</label><input id="vgEmail" type="email" required placeholder="volunteer@metsiedc.in" class="os-input w-full px-3.5 py-2.5"></div>
+                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Password</label><input id="vgPass" type="password" required placeholder="••••••••" class="os-input w-full px-3.5 py-2.5"></div>
+                <button type="submit" id="vgBtn" class="w-full btn-primary py-3 font-bold uppercase tracking-wider">Open QR Scanner Desk</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- LIVE VOLUNTEER WORKSPACE -->
+    <main id="volWorkspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <div id="dbErrorBanner" class="hidden os-card p-4 border-rose-500/40 bg-rose-500/10 text-xs text-rose-400 font-semibold"></div>
+
+        <!-- Event & Session Bar -->
+        <section class="os-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3 flex-1">
+                <div class="min-w-[200px] flex-1 sm:flex-initial">
+                    <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Active Event</label>
+                    <select id="volEventSelect" onchange="onEventChanged()" class="os-input w-full px-3.5 py-2 text-xs font-bold"></select>
+                </div>
+                <div class="min-w-[170px] flex-1 sm:flex-initial">
+                    <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Attendance Session</label>
+                    <select id="volSessionSelect" onchange="renderDesk()" class="os-input w-full px-3.5 py-2 text-xs font-bold"></select>
+                </div>
+                <div class="min-w-[160px] flex-1 sm:flex-initial">
+                    <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Volunteer Desk ID</label>
+                    <input id="volDeskName" type="text" value="Volunteer Desk 1" class="os-input w-full px-3.5 py-2 text-xs font-semibold">
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="qrModePill" class="px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-400 text-[11px] font-extrabold">Single-Event QR</span>
+                <button onclick="exportSessionCSV()" class="btn-glass px-4 py-2 text-xs font-bold flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4 text-emerald-400"></i> Export CSV</button>
+            </div>
+        </section>
+
+        <!-- Live Counters -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="os-card p-5"><p class="text-[10px] font-bold uppercase text-slate-400">Confirmed Regs</p><h3 id="statTotal" class="text-3xl font-display font-extrabold mt-1">0</h3></div>
+            <div class="os-card p-5"><p class="text-[10px] font-bold uppercase text-emerald-400">Checked In (Present)</p><h3 id="statPresent" class="text-3xl font-display font-extrabold text-emerald-400 mt-1">0</h3></div>
+            <div class="os-card p-5"><p class="text-[10px] font-bold uppercase text-rose-400">Absent / Pending</p><h3 id="statAbsent" class="text-3xl font-display font-extrabold text-rose-400 mt-1">0</h3></div>
+            <div class="os-card p-5"><p class="text-[10px] font-bold uppercase text-sky-400">Attendance Rate</p><h3 id="statPct" class="text-3xl font-display font-extrabold text-sky-400 mt-1">0%</h3></div>
+        </section>
+
+        <!-- Scanner + Live Participant Roster -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-5 os-card p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-2"><i data-lucide="scan-line" class="w-4 h-4"></i> Live QR Scanner</h2>
+                    <div class="flex gap-2">
+                        <button onclick="flipCamera()" class="btn-glass px-3 py-1.5 text-[10px] font-bold uppercase">Flip Cam</button>
+                        <button id="btnCamToggle" onclick="toggleCamera()" class="btn-primary px-3.5 py-1.5 text-[10px] font-bold uppercase">Start Camera</button>
+                    </div>
+                </div>
+                <div id="vol-qr-reader" class="w-full min-h-[220px] rounded-2xl overflow-hidden bg-slate-950 border border-emerald-400/30 flex items-center justify-center text-xs text-slate-400">
+                    Tap "Start Camera" to scan participant QR passes
+                </div>
+                <div id="scanBanner" class="p-3.5 rounded-xl border border-slate-200/70 dark:border-white/10 text-xs" style="background: var(--bg-inner);">
+                    Ready — duplicate scans are strictly blocked in Firestore.
+                </div>
+                <div class="flex gap-2">
+                    <input id="manualTokenInput" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault(); verifyToken(this.value); this.value='';}" placeholder="Paste QR Token or Reg ID (e.g. REG-...)" class="os-input flex-1 px-3.5 py-2.5 text-xs font-mono">
+                    <button onclick="const i=document.getElementById('manualTokenInput'); verifyToken(i.value); i.value='';" class="btn-primary px-4 py-2.5 text-xs font-bold">Check In</button>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-400">
+                    <span>Scan from QR screenshot:</span>
+                    <label class="btn-glass px-3 py-1.5 text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1.5">
+                        <i data-lucide="image" class="w-3.5 h-3.5 text-emerald-400"></i> Upload QR
+                        <input type="file" accept="image/*" class="hidden" onchange="scanFromFile(event)">
+                    </label>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 os-card overflow-hidden">
+                <div class="p-4 border-b border-slate-200/70 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Session Attendance Roster</span>
+                    <input id="rosterSearch" type="text" oninput="renderDesk()" placeholder="Search participant or Reg ID..." class="os-input px-3.5 py-1.5 text-xs">
+                </div>
+                <div class="overflow-x-auto max-h-[480px] overflow-y-auto">
+                    <table class="w-full text-left min-w-[520px]">
+                        <thead class="text-[10px] uppercase font-bold text-slate-400 border-b border-slate-200/70 dark:border-white/10 bg-slate-900/5 dark:bg-white/[0.03] sticky top-0">
+                            <tr><th class="px-5 py-3">Participant</th><th class="px-4">Status</th><th class="px-4">Scan Log</th><th class="px-5 text-right">Manual Override</th></tr>
+                        </thead>
+                        <tbody id="rosterBody" class="divide-y divide-slate-200/50 dark:divide-white/[0.06] text-xs"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Volunteer Session Modal -->
+    <div id="volAuthModal" class="fixed inset-0 bg-[#040714]/80 backdrop-blur-md z-[9995] hidden flex items-center justify-center p-4" onclick="if(event.target===this) this.classList.add('hidden')">
+        <div class="os-card w-full max-w-sm p-6 space-y-4 border border-emerald-400/35 text-xs">
+            <div class="flex justify-between items-center border-b border-slate-200/70 dark:border-white/10 pb-3">
+                <h3 class="text-sm font-display font-bold">Volunteer Session</h3>
+                <button onclick="document.getElementById('volAuthModal').classList.add('hidden')" class="w-7 h-7 rounded-full btn-glass flex items-center justify-center"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </div>
+            <p id="volModalEmail" class="font-bold">--</p>
+            <button onclick="doVolSignOut()" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/30 font-bold uppercase transition-colors">Sign Out</button>
+        </div>
+    </div>
+
+    <script>
+        window.esc = (s) => (s || '').toString().replace(/[&<>'"]/g, t => ({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' }[t] || t));
+        window.showToast = (msg, type='info') => {
+            const el = document.getElementById('osToast'); if (!el) return;
+            el.textContent = msg;
+            el.className = `fixed top-5 left-1/2 -translate-x-1/2 z-[10000] px-5 py-2.5 rounded-full text-xs font-bold shadow-2xl border backdrop-blur-xl ${type==='error'?'bg-rose-600/95 border-rose-400/40 text-white':'bg-emerald-600/95 border-emerald-400/40 text-white'}`;
+            el.classList.remove('hidden'); clearTimeout(window._t); window._t = setTimeout(() => el.classList.add('hidden'), 3200);
+        };
+        window.toggleTheme = () => { const d = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('iedc-theme', d?'dark':'light'); } catch {} const ic = document.getElementById('themeIcon'); if (ic) { ic.setAttribute('data-lucide', d?'moon':'sun'); if (window.lucide) lucide.createIcons(); } };
+        window.playBeep = (ok=true) => { try { const AC = window.AudioContext||window.webkitAudioContext; if (!AC) return; const c = new AC(), o = c.createOscillator(), g = c.createGain(); o.type=ok?'sine':'triangle'; o.frequency.setValueAtTime(ok?900:250, c.currentTime); g.gain.setValueAtTime(0.08, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime+0.15); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+0.16); } catch {} };
+        document.addEventListener('DOMContentLoaded', () => { if (window.lucide) lucide.createIcons(); });
+    </script>
+
+    <script type="module">
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { addDoc, setDoc, getDoc, deleteDoc, doc, collection, onSnapshot, initializeFirestore, getFirestore } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAIn9hB7Hx4Nwwk5Ar9bE3tFuo40VkBcc8",
+            authDomain: "metsiedc-3010e.firebaseapp.com",
+            projectId: "metsiedc-3010e",
+            storageBucket: "metsiedc-3010e.firebasestorage.app",
+            messagingSenderId: "954403413150",
+            appId: "1:954403413150:web:2523a3377f15a3d6002f8f"
+        };
+
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        let db;
+        try { db = initializeFirestore(app, { experimentalForceLongPolling: true }); }
+        catch { db = getFirestore(app); }
+
+        let events = [], registrations = [], attendance = [], volEmail = '', unsubs = [];
+        let scanner = null, running = false, facing = 'environment', lastScan = { t: '', ts: 0 };
+
+        function detachListeners() { unsubs.forEach(u => { try { u(); } catch {} }); unsubs = []; }
+        function setSyncState(ok, label) {
+            const p = document.getElementById('syncPill'); if (!p) return;
+            p.textContent = `● ${label}`;
+            p.className = ok ? 'px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-extrabold' : 'px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-400 text-[10px] font-extrabold';
+        }
+        // Deterministic doc ID guarantees multi-scanner duplicate prevention even offline/concurrently
+        function attDocId(evId, session, regId) {
+            const slug = String(session || 'main').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+            return `${evId}__${slug}__${regId}`;
+        }
+
+        function syncSelectors() {
+            const sel = document.getElementById('volEventSelect'); if (!sel) return;
+            const prev = sel.value;
+            const active = events.filter(e => ['Published', 'Ongoing', 'Registration Closed'].includes(e.status));
+            const list = active.length ? active : events;
+            sel.innerHTML = list.map(e => `<option value="${e.id}">${window.esc(e.name)} (${window.esc(e.status)})</option>`).join('') || '<option value="">No events available</option>';
+            if (list.some(e => e.id === prev)) sel.value = prev;
+            window.onEventChanged(true);
+        }
+
+        window.onEventChanged = (skip = false) => {
+            const evId = document.getElementById('volEventSelect')?.value;
+            const ev = events.find(e => e.id === evId);
+            const sessSel = document.getElementById('volSessionSelect');
+            const sessions = ev?.attMode === 'session' && ev.sessions?.length ? ev.sessions : ['Main Event'];
+            if (sessSel) sessSel.innerHTML = sessions.map(s => `<option value="${window.esc(s)}">${window.esc(s)}</option>`).join('');
+            document.getElementById('qrModePill').textContent = ev?.attMode === 'session' ? 'Session-Wise QR' : 'Single-Event QR';
+            if (!skip) window.renderDesk();
+        };
+
+        window.renderDesk = () => {
+            const evId = document.getElementById('volEventSelect')?.value;
+            const session = document.getElementById('volSessionSelect')?.value || 'Main Event';
+            const q = (document.getElementById('rosterSearch')?.value || '').trim().toLowerCase();
+            const regs = registrations.filter(r => r.eventId === evId && r.status === 'Confirmed');
+            const sessAtt = attendance.filter(a => a.eventId === evId && a.session === session);
+            const presentIds = new Set(sessAtt.map(a => a.regId));
+
+            document.getElementById('statTotal').textContent = regs.length;
+            document.getElementById('statPresent').textContent = presentIds.size;
+            document.getElementById('statAbsent').textContent = Math.max(0, regs.length - presentIds.size);
+            document.getElementById('statPct').textContent = `${regs.length ? Math.round((presentIds.size / regs.length) * 100) : 0}%`;
+
+            const filtered = regs.filter(r => !q || `${r.name} ${r.regCode} ${r.dept}`.toLowerCase().includes(q));
+            document.getElementById('rosterBody').innerHTML = filtered.length ? filtered.map(r => {
+                const rec = sessAtt.find(a => a.regId === r.id);
+                return `<tr class="${rec ? 'bg-emerald-500/[0.06]' : ''}">
+                    <td class="px-5 py-3"><div class="font-bold">${window.esc(r.name)}</div><div class="text-[10px] font-mono text-slate-400">${window.esc(r.regCode)} • ${window.esc(r.dept)} ${window.esc(r.sem)}</div></td>
+                    <td class="px-4">${rec ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">Present</span>' : '<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 text-[10px] font-bold">Absent</span>'}</td>
+                    <td class="px-4 text-[10px] font-mono text-slate-400">${rec ? `${window.esc(rec.method)} • ${new Date(rec.timestamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}` : '—'}</td>
+                    <td class="px-5 text-right">${rec
+                        ? `<button onclick="manualToggle('${r.id}', false)" class="btn-glass px-2.5 py-1 text-[10px] font-bold text-rose-400">Undo</button>`
+                        : `<button onclick="manualToggle('${r.id}', true)" class="btn-glass px-2.5 py-1 text-[10px] font-bold text-emerald-400">Mark Present</button>`}</td>
+                </tr>`;
+            }).join('') : '<tr><td colspan="4" class="text-center py-8 text-slate-400">No confirmed registrations for this event yet.</td></tr>';
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.verifyToken = async (raw) => {
+            const token = String(raw || '').trim(); if (!token) return;
+            const now = Date.now(); if (token === lastScan.t && now - lastScan.ts < 2200) return;
+            lastScan = { t: token, ts: now };
+
+            const evId = document.getElementById('volEventSelect')?.value;
+            const session = document.getElementById('volSessionSelect')?.value || 'Main Event';
+            const desk = document.getElementById('volDeskName')?.value.trim() || volEmail || 'Volunteer Desk';
+            const banner = document.getElementById('scanBanner');
+            const reg = registrations.find(r => r.eventId === evId && (r.token === token || (r.regCode||'').toLowerCase() === token.toLowerCase()));
+
+            if (!reg) { window.playBeep(false); banner.innerHTML = `<span class="text-rose-400 font-bold">✕ Invalid QR token for this event.</span>`; return window.showToast('Unrecognized QR token!', 'error'); }
+            if (reg.status !== 'Confirmed') { window.playBeep(false); banner.innerHTML = `<span class="text-amber-400 font-bold">⚠ ${window.esc(reg.name)} is ${window.esc(reg.status)}.</span>`; return; }
+
+            const docId = attDocId(evId, session, reg.id);
+            try {
+                const existing = await getDoc(doc(db, 'event_attendance', docId));
+                if (existing.exists() || attendance.some(a => a.eventId === evId && a.regId === reg.id && a.session === session)) {
+                    window.playBeep(false);
+                    banner.innerHTML = `<span class="text-amber-400 font-bold">⚠ Duplicate blocked: ${window.esc(reg.name)} already checked into ${window.esc(session)}.</span>`;
+                    return window.showToast('Duplicate scan blocked!', 'error');
+                }
+                await setDoc(doc(db, 'event_attendance', docId), {
+                    eventId: evId, regId: reg.id, session, method: 'QR', scannedBy: `${desk} (${volEmail})`, timestamp: now
+                });
+                await addDoc(collection(db, 'event_audit_logs'), {
+                    action: 'QR Attendance', details: `${reg.name} (${reg.regCode}) checked into ${session}`, actor: `${desk} (${volEmail})`, timestamp: now
+                });
+                window.playBeep(true);
+                banner.innerHTML = `<span class="text-emerald-400 font-bold">✓ Verified Present: ${window.esc(reg.name)} (${window.esc(reg.regCode)}) • ${window.esc(session)}</span>`;
+                window.showToast(`${reg.name} checked in!`);
+            } catch (err) {
+                window.showToast(`Check-in error: ${err.message}`, 'error');
+            }
+        };
+
+        window.manualToggle = async (regId, present) => {
+            const evId = document.getElementById('volEventSelect')?.value;
+            const session = document.getElementById('volSessionSelect')?.value || 'Main Event';
+            const desk = document.getElementById('volDeskName')?.value.trim() || volEmail;
+            const reg = registrations.find(r => r.id === regId); if (!reg) return;
+            const docId = attDocId(evId, session, regId);
+            try {
+                if (present) {
+                    await setDoc(doc(db, 'event_attendance', docId), {
+                        eventId: evId, regId, session, method: 'Manual Override', scannedBy: `${desk} (${volEmail})`, timestamp: Date.now()
+                    });
+                    await addDoc(collection(db, 'event_audit_logs'), { action: 'Manual Attendance Override', details: `${reg.name} marked Present (${session})`, actor: volEmail, timestamp: Date.now() });
+                    window.showToast(`Marked ${reg.name} Present.`);
+                } else {
+                    const rec = attendance.find(a => a.eventId === evId && a.regId === regId && a.session === session);
+                    await deleteDoc(doc(db, 'event_attendance', rec ? rec.id : docId));
+                    await addDoc(collection(db, 'event_audit_logs'), { action: 'Attendance Undone', details: `Removed ${reg.name} (${session})`, actor: volEmail, timestamp: Date.now() });
+                    window.showToast(`Removed attendance for ${reg.name}.`);
+                }
+            } catch (err) { window.showToast(err.message, 'error'); }
+        };
+
+        window.toggleCamera = async () => {
+            const btn = document.getElementById('btnCamToggle');
+            if (running && scanner) {
+                try { await scanner.stop(); } catch {} try { scanner.clear(); } catch {}
+                running = false; btn.textContent = 'Start Camera'; return;
+            }
+            if (typeof Html5Qrcode === 'undefined') return window.showToast('Scanner library unavailable.', 'error');
+            try {
+                scanner = new Html5Qrcode('vol-qr-reader'); running = true; btn.textContent = 'Stop Camera';
+                try { await scanner.start({ facingMode: facing }, { fps: 10, qrbox: { width: 180, height: 180 } }, t => window.verifyToken(t), () => {}); }
+                catch { const cams = await Html5Qrcode.getCameras(); if (!cams?.length) throw new Error('No camera found'); await scanner.start(cams[0].id, { fps: 10, qrbox: { width: 180, height: 180 } }, t => window.verifyToken(t), () => {}); }
+            } catch (err) {
+                running = false; btn.textContent = 'Start Camera';
+                document.getElementById('scanBanner').innerHTML = `<span class="text-amber-400">Camera unavailable (${window.esc(err.message)}). Use Upload QR or paste token.</span>`;
+            }
+        };
+        window.flipCamera = async () => { facing = facing === 'environment' ? 'user' : 'environment'; if (running) { await window.toggleCamera(); await window.toggleCamera(); } };
+        window.scanFromFile = async (e) => {
+            const f = e.target.files?.[0]; if (!f || typeof Html5Qrcode === 'undefined') return;
+            try { const s = new Html5Qrcode('vol-qr-reader'); window.verifyToken(await s.scanFile(f, true)); }
+            catch { window.showToast('No valid QR found in image.', 'error'); }
+            finally { e.target.value = ''; }
+        };
+        window.exportSessionCSV = () => {
+            const evId = document.getElementById('volEventSelect')?.value;
+            const session = document.getElementById('volSessionSelect')?.value || 'Main Event';
+            const regs = registrations.filter(r => r.eventId === evId && r.status === 'Confirmed');
+            if (!regs.length) return window.showToast('No attendance records to export.', 'error');
+            const rows = [['Reg ID','Name','Dept','Session','Status','Method','Scanned By','Time'], ...regs.map(r => {
+                const rec = attendance.find(a => a.eventId === evId && a.regId === r.id && a.session === session);
+                return [r.regCode, r.name, `${r.dept} ${r.sem}`, session, rec?'Present':'Absent', rec?rec.method:'-', rec?rec.scannedBy:'-', rec?new Date(rec.timestamp).toLocaleString():'-'];
+            })];
+            const csv = rows.map(r => r.map(v => `"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = `Attendance_${session.replace(/\s+/g,'_')}.csv`; a.click();
+            window.showToast('Session attendance CSV exported!');
+        };
+
+        function attachLiveFirestore() {
+            detachListeners();
+            const onErr = (err) => {
+                setSyncState(false, 'Firestore Error');
+                const b = document.getElementById('dbErrorBanner');
+                if (b) { b.textContent = `Firestore Error: ${err.message}`; b.classList.remove('hidden'); }
+            };
+            const bind = (col, setter) => unsubs.push(onSnapshot(collection(db, col), (s) => {
+                setter(s.docs.map(d => ({ id: d.id, ...d.data() })));
+                setSyncState(true, 'Live Firebase');
+                syncSelectors(); window.renderDesk();
+            }, onErr));
+            bind('events', v => events = v);
+            bind('event_registrations', v => registrations = v);
+            bind('event_attendance', v => attendance = v);
+        }
+
+        document.getElementById('volGateForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('vgBtn'); btn.disabled = true; btn.textContent = 'Signing in...';
+            try { await signInWithEmailAndPassword(auth, document.getElementById('vgEmail').value.trim(), document.getElementById('vgPass').value); window.showToast('Signed in!'); }
+            catch (err) { window.showToast(err.message, 'error'); }
+            finally { btn.disabled = false; btn.textContent = 'Open QR Scanner Desk'; }
+        });
+
+        window.doVolSignOut = async () => {
+            if (running) await window.toggleCamera();
+            detachListeners();
+            try { await signOut(auth); } catch {}
+            document.getElementById('volAuthModal')?.classList.add('hidden');
+            window.showToast('Signed out.');
+        };
+
+        onAuthStateChanged(auth, (u) => {
+            const gate = document.getElementById('volAuthGate');
+            const work = document.getElementById('volWorkspace');
+            if (!u || u.isAnonymous) {
+                detachListeners();
+                document.getElementById('volUserLabel').textContent = 'Sign In';
+                setSyncState(false, 'Sign In Required');
+                work.classList.add('hidden'); gate.classList.remove('hidden');
+                return;
+            }
+            volEmail = u.email || u.uid;
+            document.getElementById('volUserLabel').textContent = u.email ? u.email.split('@')[0] : 'Volunteer';
+            document.getElementById('volModalEmail').textContent = `Signed in as ${volEmail}`;
+            gate.classList.add('hidden'); work.classList.remove('hidden');
+            attachLiveFirestore();
+        });
+    </script>
+</body>
+</html>
